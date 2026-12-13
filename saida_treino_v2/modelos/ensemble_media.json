@@ -1,0 +1,17 @@
+{
+  "membros": [
+    "hist_gb",
+    "extra_trees",
+    "lightgbm",
+    "xgboost",
+    "catboost",
+    "balanced_rf",
+    "easy_ensemble"
+  ],
+  "regra": "m\u00e9dia das probabilidades calibradas (Platt)",
+  "limiares": {
+    "thr_fbeta": 0.04069429572294476,
+    "taxa_fbeta": 0.005,
+    "thr_top2": 0.020959079030857933
+  }
+}
