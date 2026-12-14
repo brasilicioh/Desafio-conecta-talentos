@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Risco de Cancelamento · Grupo Interjato</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f27;--mut:#667085;--bd:#e3e6ec;--ac:#2f5bea;--ok:#1a9d5c;--warn:#d9a400;--hi:#e8741a;--crit:#d92d3a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#12141a;--card:#1b1e26;--tx:#e8eaf0;--mut:#98a0b3;--bd:#2c303b;--ac:#7b9bff;--ok:#3ccf86;--warn:#f0c43a;--hi:#ff9a4d;--crit:#ff6672;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px}
+h1{font-size:18px;margin:0}small,.mut{color:var(--mut)}
+main{padding:0 20px 24px;display:grid;gap:14px;max-width:1300px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;min-width:0}
+.card h2{font-size:12px;margin:0 0 10px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.kpi b{display:block;font-size:24px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.main2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:14px}@media(max-width:900px){.main2{grid-template-columns:1fr}}
+button,input,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:7px 10px}button{cursor:pointer}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.tools input{flex:1;min-width:140px}
+.tw{overflow:auto;max-height:470px}table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{color:var(--mut);font-weight:600;cursor:pointer;position:sticky;top:0;background:var(--card)}
+tbody tr{cursor:pointer}tr.sel td{background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.grid div{background:var(--bg);border-radius:8px;padding:8px}.grid b{display:block;font-size:17px}
+#gauge{display:block;margin:0 auto;max-width:260px;width:100%}
+.note{border:1px dashed var(--bd);border-radius:8px;padding:10px;color:var(--mut);margin-top:12px}
+.err{background:color-mix(in srgb,var(--crit) 12%,var(--card));border:1px solid var(--crit);border-radius:10px;padding:12px;display:none}
+h3{font-size:12px;color:var(--mut);margin:14px 0 6px;text-transform:uppercase}
+ul{margin:0;padding-left:18px}svg text{fill:var(--mut);font-size:11px}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Risco de cancelamento de clientes</h1><small id="src"><span class="live"></span>conectando à API…</small></div>
+  <div class="tools" style="margin:0"><button id="rel">Recarregar planilhas</button></div>
+</header>
+<main>
+  <div class="err" id="err"><b>Não consegui falar com a API.</b><br>Rode <code>python servidor.py</code> na raiz do repositório e abra <code>http://localhost:5000</code>. Para apontar para outro endereço: <code>index.html?api=http://host:porta</code></div>
+  <section class="kpis">
+    <div class="card kpi"><small>Clientes ativos</small><b id="k1">–</b></div>
+    <div class="card kpi"><small>Pontos ativos</small><b id="k2">–</b></div>
+    <div class="card kpi"><small>Valor em atraso</small><b id="k3">–</b></div>
+    <div class="card kpi"><small>Chamados abertos</small><b id="k4">–</b></div>
+    <div class="card kpi"><small>Aguardando modelo</small><b id="k5">–</b></div>
+  </section>
+  <section class="row">
+    <div class="card"><h2>Clientes por nível de risco</h2><div id="niv"></div></div>
+    <div class="card"><h2>Chamados por mês</h2><div id="cm"></div></div>
+    <div class="card"><h2>Faturamento por mês (R$ mi)</h2><div id="fm"></div></div>
+  </section>
+  <section class="main2">
+    <div class="card">
+      <h2>Clientes <small id="tot"></small></h2>
+      <div class="tools">
+        <input id="q" placeholder="Buscar por nome ou ID" aria-label="Buscar">
+        <select id="uf"><option value="">UF</option></select>
+        <select id="area"><option value="">Área</option></select>
+        <select id="status"><option value="Ativa">Ativos</option><option value="Cancelada">Cancelados</option><option value="">Todos</option></select>
+        <select id="nivel"><option value="">Nível</option><option>baixo</option><option>médio</option><option>alto</option><option>crítico</option><option value="sem">sem score</option></select>
+      </div>
+      <div class="tw"><table><thead><tr><th data-s="nome">Cliente</th><th data-s="area">Área</th><th data-s="chamados_90d">Chamados 90d</th><th data-s="problemas_90d">Problemas 90d</th><th data-s="valor_em_atraso">Em atraso</th><th data-s="score">Risco</th></tr></thead><tbody id="tb"></tbody></table></div>
+      <div class="tools" style="margin:10px 0 0"><button id="mais">Mostrar mais</button></div>
+    </div>
+    <div class="card" id="det"><h2>Cliente selecionado</h2><p class="mut">Selecione um cliente na tabela.</p></div>
+  </section>
+</main>
+<script>
+const API=new URLSearchParams(location.search).get('api')||'';
+const $=s=>document.querySelector(s);
+const LV=[{k:'baixo',min:0,c:'--ok'},{k:'médio',min:30,c:'--warn'},{k:'alto',min:60,c:'--hi'},{k:'crítico',min:80,c:'--crit'}];
+const lvl=s=>{if(s==null)return null;let r=LV[0];for(const l of LV)if(s>=l.min)r=l;return r};
+const col=l=>l?`var(${l.c})`:'var(--mut)';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const brl=v=>'R$ '+Math.round(v||0).toLocaleString('pt-BR');
+const get=async(p,o)=>{const r=await fetch(API+p,o);if(!r.ok)throw new Error(r.status);return r.json()};
+let page=1,sortK='score',sortD='desc',sel=null,ver=null,tm;
+
+function bars(id,data,fmt){
+  const mx=Math.max(1,...data.map(d=>d.v)),w=400/data.length;
+  $(id).innerHTML=`<svg viewBox="0 0 400 150" width="100%">${data.map((d,i)=>{const h=d.v/mx*105;return`<rect x="${i*w+1}" y="${120-h}" width="${Math.max(2,w-3)}" height="${h}" rx="2" fill="${d.c||'var(--ac)'}"><title>${esc(d.l)}: ${fmt(d.v)}</title></rect>${(data.length<=8||i%Math.ceil(data.length/6)===0)?`<text x="${i*w+w/2}" y="140" text-anchor="middle">${esc(d.l)}</text>`:''}`}).join('')}${data.length<=8?data.map((d,i)=>`<text x="${i*w+w/2}" y="${114-d.v/mx*105}" text-anchor="middle">${d.v}</text>`).join(''):''}</svg>`;
+}
+async function resumo(){
+  const r=await get('/api/resumo');
+  $('#k1').textContent=r.clientes_ativos;$('#k2').textContent=r.pontos_ativos;$('#k3').textContent=brl(r.valor_em_atraso);
+  $('#k4').textContent=r.chamados_abertos;$('#k5').textContent=r.clientes_ativos+r.cancelados-r.com_score;
+  const ord=['baixo','médio','alto','crítico','sem score'];
+  bars('#niv',ord.map(k=>({l:k==='sem score'?'sem':k,v:r.por_nivel[k]||0,c:k==='sem score'?'var(--mut)':col(LV.find(x=>x.k===k))})),v=>v+' clientes');
+  bars('#cm',r.chamados_mes.map(d=>({l:d.mes.slice(2),v:d.n})),v=>v+' chamados');
+  bars('#fm',r.faturamento_mes.map(d=>({l:d.mes.slice(2),v:+(d.valor/1e6).toFixed(2)})),v=>'R$ '+v+' mi');
+  fill('#uf',r.ufs,'UF');fill('#area',r.areas,'Área');
+}
+function fill(id,list,ph){const el=$(id);if(el.options.length>1)return;list.forEach(x=>el.add(new Option(x,x)))}
+function params(){const p=new URLSearchParams({pagina:page,por_pagina:50,ordenar:sortK,ordem:sortD});
+  for(const k of['q','uf','area','status','nivel']){const v=$('#'+k).value.trim();if(v)p.set(k,v)}return p}
+async function tabela(more){
+  if(!more)page=1;const r=await get('/api/clientes?'+params());
+  const h=r.itens.map(c=>{const l=lvl(c.score);return`<tr data-id="${c.id}" class="${sel===c.id?'sel':''}"><td>${esc(c.nome)}<br><small>#${c.id} · ${esc(c.uf)}${c.status!=='Ativa'?' · cancelado':''}</small></td><td>${esc(c.area)}</td><td>${Math.round(c.chamados_90d)}</td><td>${Math.round(c.problemas_90d)}</td><td>${c.valor_em_atraso?brl(c.valor_em_atraso):'–'}</td><td><span class="pill" style="background:${col(l)}">${l?l.k+' · '+c.score.toFixed(0):'sem score'}</span></td></tr>`}).join('');
+  $('#tb').innerHTML=(more?$('#tb').innerHTML:'')+(h||(more?'':'<tr><td colspan="6" class="mut">Nenhum cliente encontrado.</td></tr>'));
+  $('#tot').textContent='· '+r.total+' encontrados';$('#mais').style.display=page*50<r.total?'':'none';
+}
+function gauge(s){
+  const l=lvl(s),a=s==null?0:s/100*Math.PI,cx=130,cy=120,r=95,p=t=>[cx-r*Math.cos(t),cy-r*Math.sin(t)];
+  const seg=(a0,a1,c)=>`<path d="M${p(a0)} A${r} ${r} 0 0 1 ${p(a1)}" fill="none" stroke="${c}" stroke-width="16" opacity=".28"/>`;
+  return`<svg id="gauge" viewBox="0 0 260 150" role="img" aria-label="Risco ${s??'sem score'}">${LV.map((v,i)=>seg(v.min/100*Math.PI,(LV[i+1]?.min??100)/100*Math.PI,col(v))).join('')}${s==null?'':`<path d="M${p(0)} A${r} ${r} 0 0 1 ${p(a)}" fill="none" stroke="${col(l)}" stroke-width="16" stroke-linecap="round"/>`}<text x="130" y="108" text-anchor="middle" style="font-size:38px;font-weight:700;fill:var(--tx)">${s==null?'?':s.toFixed(0)}</text><text x="130" y="130" text-anchor="middle" style="font-size:13px">${l?'risco '+l.k:'aguardando modelo'}</text><text x="25" y="145">0</text><text x="225" y="145">100</text></svg>`;
+}
+async function detalhe(id){
+  const d=await get('/api/clientes/'+id),c=d.cadastro,s=d.risco?.score??null,n=x=>Math.round(x||0);
+  const fim=c.dias_fim_contrato;
+  const fat=d.faturamento.length?(()=>{const mx=Math.max(...d.faturamento.map(f=>f.valor));return`<svg viewBox="0 0 240 50" width="100%">${d.faturamento.map((f,i)=>`<rect x="${i*20+1}" y="${48-f.valor/mx*44}" width="17" height="${f.valor/mx*44}" rx="2" fill="var(--ac)"><title>${f.mes}: ${brl(f.valor)}</title></rect>`).join('')}</svg>`})():'<span class="mut">Sem faturamento.</span>';
+  $('#det').innerHTML=`<h2>Cliente selecionado</h2><b style="font-size:16px">${esc(c.nome)}</b><br><small>#${id} · ${esc(c.area)} · ${esc(c.municipio)}/${esc(c.uf)} · ${esc(c.segmento)} · ${esc(c.status)}</small>${gauge(s)}
+  ${s==null?'<div class="note">Cliente ainda não classificado. Quando o modelo gerar o score (0–100) em <code>previsoes_atuais.csv</code>, o medidor e o nível aparecem aqui.</div>':''}
+  ${d.risco?.fatores?`<h3>Fatores do risco</h3><p>${esc(d.risco.fatores)}</p>`:''}
+  <div class="grid"><div><small>Pontos ativos</small><b>${n(c.pontos_ativos)}/${d.total_pontos}</b></div><div><small>Chamados 90d (fora SLA)</small><b>${n(c.chamados_90d)} (${n(c.fora_sla_90d)})</b></div><div><small>Problemas Zabbix 90d (graves)</small><b>${n(c.problemas_90d)} (${n(c.problemas_graves_90d)})</b></div><div><small>Títulos em atraso</small><b>${n(c.titulos_atrasados)} · ${brl(c.valor_em_atraso)}</b></div><div><small>Faturamento mensal</small><b>${brl(c.faturamento_mensal)}</b></div><div><small>Fim da vigência</small><b>${fim==null?'–':fim<0?'venceu há '+(-fim)+' d':'em '+fim+' d'}</b></div></div>
+  <h3>Faturamento (12 meses)</h3>${fat}
+  <h3>Eventos de monitoramento (90 dias)</h3>${Object.entries(d.zabbix_90d).map(([k,v])=>`<div>${esc(k)}: <b>${v}</b></div>`).join('')||'<span class="mut">Sem eventos.</span>'}
+  <h3>Chamados recentes</h3><ul>${d.chamados_recentes.map(h=>`<li>${esc(h.criado.slice(0,10))} · ${esc(h.problema)} · ${esc(h.etapa)}${h.fora_sla?' · <b style="color:var(--crit)">fora do SLA</b>':''}</li>`).join('')||'<li class="mut">Nenhum.</li>'}</ul>
+  ${d.cancelamentos.length?`<h3>Cancelamentos</h3><ul>${d.cancelamentos.map(x=>`<li>${esc(x.data.slice(0,10))} · ${esc(x.categoria)} — ${esc(x.motivo)}</li>`).join('')}</ul>`:''}`;
+}
+async function tudo(){
+  try{
+    const st=await get('/api/status');ver=st.versao;$('#err').style.display='none';
+    $('#src').innerHTML=`<span class="live"></span>API conectada · ${st.clientes} clientes · data de corte ${st.data_corte.split('-').reverse().join('/')} · modelo ${st.modelo_ativo?'ativo':'ainda não conectado'}`;
+    await Promise.all([resumo(),tabela()]);if(sel)detalhe(sel);
+  }catch(e){$('#err').style.display='block';$('#src').textContent='sem conexão com a API'}
+}
+$('#rel').onclick=async()=>{$('#rel').textContent='Recarregando…';try{await get('/api/recarregar',{method:'POST'});await tudo()}finally{$('#rel').textContent='Recarregar planilhas'}};
+$('#mais').onclick=()=>{page++;tabela(true)};
+$('#q').oninput=()=>{clearTimeout(tm);tm=setTimeout(tabela,250)};
+['uf','area','status','nivel'].forEach(k=>$('#'+k).onchange=()=>tabela());
+$('#tb').onclick=e=>{const t=e.target.closest('tr');if(!t?.dataset.id)return;sel=+t.dataset.id;document.querySelectorAll('tr.sel').forEach(x=>x.classList.remove('sel'));t.classList.add('sel');detalhe(sel)};
+document.querySelectorAll('th[data-s]').forEach(th=>th.onclick=()=>{const k=th.dataset.s;sortD=sortK===k&&sortD==='desc'?'asc':'desc';sortK=k;tabela()});
+setInterval(async()=>{try{const st=await get('/api/status');if(ver&&st.versao!==ver)tudo()}catch(e){}},15000);
+tudo();
+</script>
+</body>
+</html>

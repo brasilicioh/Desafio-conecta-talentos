@@ -1,0 +1,921 @@
+﻿cliente_id,nome,nota_risco,prob_3_meses_pct,principais_sinais
+1282,Parque Eólico Ventos Azul,100,21.7,pontos_desligados_180d=1; governo=0; pct_fora_sla_90d=0.4286
+7924,Fórum Regional Serra Forte,100,16.0,pontos_desligados_180d=1; ja_cancelou_pontos=1; pct_fora_sla_90d=0.6
+2967,Logística Aurora Mansa,100,15.2,governo=0; chamados_fora_sla_90d=6; pct_fora_sla_90d=0.5455
+7552,Delegacia Regional Aurora Dourada,100,14.0,pontos_desligados_180d=1; ja_cancelou_pontos=1; pct_fora_sla_90d=0.4474
+7361,Logística Campo Verde,100,14.0,pontos_desligados_180d=1; ja_cancelou_pontos=1; governo=0
+6701,Logística Aurora Dourada,100,13.4,governo=0; pct_fora_sla_90d=0.5714; chamados_fora_sla_90d=4
+6175,Colégio Lagoa Forte,100,12.9,governo=0; chamados_fora_sla_90d=5; pct_fora_sla_90d=0.5556
+6898,Rede de Supermercados Vale Forte,100,12.9,governo=0; pct_fora_sla_90d=0.8; chamados_fora_sla_90d=4
+6489,Subestação Ventos Clara,100,12.3,titulos_vencidos=2; dias_atraso_medio_180d=39; governo=0
+1074,Colégio Mar Verde,100,12.2,titulos_vencidos=3; governo=0; dias_atraso_medio_180d=21.71
+4075,Rede de Supermercados Rio Alta,99,11.8,governo=0; chamados_fora_sla_90d=5; pct_fora_sla_90d=0.4545
+1649,Secretaria de Educação Estrela Forte,99,11.7,pontos_desligados_180d=1; ja_cancelou_pontos=1; sla_base_horas=24
+5510,Colégio Ventos Leve,99,11.3,pontos_desligados_180d=1; ja_cancelou_pontos=1; governo=0
+4706,Secretaria de Educação Lagoa Firme,99,10.9,problemas_por_ponto_90d=14.42; ja_cancelou_pontos=1; chamados_30d=9
+7483,Delegacia Regional Mar Serena,99,10.8,pontos_desligados_180d=1; ja_cancelou_pontos=1; pct_fora_sla_90d=0.4
+5883,Agência Reguladora Vale Viva,99,10.5,pontos_desligados_180d=1; ja_cancelou_pontos=1; pct_fora_sla_90d=0.25
+2065,Indústria Campo Bela,99,10.5,pontos_desligados_180d=1; ja_cancelou_pontos=1; governo=0
+2011,Consórcio Intermunicipal Estrela Branca,99,10.5,ja_cancelou_pontos=1; problemas_por_ponto_90d=11.33; pct_fora_sla_90d=0.7778
+4774,Fórum Regional Rio Viva,99,10.5,pontos_desligados_180d=1; sla_base_horas=24; ja_cancelou_pontos=1
+7017,Parque Eólico Vale Verde,98,10.4,titulos_vencidos=2; governo=0; dias_atraso_medio_180d=18.43
+4588,Rede de Supermercados Terra Firme,98,10.0,governo=0; pct_fora_sla_90d=0.75; chamados_fora_sla_90d=3
+7212,Hospital Estrela Verde,98,9.8,titulos_vencidos=2; governo=0; sla_base_horas=24
+3380,Colégio Brisa Branca,98,9.7,governo=0; chamados_fora_sla_90d=3; pct_fora_sla_90d=0.6
+6961,Secretaria de Educação Pedra Bela,98,9.6,pontos_desligados_180d=1; ja_cancelou_pontos=1; pct_fora_sla_90d=0.5
+4690,Rede de Supermercados Céu Leve,98,9.4,governo=0; chamados_fora_sla_90d=3; pct_fora_sla_90d=0.4286
+5918,Rede de Supermercados Pedra Leve,98,9.4,ja_cancelou_pontos=1; governo=0; pct_fora_sla_90d=0.5
+5603,Indústria Serra Leve,98,9.3,titulos_vencidos=2; governo=0; dias_atraso_medio_180d=21
+4381,Indústria Campo Forte,98,9.0,titulos_vencidos=2; governo=0; dias_atraso_medio_180d=17.43
+2090,Instituto de Previdência Aurora Larga,97,8.8,titulos_vencidos=3; dias_atraso_medio_180d=35; chamados_30d=1
+2409,Delegacia Regional Campo Larga,97,8.7,problemas_por_ponto_90d=9.231; chamados_30d=6; chamados_fora_sla_90d=10
+3805,Hospital Mar Mansa,97,8.7,governo=0; chamados_fora_sla_90d=3; pct_fora_sla_90d=0.75
+6514,Indústria Estrela Serena,97,8.3,pct_fora_sla_90d=0.6667; governo=0; chamados_fora_sla_90d=2
+5838,Logística Pedra Alta,97,8.3,governo=0; titulos_vencidos=1; dias_atraso_medio_180d=15.14
+1452,Parque Eólico Campo Clara,97,8.3,governo=0; problemas_por_ponto_90d=10; chamados_fora_sla_90d=2
+7452,Hospital Pedra Larga,97,8.0,governo=0; chamados_fora_sla_90d=3; pct_fora_sla_90d=0.4286
+4546,Agência Reguladora Campo Alta,97,7.9,pontos_desligados_180d=1; ja_cancelou_pontos=1; chamados_por_ponto_90d=0
+1735,Fórum Regional Terra Leve,97,7.9,titulos_vencidos=2; dias_atraso_medio_180d=24.29
+2020,Indústria Rio Mansa,96,7.8,governo=0; chamados_fora_sla_90d=3; pct_fora_sla_90d=0.75
+7599,Fundação de Cultura Serra Mansa,96,7.7,pontos_desligados_180d=1; titulos_vencidos=1; ja_cancelou_pontos=1
+2934,Subestação Aurora Bela,96,7.6,governo=0; titulos_vencidos=1; sla_base_horas=24
+6366,Secretaria de Saúde Ventos Leve,96,7.5,titulos_vencidos=3; dias_atraso_medio_180d=51
+3650,Autarquia de Águas Estrela Dourada,96,7.5,problemas_por_ponto_90d=23; pct_fora_sla_90d=0.6667; quedas_por_ponto_90d=7
+4628,Indústria Serra Firme,96,7.4,governo=0; titulos_vencidos=1; sla_base_horas=24
+2523,Fórum Regional Pedra Dourada,96,7.4,pct_fora_sla_90d=0.8333; problemas_por_ponto_90d=30; chamados_por_ponto_90d=6
+1428,Indústria Estrela Azul,96,7.1,governo=0; titulos_vencidos=1; dias_atraso_medio_180d=15.14
+7756,Rede de Supermercados Flor Serena,96,6.9,governo=0; chamados_fora_sla_90d=3; pct_fora_sla_90d=0.75
+3962,Colégio Pedra Verde,95,6.9,governo=0; titulos_vencidos=1; dias_atraso_medio_180d=12.86
+2255,Consórcio Intermunicipal Campo Clara,95,6.9,pct_fora_sla_90d=0.7; chamados_fora_sla_90d=7; problemas_por_ponto_90d=8.6
+7206,Parque Eólico Brisa Larga,95,6.8,governo=0; chamados_fora_sla_90d=4; pct_fora_sla_90d=0.8
+6481,Subestação Aurora Leve,95,6.8,ja_cancelou_pontos=1; governo=0; pct_fora_sla_90d=0.5
+7562,Indústria Flor Branca,95,6.7,governo=0; titulos_vencidos=1; sla_base_horas=24
+7267,Indústria Pedra Alta,95,6.6,governo=0; titulos_vencidos=1; sla_base_horas=24
+5536,Colégio Pedra Bela,95,6.6,governo=0; titulos_vencidos=1; dias_atraso_medio_180d=17.29
+5958,Secretaria de Educação Estrela Bela,95,6.6,titulos_vencidos=2; dias_atraso_medio_180d=18.14; chamados_por_ponto_90d=1
+6541,Fundação de Cultura Céu Verde,95,6.5,problemas_por_ponto_90d=14; pct_fora_sla_90d=0.6667; chamados_fora_sla_90d=6
+1589,Indústria Sol Serena,95,6.5,governo=0; pct_fora_sla_90d=0.6667; chamados_fora_sla_90d=2
+1157,Subestação Pedra Alta,94,6.3,governo=0; problemas_por_ponto_90d=7.5; pct_fora_sla_90d=0.25
+4244,Logística Mar Forte,94,6.3,governo=0; chamados_30d=4; chamados_90d=7
+5716,Departamento de Trânsito Campo Branca,94,6.2,problemas_por_ponto_90d=18; pct_fora_sla_90d=0.6667; quedas_por_ponto_90d=7
+3059,Delegacia Regional Pedra Viva,94,6.2,problemas_por_ponto_90d=6.455; chamados_fora_sla_90d=6; chamados_90d=11
+5904,Rede de Supermercados Brisa Mansa,94,6.1,governo=0; chamados_fora_sla_90d=2; pct_fora_sla_90d=0.3333
+6787,Consórcio Intermunicipal Campo Serena,94,6.1,problemas_por_ponto_90d=10.6; chamados_30d=3; chamados_90d=9
+1201,Rede de Supermercados Brisa Alta,94,6.0,ja_cancelou_pontos=1; governo=0; pct_fora_sla_90d=1
+2950,Colégio Duna Alta,94,6.0,governo=0; chamados_fora_sla_90d=2; pct_fora_sla_90d=0.6667
+6433,Colégio Estrela Forte,94,5.9,governo=0; chamados_fora_sla_90d=2; pct_fora_sla_90d=1
+6096,Consórcio Intermunicipal Brisa Clara,93,5.8,pct_fora_sla_90d=0.7143; problemas_por_ponto_90d=11.25; chamados_fora_sla_90d=5
+1711,Subestação Vale Firme,93,5.8,governo=0; chamados_fora_sla_90d=2; pct_fora_sla_90d=0.6667
+4202,Departamento de Trânsito Serra Bela,93,5.8,pct_fora_sla_90d=0.8; chamados_fora_sla_90d=4; problemas_por_ponto_90d=9.5
+3479,Subestação Brisa Viva,93,5.8,governo=0; chamados_fora_sla_90d=2; pct_fora_sla_90d=0.3333
+3658,Colégio Duna Dourada,93,5.8,governo=0; pct_fora_sla_90d=0.6667; chamados_fora_sla_90d=2
+5785,Parque Eólico Brisa Bela,93,5.7,governo=0; chamados_fora_sla_90d=2; chamados_por_ponto_90d=3
+7088,Secretaria de Saúde Mar Dourada,93,5.7,pontos_desligados_180d=1; ja_cancelou_pontos=1
+1409,Logística Flor Firme,93,5.6,pct_fora_sla_90d=1; problemas_por_ponto_90d=11.5; governo=0
+3096,Consórcio Intermunicipal Mar Leve,93,5.6,titulos_vencidos=2
+3079,Autarquia de Águas Céu Leve,92,5.6,chamados_90d=14; problemas_por_ponto_90d=8.5; quedas_por_ponto_90d=3.2
+1742,Logística Vale Alta,92,5.3,governo=0; pct_fora_sla_90d=0.3333; problemas_por_ponto_90d=7.5
+4871,Secretaria de Educação Ventos Verde,92,5.3,ja_cancelou_pontos=1; sla_base_horas=24; titulos_vencidos=1
+3902,Colégio Vale Alta,92,5.2,governo=0; chamados_fora_sla_90d=2; pct_fora_sla_90d=0.5
+2620,Consórcio Intermunicipal Lagoa Leve,92,5.1,ja_cancelou_pontos=1; pct_fora_sla_90d=0.5714; problemas_por_ponto_90d=5.167
+5022,Colégio Estrela Azul,92,5.1,governo=0; chamados_fora_sla_90d=2; pct_fora_sla_90d=1
+5589,Departamento de Trânsito Ventos Branca,92,5.0,chamados_fora_sla_90d=5; sla_base_horas=24; valor_mensal=7.109e+04
+4540,Fórum Regional Vale Firme,92,4.9,problemas_por_ponto_90d=26; quedas_por_ponto_90d=7; chamados_30d=2
+6944,Delegacia Regional Lagoa Leve,92,4.8,dias_atraso_medio_180d=36.14; visitas_90d=2; sla_base_horas=4
+4670,Colégio Estrela Larga,91,4.8,governo=0; pct_fora_sla_90d=1; horas_fora_por_ponto_90d=6.359
+2864,Logística Terra Viva,91,4.6,governo=0; pct_fora_sla_90d=0.3333; problemas_por_ponto_90d=5.333
+3807,Subestação Lagoa Mansa,91,4.5,governo=0; chamados_30d=3; pct_fora_sla_90d=0.2
+2382,Secretaria de Educação Estrela Clara,91,4.4,pct_fora_sla_90d=0.6667; problemas_por_ponto_90d=17; chamados_fora_sla_90d=2
+6594,Subestação Vale Viva,91,4.4,ja_cancelou_pontos=1; governo=0; sla_base_horas=24
+4839,Delegacia Regional Mar Leve,91,4.2,pct_fora_sla_90d=1; chamados_fora_sla_90d=2; problemas_por_ponto_90d=7
+3448,Secretaria de Educação Duna Mansa,91,4.1,ja_cancelou_pontos=1; pct_fora_sla_90d=1; chamados_fora_sla_90d=2
+4439,Rede de Supermercados Estrela Clara,91,4.1,chamados_fora_sla_90d=2; pct_fora_sla_90d=1; governo=0
+6607,Rede de Supermercados Sol Larga,91,4.0,governo=0; pct_fora_sla_90d=1; horas_medias_resolucao_90d=49.89
+4726,Delegacia Regional Duna Larga,90,4.0,ja_cancelou_pontos=1; sla_base_horas=24; titulos_vencidos=1
+7031,Logística Rio Alta,90,4.0,governo=0; pct_fora_sla_90d=0.25; chamados_30d=2
+6997,Logística Flor Viva,90,4.0,sla_base_horas=24; chamados_por_ponto_90d=4; chamados_repetidos_90d=1
+3523,Agência Reguladora Aurora Verde,90,3.9,dias_atraso_medio_180d=25.29
+1508,Instituto de Previdência Estrela Leve,90,3.9,chamados_30d=4; quedas_por_ponto_90d=3; problemas_por_ponto_90d=6.6
+7538,Secretaria de Saúde Sol Firme,90,3.9,ja_cancelou_pontos=1; pct_fora_sla_90d=0.5; problemas_por_ponto_90d=6
+7130,Indústria Brisa Leve,90,3.9,governo=0; pct_fora_sla_90d=0.5; meses_de_casa=8.333
+7645,Subestação Aurora Mansa,90,3.9,governo=0; sla_base_horas=24; pct_fora_sla_90d=0.3333
+6741,Rede de Supermercados Brisa Bela,90,3.9,chamados_30d=3; chamados_por_ponto_90d=6; chamados_90d=6
+6349,Fórum Regional Terra Forte,90,3.9,ja_cancelou_pontos=1; titulos_vencidos=1; sla_base_horas=24
+3545,Hospital Brisa Clara,89,3.8,governo=0; sla_base_horas=24; pct_fora_sla_90d=0.5
+7735,Rede de Supermercados Rio Dourada,89,3.8,governo=0; pct_fora_sla_90d=1; horas_medias_resolucao_90d=211.2
+6171,Fundação de Cultura Sol Mansa,89,3.8,chamados_fora_sla_90d=3; horas_fora_por_ponto_90d=6.367; pct_fora_sla_90d=0.5
+3338,Parque Eólico Céu Branca,89,3.8,governo=0; chamados_90d=5; pct_fora_sla_90d=0.2
+3686,Rede de Supermercados Flor Azul,89,3.8,governo=0; pct_fora_sla_90d=0.5; meses_de_casa=8.5
+6119,Indústria Mar Verde,89,3.8,governo=0; titulos_vencidos=1
+3984,Secretaria de Saúde Flor Serena,89,3.7,chamados_por_ponto_90d=4; pct_fora_sla_90d=0.5; chamados_fora_sla_90d=2
+3405,Instituto de Previdência Flor Alta,89,3.7,chamados_fora_sla_90d=4; pct_fora_sla_90d=0.6667; chamados_30d=2
+4826,Parque Eólico Mar Dourada,89,3.7,pct_fora_sla_90d=0.5; governo=0; horas_medias_resolucao_90d=45.95
+2649,Parque Eólico Duna Bela,88,3.7,governo=0; pct_fora_sla_90d=0.5; problemas_por_ponto_90d=5.5
+2363,Secretaria de Saúde Flor Azul,88,3.7,chamados_90d=12; chamados_30d=5; visitas_90d=3
+7057,Parque Eólico Rio Verde,88,3.7,governo=0; horas_medias_resolucao_90d=34.05; sla_base_horas=24
+7777,Departamento de Trânsito Campo Viva,88,3.7,chamados_90d=7; sla_base_horas=4; visitas_90d=2
+1952,Agência Reguladora Mar Branca,88,3.7,chamados_90d=7; visitas_90d=3; chamados_30d=1
+1415,Colégio Rio Branca,88,3.7,governo=0; pct_fora_sla_90d=0.5; chamados_30d=1
+6588,Consórcio Intermunicipal Mar Branca,88,3.7,valor_mensal=1.201e+05; pontos_ativos=51; chamados_30d=5
+6300,Logística Rio Leve,88,3.6,governo=0; sla_base_horas=24; visitas_90d=1
+5631,Parque Eólico Lagoa Azul,88,3.6,governo=0; sla_base_horas=24; valor_mensal=1.012e+04
+6734,Fórum Regional Brisa Larga,87,3.6,ja_cancelou_pontos=1; pct_fora_sla_90d=0.5
+4041,Instituto de Previdência Aurora Serena,87,3.6,valor_mensal=1.183e+05; chamados_30d=3; pontos_ativos=45
+3700,Fórum Regional Céu Branca,87,3.6,ja_cancelou_pontos=1; chamados_30d=3; pct_fora_sla_90d=0.5
+6204,Parque Eólico Estrela Dourada,87,3.6,governo=0; sla_base_horas=24; meses_de_casa=82.33
+3475,Delegacia Regional Flor Leve,87,3.5,dias_atraso_medio_180d=19; chamados_30d=4; chamados_90d=5
+6815,Secretaria de Saúde Aurora Alta,87,3.5,pct_fora_sla_90d=0.5; problemas_por_ponto_90d=12; chamados_fora_sla_90d=1
+3948,Secretaria de Saúde Vale Leve,87,3.4,chamados_30d=3; meses_de_casa=71.63; chamados_90d=6
+6664,Consórcio Intermunicipal Flor Verde,87,3.4,chamados_fora_sla_90d=4; pct_fora_sla_90d=0.8; sla_base_horas=24
+5891,Autarquia de Águas Campo Verde,87,3.4,chamados_90d=7; valor_mensal=9.394e+04; visitas_90d=3
+1752,Colégio Lagoa Azul,86,3.4,governo=0; sla_base_horas=24; chamados_90d=0
+7792,Consórcio Intermunicipal Ventos Serena,86,3.4,horas_fora_por_ponto_90d=7.107; chamados_por_ponto_90d=3; pct_fora_sla_90d=0.3333
+5217,Delegacia Regional Rio Viva,86,3.4,chamados_30d=4; problemas_por_ponto_90d=5.375; chamados_90d=8
+6712,Secretaria de Saúde Duna Viva,86,3.4,horas_fora_por_ponto_90d=7.771; quedas_por_ponto_90d=3; chamados_por_ponto_90d=4
+3314,Fundação de Cultura Ventos Alta,86,3.3,chamados_fora_sla_90d=3; chamados_por_ponto_90d=1; aumento_problemas=0.5556
+3152,Hospital Estrela Serena,86,3.3,governo=0; problemas_por_ponto_90d=8; pct_fora_sla_90d=0.3333
+3291,Logística Estrela Forte,86,3.3,governo=0; sla_base_horas=24; chamados_90d=0
+7694,Secretaria de Saúde Estrela Alta,86,3.3,visitas_90d=1; horas_medias_resolucao_90d=21.91; meses_de_casa=21.93
+2197,Secretaria de Educação Flor Serena,86,3.3,chamados_por_ponto_90d=4; problemas_por_ponto_90d=5
+4953,Indústria Estrela Firme,85,3.3,governo=0; sla_base_horas=24; chamados_30d=1
+2417,Subestação Ventos Leve,85,3.2,chamados_90d=6; chamados_fora_sla_90d=1; pct_fora_sla_90d=0.1667
+1467,Fundação de Cultura Estrela Branca,85,3.2,ja_cancelou_pontos=1; sla_base_horas=24; titulos_vencidos=1
+2584,Consórcio Intermunicipal Ventos Verde,85,3.2,problemas_por_ponto_90d=17; pct_fora_sla_90d=0.5; quedas_por_ponto_90d=5
+2904,Hospital Duna Larga,85,3.2,governo=0; pct_fora_sla_90d=0.3333; problemas_por_ponto_90d=4.4
+3075,Fundação de Cultura Mar Viva,85,3.2,horas_medias_resolucao_90d=20.78; visitas_90d=1; chamados_90d=1
+5701,Rede de Supermercados Vale Viva,85,3.2,governo=0; pct_fora_sla_90d=0.5; chamados_fora_sla_90d=1
+6625,Fórum Regional Rio Forte,85,3.1,ja_cancelou_pontos=1; chamados_fora_sla_90d=2
+3464,Rede de Supermercados Brisa Larga,85,3.1,governo=0; pct_fora_sla_90d=1; meses_de_casa=93.3
+7217,Hospital Estrela Dourada,85,3.1,governo=0; pct_fora_sla_90d=0.5; chamados_fora_sla_90d=1
+4218,Parque Eólico Rio Viva,84,3.1,governo=0; chamados_30d=4; chamados_90d=5
+7116,Fundação de Cultura Serra Alta,84,3.1,pct_fora_sla_90d=1; problemas_por_ponto_90d=8; quedas_por_ponto_90d=4
+1030,Departamento de Trânsito Serra Larga,84,3.1,meses_de_casa=95.13; chamados_30d=4; chamados_90d=7
+5075,Logística Lagoa Dourada,84,3.1,governo=0; pct_fora_sla_90d=0.5; chamados_fora_sla_90d=1
+6324,Logística Rio Firme,84,3.1,governo=0; chamados_fora_sla_90d=2; pct_fora_sla_90d=1
+2838,Logística Lagoa Bela,84,3.1,governo=0; sla_base_horas=24; horas_medias_resolucao_90d=9.408
+3959,Instituto de Previdência Campo Mansa,84,3.1,visitas_90d=3; sla_base_horas=4; chamados_30d=2
+3612,Departamento de Trânsito Vale Branca,84,3.1,sla_base_horas=24; chamados_30d=2; chamados_90d=6
+3758,Hospital Campo Branca,84,3.1,governo=0; sla_base_horas=24; pct_fora_sla_90d=0.5
+4677,Secretaria de Educação Duna Alta,83,3.1,chamados_repetidos_90d=2; problemas_por_ponto_90d=4.571; chamados_fora_sla_90d=2
+1606,Parque Eólico Vale Dourada,83,3.1,governo=0; sla_base_horas=24; chamados_30d=1
+7869,Rede de Supermercados Flor Forte,83,3.0,governo=0; pct_fora_sla_90d=0.3333; chamados_fora_sla_90d=1
+6211,Hospital Duna Firme,83,3.0,governo=0; chamados_repetidos_90d=1; horas_medias_resolucao_90d=9.393
+3131,Agência Reguladora Sol Clara,83,3.0,chamados_90d=6; sla_base_horas=4; valor_mensal=2.881e+04
+5137,Consórcio Intermunicipal Serra Bela,83,3.0,pct_fora_sla_90d=0.5; chamados_30d=2; problemas_por_ponto_90d=8
+5849,Consórcio Intermunicipal Ventos Larga,83,3.0,ja_cancelou_pontos=1; chamados_fora_sla_90d=2; pct_fora_sla_90d=0.3333
+2676,Indústria Rio Azul,83,3.0,governo=0; pct_fora_sla_90d=0.3333; chamados_90d=3
+2590,Indústria Serra Azul,83,3.0,governo=0; pct_fora_sla_90d=0.3333; pontos_ativos=6
+1325,Secretaria de Saúde Rio Verde,82,3.0,sla_base_horas=4; chamados_fora_sla_90d=3; chamados_30d=2
+3927,Hospital Rio Alta,82,3.0,governo=0; pct_fora_sla_90d=0.5; horas_fora_por_ponto_90d=3.519
+3243,Fórum Regional Aurora Leve,82,3.0,chamados_30d=4; titulos_vencidos=1; chamados_90d=9
+3126,Consórcio Intermunicipal Rio Azul,82,3.0,chamados_fora_sla_90d=2; pct_fora_sla_90d=0.6667; chamados_por_ponto_90d=3
+7121,Hospital Céu Clara,82,3.0,governo=0; pct_fora_sla_90d=0.5; problemas_por_ponto_90d=4
+3882,Hospital Sol Leve,82,2.9,governo=0; sla_base_horas=24; pct_fora_sla_90d=0.5
+3362,Fórum Regional Aurora Clara,82,2.9,sla_base_horas=4; visitas_90d=2; chamados_30d=3
+1835,Autarquia de Águas Mar Bela,82,2.9,dias_atraso_medio_180d=18.29; chamados_30d=2; chamados_90d=5
+5995,Logística Vale Firme,82,2.9,sla_base_horas=24; governo=0; dias_atraso_medio_180d=0
+5418,Rede de Supermercados Ventos Clara,81,2.9,governo=0; sla_base_horas=24; chamados_30d=1
+7374,Consórcio Intermunicipal Terra Viva,81,2.9,chamados_30d=3; problemas_por_ponto_90d=4.5; visitas_90d=2
+2603,Fórum Regional Flor Larga,81,2.9,chamados_30d=3; chamados_fora_sla_90d=5; sla_base_horas=4
+2459,Agência Reguladora Campo Firme,81,2.9,chamados_90d=6; dias_atraso_medio_180d=14.86; chamados_30d=1
+3186,Hospital Sol Viva,81,2.9,governo=0; pct_fora_sla_90d=0.25; chamados_fora_sla_90d=1
+4017,Colégio Campo Viva,81,2.9,governo=0; chamados_por_ponto_90d=4; chamados_90d=4
+2146,Fundação de Cultura Pedra Mansa,81,2.9,chamados_repetidos_90d=2; chamados_fora_sla_90d=2; pct_fora_sla_90d=0.4
+6244,Departamento de Trânsito Lagoa Verde,81,2.9,chamados_30d=3; chamados_90d=5; problemas_por_ponto_90d=7.25
+5595,Indústria Céu Clara,81,2.9,governo=0; chamados_90d=3; aumento_problemas=0.75
+4088,Delegacia Regional Aurora Azul,80,2.9,visitas_90d=1; horas_medias_resolucao_90d=10.48; meses_de_casa=23.47
+1659,Rede de Supermercados Campo Serena,80,2.9,governo=0; pct_fora_sla_90d=0.5; chamados_fora_sla_90d=1
+4902,Delegacia Regional Céu Forte,80,2.9,chamados_30d=3; sla_base_horas=24; visitas_90d=2
+1224,Instituto de Previdência Ventos Forte,80,2.9,chamados_30d=4; visitas_90d=2; meses_de_casa=72.43
+4167,Parque Eólico Estrela Verde,80,2.9,governo=0; visitas_90d=1; horas_medias_resolucao_90d=28.8
+5335,Colégio Terra Branca,80,2.9,governo=0; sla_base_horas=24; visitas_90d=1
+3054,Parque Eólico Lagoa Leve,80,2.8,governo=0; sla_base_horas=24; dias_para_fim_vigencia=-51
+3420,Hospital Terra Serena,80,2.8,governo=0; pct_fora_sla_90d=0.5; meses_de_casa=16.63
+5622,Agência Reguladora Lagoa Branca,80,2.8,chamados_90d=7; visitas_90d=2; chamados_30d=2
+3790,Delegacia Regional Lagoa Alta,80,2.8,ja_cancelou_pontos=1; meses_de_casa=16.93; sla_base_horas=4
+6726,Consórcio Intermunicipal Serra Branca,79,2.8,chamados_30d=3; meses_de_casa=90.8; visitas_90d=2
+1865,Consórcio Intermunicipal Mar Mansa,79,2.8,visitas_90d=1; valor_mensal=1032; chamados_por_ponto_90d=2
+4666,Agência Reguladora Aurora Larga,79,2.8,ja_cancelou_pontos=1; titulos_vencidos=1
+3850,Subestação Campo Larga,79,2.8,governo=0; problemas_por_ponto_90d=6.333; sla_base_horas=24
+7074,Hospital Campo Clara,79,2.8,governo=0; pct_fora_sla_90d=1; horas_fora_por_ponto_90d=4.043
+5293,Instituto de Previdência Céu Clara,79,2.8,problemas_por_ponto_90d=13; pct_fora_sla_90d=0.5; quedas_por_ponto_90d=4
+7818,Instituto de Previdência Serra Branca,79,2.8,chamados_fora_sla_90d=2; chamados_repetidos_90d=2; pct_fora_sla_90d=0.6667
+4272,Delegacia Regional Duna Dourada,79,2.8,chamados_30d=2; visitas_90d=3; chamados_90d=7
+7799,Instituto de Previdência Campo Firme,79,2.7,chamados_por_ponto_90d=4; chamados_30d=2; dias_atraso_medio_180d=13.71
+4176,Fundação de Cultura Mar Alta,78,2.7,chamados_fora_sla_90d=3; chamados_30d=2; sla_base_horas=24
+4332,Secretaria de Saúde Ventos Forte,78,2.7,quedas_por_ponto_90d=3; pct_fora_sla_90d=1; horas_medias_resolucao_90d=41.06
+5670,Parque Eólico Serra Branca,78,2.7,governo=0; pct_fora_sla_90d=0.5; problemas_por_ponto_90d=4
+7741,Delegacia Regional Duna Azul,78,2.7,visitas_90d=7; chamados_90d=10; chamados_30d=2
+4220,Colégio Rio Alta,78,2.7,governo=0; sla_base_horas=24
+5320,Parque Eólico Vale Clara,78,2.7,governo=0; pct_fora_sla_90d=0.5; chamados_fora_sla_90d=1
+3321,Colégio Campo Serena,78,2.7,governo=0; pct_fora_sla_90d=1; problemas_por_ponto_90d=5
+5120,Consórcio Intermunicipal Flor Larga,78,2.7,chamados_fora_sla_90d=2; sla_base_horas=4; chamados_30d=1
+6069,Secretaria de Saúde Rio Azul,78,2.7,chamados_30d=2; chamados_90d=6; meses_de_casa=80.13
+2402,Autarquia de Águas Brisa Larga,77,2.7,chamados_90d=6; chamados_30d=1; chamados_fora_sla_90d=1
+1085,Subestação Lagoa Serena,77,2.7,governo=0; pct_fora_sla_90d=1; meses_de_casa=74.97
+5607,Departamento de Trânsito Brisa Mansa,77,2.6,chamados_fora_sla_90d=2; pct_fora_sla_90d=0.6667; titulos_vencidos=1
+3234,Autarquia de Águas Pedra Branca,77,2.6,visitas_90d=2; sla_base_horas=4; chamados_30d=2
+7445,Secretaria de Saúde Rio Mansa,77,2.6,chamados_30d=2; chamados_por_ponto_90d=3; aumento_chamados=1
+2153,Parque Eólico Sol Alta,77,2.6,governo=0; valor_mensal=2.479e+04; meses_de_casa=8.533
+4986,Departamento de Trânsito Estrela Dourada,77,2.6,chamados_30d=4; visitas_90d=3; dias_atraso_medio_180d=14.71
+3574,Instituto de Previdência Campo Verde,77,2.6,sla_base_horas=4; chamados_30d=2; chamados_90d=4
+7174,Indústria Céu Mansa,77,2.6,sla_base_horas=24; governo=0; chamados_30d=2
+4157,Autarquia de Águas Mar Firme,76,2.6,chamados_30d=3; chamados_por_ponto_90d=1.333; horas_medias_resolucao_90d=40.25
+2187,Secretaria de Saúde Estrela Leve,76,2.6,ja_cancelou_pontos=1; sla_base_horas=24; chamados_90d=0
+5952,Fundação de Cultura Terra Verde,76,2.6,chamados_30d=3; visitas_90d=3; chamados_90d=7
+7723,Fórum Regional Céu Forte,76,2.6,visitas_90d=2; sla_base_horas=4; chamados_30d=2
+4348,Agência Reguladora Estrela Larga,76,2.6,sla_base_horas=24; chamados_30d=2; chamados_fora_sla_90d=3
+6790,Secretaria de Saúde Ventos Azul,76,2.6,chamados_por_ponto_90d=4; chamados_repetidos_90d=1; problemas_por_ponto_90d=0
+3038,Agência Reguladora Duna Viva,76,2.6,dias_atraso_medio_180d=17.29; chamados_30d=2; aumento_problemas=0.6667
+3349,Secretaria de Educação Sol Alta,76,2.6,problemas_por_ponto_90d=6; horas_medias_resolucao_90d=20.38; visitas_90d=1
+7944,Indústria Sol Larga,76,2.6,governo=0; pct_fora_sla_90d=1; problemas_por_ponto_90d=5
+7137,Fundação de Cultura Duna Serena,75,2.6,chamados_90d=8; chamados_30d=2; titulos_vencidos=1
+6681,Fundação de Cultura Lagoa Alta,75,2.5,meses_de_casa=74.2; chamados_90d=1; pontos_ativos=2
+4944,Secretaria de Educação Terra Viva,75,2.5,visitas_90d=2; chamados_por_ponto_90d=2; problemas_por_ponto_90d=5.5
+7428,Fórum Regional Rio Branca,75,2.5,sla_base_horas=4; visitas_90d=2; chamados_30d=2
+3592,Agência Reguladora Serra Dourada,75,2.5,chamados_90d=10; chamados_30d=4; sla_base_horas=4
+4606,Delegacia Regional Ventos Mansa,75,2.5,horas_medias_resolucao_90d=15.37; visitas_90d=1
+2267,Subestação Duna Dourada,75,2.5,governo=0; sla_base_horas=24
+5341,Delegacia Regional Campo Bela,75,2.5,problemas_por_ponto_90d=6; chamados_fora_sla_90d=3; pct_fora_sla_90d=0.6
+1437,Fórum Regional Ventos Larga,75,2.5,ja_cancelou_pontos=1; pct_fora_sla_90d=0.3333; chamados_fora_sla_90d=1
+7709,Instituto de Previdência Aurora Alta,75,2.5,sla_base_horas=4; chamados_fora_sla_90d=3; chamados_90d=6
+1933,Fundação de Cultura Sol Bela,74,2.5,horas_medias_resolucao_90d=18.67; visitas_90d=1; chamados_90d=1
+1670,Consórcio Intermunicipal Serra Firme,74,2.5,titulos_vencidos=1; quedas_por_ponto_90d=0.3333; meses_de_casa=22.67
+1362,Fundação de Cultura Estrela Verde,74,2.5,horas_medias_resolucao_90d=21.39; visitas_90d=1; dias_para_fim_vigencia=832
+6111,Delegacia Regional Terra Alta,74,2.5,titulos_vencidos=1
+6180,Consórcio Intermunicipal Pedra Leve,74,2.5,dias_atraso_medio_180d=21.71
+6628,Instituto de Previdência Ventos Viva,74,2.5,visitas_90d=2; chamados_90d=5; chamados_30d=1
+2003,Consórcio Intermunicipal Estrela Firme,74,2.5,chamados_repetidos_90d=2; chamados_por_ponto_90d=1.333
+5817,Delegacia Regional Lagoa Mansa,74,2.5,chamados_30d=4; visitas_90d=4; dias_atraso_medio_180d=11.86
+6388,Rede de Supermercados Céu Azul,74,2.5,governo=0; pct_fora_sla_90d=0.5; horas_medias_resolucao_90d=11.29
+1299,Consórcio Intermunicipal Terra Clara,73,2.5,ja_cancelou_pontos=1; problemas_por_ponto_90d=4; chamados_30d=1
+4602,Secretaria de Saúde Ventos Dourada,73,2.5,sla_base_horas=4; chamados_30d=3; aumento_problemas=0.4889
+5811,Secretaria de Educação Brisa Verde,73,2.5,chamados_90d=5; visitas_90d=2; sla_base_horas=4
+6278,Secretaria de Educação Mar Bela,73,2.5,chamados_fora_sla_90d=2; quedas_por_ponto_90d=2.5; chamados_90d=4
+2162,Secretaria de Saúde Campo Leve,73,2.5,chamados_30d=3; chamados_90d=12
+6918,Agência Reguladora Vale Serena,73,2.5,chamados_30d=2; problemas_por_ponto_90d=7.5; horas_fora_por_ponto_90d=5.465
+6195,Fórum Regional Sol Viva,73,2.4,visitas_90d=2; dias_atraso_medio_180d=14.29; chamados_por_ponto_90d=1.5
+6661,Agência Reguladora Estrela Bela,73,2.4,horas_medias_resolucao_90d=11.58; meses_de_casa=20.33; visitas_90d=1
+5643,Agência Reguladora Mar Verde,73,2.4,chamados_30d=4; chamados_90d=9
+4389,Agência Reguladora Terra Forte,72,2.4,ja_cancelou_pontos=1; chamados_30d=1
+2713,Fórum Regional Pedra Branca,72,2.4,chamados_repetidos_90d=2; chamados_fora_sla_90d=2; pct_fora_sla_90d=0.5
+6398,Consórcio Intermunicipal Mar Larga,72,2.4,chamados_30d=2; chamados_90d=6; valor_mensal=6.338e+04
+4834,Delegacia Regional Vale Clara,72,2.4,chamados_30d=6; chamados_90d=8
+6923,Subestação Duna Firme,72,2.4,governo=0; sla_base_horas=24; visitas_90d=1
+2037,Consórcio Intermunicipal Serra Clara,72,2.4,dias_atraso_medio_180d=21.14; titulos_vencidos=1
+3334,Secretaria de Saúde Sol Serena,72,2.4,chamados_30d=2; visitas_90d=3; aumento_problemas=0.5
+3109,Hospital Vale Branca,72,2.4,governo=0; sla_base_horas=24; horas_fora_por_ponto_90d=0.9476
+5637,Fundação de Cultura Céu Firme,72,2.4,sla_base_horas=4; problemas_por_ponto_90d=4.143
+6769,Fundação de Cultura Pedra Alta,71,2.4,chamados_repetidos_90d=2; chamados_30d=2; chamados_90d=5
+5387,Delegacia Regional Vale Dourada,71,2.4,visitas_90d=1; chamados_por_ponto_90d=3; problemas_por_ponto_90d=12
+7433,Autarquia de Águas Sol Larga,71,2.4,visitas_90d=1; sla_base_horas=4; chamados_30d=1
+5938,Hospital Rio Clara,71,2.4,governo=0; sla_base_horas=24
+5694,Autarquia de Águas Vale Alta,71,2.4,chamados_90d=6; dias_atraso_medio_180d=13.57; visitas_90d=1
+6440,Fórum Regional Mar Azul,71,2.4,sla_base_horas=24; meses_de_casa=77.6
+1355,Delegacia Regional Serra Verde,71,2.4,horas_medias_resolucao_90d=10.38; visitas_90d=1; quedas_por_ponto_90d=0.6
+2552,Delegacia Regional Aurora Leve,71,2.4,problemas_por_ponto_90d=8.25; sla_base_horas=24; chamados_30d=1
+5443,Instituto de Previdência Duna Branca,71,2.4,meses_de_casa=89.4; chamados_30d=2; chamados_90d=5
+4113,Parque Eólico Lagoa Forte,70,2.3,governo=0; pct_fora_sla_90d=0.5; chamados_fora_sla_90d=1
+5349,Subestação Lagoa Clara,70,2.3,governo=0; chamados_90d=5; chamados_por_ponto_90d=1.667
+3284,Secretaria de Saúde Estrela Larga,70,2.3,quedas_por_ponto_90d=3.5; problemas_por_ponto_90d=7.5; visitas_90d=1
+3906,Delegacia Regional Duna Mansa,70,2.3,visitas_90d=2; problemas_por_ponto_90d=6; horas_medias_resolucao_90d=24.62
+3509,Secretaria de Saúde Serra Larga,70,2.3,chamados_30d=2; sla_base_horas=4; chamados_90d=5
+7703,Autarquia de Águas Ventos Dourada,70,2.3,chamados_30d=2; visitas_90d=1; chamados_por_ponto_90d=3
+2793,Fórum Regional Mar Clara,70,2.3,dias_atraso_medio_180d=17.71; visitas_90d=2; chamados_90d=5
+3486,Subestação Campo Branca,70,2.3,governo=0; pct_fora_sla_90d=0.5; chamados_fora_sla_90d=1
+3256,Instituto de Previdência Flor Viva,70,2.3,dias_atraso_medio_180d=13; meses_de_casa=20.13; quedas_por_ponto_90d=0.3333
+1275,Subestação Lagoa Alta,70,2.3,governo=0; valor_mensal=1.44e+04; pontos_ativos=4
+3912,Hospital Pedra Clara,69,2.3,governo=0; sla_base_horas=24; problemas_por_ponto_90d=6
+5448,Delegacia Regional Brisa Verde,69,2.3,chamados_fora_sla_90d=4; chamados_30d=2; chamados_90d=7
+6092,Instituto de Previdência Sol Viva,69,2.3,ja_cancelou_pontos=1; chamados_por_ponto_90d=2
+7879,Consórcio Intermunicipal Duna Serena,69,2.2,sla_base_horas=4; chamados_90d=6; visitas_90d=1
+6694,Secretaria de Saúde Estrela Dourada,69,2.2,chamados_30d=3; quedas_por_ponto_90d=2.429
+4055,Delegacia Regional Céu Mansa,69,2.2,chamados_fora_sla_90d=2; pct_fora_sla_90d=0.6667; sla_base_horas=24
+3357,Secretaria de Educação Pedra Mansa,69,2.2,visitas_90d=1
+6604,Secretaria de Educação Estrela Dourada,69,2.2,chamados_fora_sla_90d=2; chamados_30d=3
+4423,Consórcio Intermunicipal Ventos Azul,69,2.2,quedas_por_ponto_90d=3; problemas_por_ponto_90d=6; pct_fora_sla_90d=1
+2111,Rede de Supermercados Estrela Dourada,68,2.2,governo=0; pct_fora_sla_90d=0.3333; chamados_fora_sla_90d=1
+1253,Consórcio Intermunicipal Sol Larga,68,2.2,chamados_fora_sla_90d=3; pct_fora_sla_90d=1
+6428,Fórum Regional Vale Branca,68,2.2,visitas_90d=1; quedas_por_ponto_90d=0.1111; horas_medias_resolucao_90d=11.16
+3140,Logística Terra Mansa,68,2.2,governo=0; pct_fora_sla_90d=0.5; chamados_fora_sla_90d=1
+4267,Colégio Brisa Firme,68,2.2,governo=0; sla_base_horas=24; dias_atraso_medio_180d=0
+5275,Secretaria de Saúde Flor Leve,68,2.2,visitas_90d=3; sla_base_horas=4; horas_medias_resolucao_90d=10.6
+3557,Autarquia de Águas Mar Verde,68,2.2,titulos_vencidos=1; pct_fora_sla_90d=0.5; valor_mensal=1087
+2851,Secretaria de Saúde Pedra Dourada,68,2.2,dias_atraso_medio_180d=18.57; chamados_fora_sla_90d=2; pct_fora_sla_90d=0.5
+4395,Rede de Supermercados Campo Alta,68,2.2,governo=0; sla_base_horas=24; valor_mensal=1574
+5947,Secretaria de Educação Serra Viva,67,2.2,chamados_30d=2; sla_base_horas=24; chamados_fora_sla_90d=2
+2664,Subestação Flor Mansa,67,2.2,governo=0; sla_base_horas=24
+7515,Subestação Pedra Verde,67,2.1,governo=0; chamados_30d=1; valor_mensal=2.02e+04
+4131,Colégio Brisa Serena,67,2.1,governo=0; sla_base_horas=24
+1767,Secretaria de Educação Estrela Viva,67,2.1,visitas_90d=2; sla_base_horas=4
+4868,Departamento de Trânsito Aurora Branca,67,2.1,problemas_por_ponto_90d=8; horas_medias_resolucao_90d=13.66
+3206,Fundação de Cultura Lagoa Branca,67,2.1,dias_atraso_medio_180d=19.86
+2655,Delegacia Regional Céu Verde,67,2.1,sla_base_horas=4; visitas_90d=2; chamados_30d=2
+1679,Secretaria de Saúde Pedra Larga,67,2.1,visitas_90d=3; chamados_90d=4
+2940,Departamento de Trânsito Rio Alta,66,2.1,chamados_30d=1; chamados_repetidos_90d=1; sla_base_horas=24
+4894,Indústria Campo Serena,66,2.1,governo=0; pct_fora_sla_90d=1; horas_medias_resolucao_90d=13.53
+1840,Secretaria de Educação Flor Clara,66,2.1,visitas_90d=1; chamados_30d=2
+3745,Parque Eólico Ventos Mansa,66,2.1,governo=0
+4790,Fórum Regional Lagoa Viva,66,2.1,chamados_90d=5; chamados_30d=2; pontos_ativos=12
+2299,Consórcio Intermunicipal Vale Branca,66,2.1,dias_atraso_medio_180d=21.57
+4645,Departamento de Trânsito Aurora Firme,66,2.1,visitas_90d=1; dias_para_fim_vigencia=-201; horas_fora_por_ponto_90d=0.0866
+6759,Fundação de Cultura Céu Dourada,66,2.1,visitas_90d=1; meses_de_casa=16.37; dias_para_fim_vigencia=612
+3825,Consórcio Intermunicipal Estrela Mansa,66,2.1,dias_atraso_medio_180d=13.29; chamados_30d=2
+4179,Colégio Campo Mansa,65,2.1,sla_base_horas=24; governo=0
+2317,Autarquia de Águas Flor Bela,65,2.1,visitas_90d=1; problemas_por_ponto_90d=9
+3167,Hospital Pedra Leve,65,2.1,sla_base_horas=24
+7367,Secretaria de Saúde Campo Alta,65,2.1,ja_cancelou_pontos=1
+5091,Secretaria de Educação Lagoa Branca,65,2.1,visitas_90d=1; horas_medias_resolucao_90d=9.899
+7631,Secretaria de Educação Ventos Clara,65,2.1,chamados_30d=3; sla_base_horas=4
+4935,Consórcio Intermunicipal Pedra Viva,65,2.1,visitas_90d=1; sla_base_horas=4; chamados_30d=1
+5832,Logística Mar Mansa,65,2.0,sla_base_horas=24; governo=0
+2697,Agência Reguladora Serra Azul,65,2.0,visitas_90d=2; dias_atraso_medio_180d=12.71; horas_medias_resolucao_90d=8.96
+1897,Secretaria de Educação Aurora Larga,65,2.0,visitas_90d=2; chamados_30d=2; sla_base_horas=4
+7319,Parque Eólico Pedra Viva,64,2.0,governo=0; sla_base_horas=24
+2463,Secretaria de Educação Vale Larga,64,2.0,chamados_fora_sla_90d=2; chamados_30d=2; pct_fora_sla_90d=0.5
+7414,Consórcio Intermunicipal Flor Dourada,64,2.0,chamados_fora_sla_90d=2; titulos_vencidos=1
+7825,Autarquia de Águas Rio Larga,64,2.0,titulos_vencidos=1; visitas_90d=1; quedas_por_ponto_90d=0.75
+5048,Fundação de Cultura Estrela Serena,64,2.0,chamados_30d=3
+7410,Secretaria de Educação Serra Firme,64,2.0,chamados_90d=4; valor_mensal=2.96e+04
+2046,Instituto de Previdência Terra Bela,64,2.0,chamados_fora_sla_90d=2; chamados_30d=2; pct_fora_sla_90d=0.4
+5277,Instituto de Previdência Céu Forte,64,2.0,quedas_por_ponto_90d=4; chamados_por_ponto_90d=3; problemas_por_ponto_90d=5
+3837,Indústria Flor Dourada,64,2.0,governo=0; pct_fora_sla_90d=0.5; chamados_fora_sla_90d=1
+3248,Rede de Supermercados Lagoa Bela,63,2.0,governo=0; sla_base_horas=24
+4883,Autarquia de Águas Aurora Viva,63,2.0,dias_atraso_medio_180d=14.57; titulos_vencidos=1; meses_de_casa=9.567
+7519,Departamento de Trânsito Sol Azul,63,2.0,visitas_90d=2; chamados_por_ponto_90d=3
+5565,Secretaria de Educação Rio Serena,63,2.0,dias_atraso_medio_180d=15.71; chamados_90d=8
+5746,Agência Reguladora Campo Viva,63,2.0,valor_mensal=2.211e+04; chamados_30d=2
+5266,Instituto de Previdência Rio Serena,63,2.0,chamados_30d=2; quedas_por_ponto_90d=2.4; visitas_90d=1
+5547,Subestação Serra Clara,63,2.0,governo=0; sla_base_horas=24
+6965,Fundação de Cultura Serra Azul,63,2.0,titulos_vencidos=1; sla_base_horas=4; quedas_por_ponto_90d=0.1429
+2227,Fundação de Cultura Aurora Firme,63,2.0,visitas_90d=1; horas_medias_resolucao_90d=25.98; sla_base_horas=4
+1022,Consórcio Intermunicipal Mar Bela,62,2.0,horas_medias_resolucao_90d=14.39; visitas_90d=1
+3200,Delegacia Regional Céu Alta,62,1.9,chamados_90d=5
+2398,Instituto de Previdência Serra Firme,62,1.9,dias_atraso_medio_180d=18.14; titulos_vencidos=1
+3997,Secretaria de Educação Ventos Leve,62,1.9,horas_medias_resolucao_90d=13.06; problemas_por_ponto_90d=6
+5371,Hospital Estrela Viva,62,1.9,governo=0; sla_base_horas=24; meses_de_casa=67.6
+3690,Rede de Supermercados Serra Serena,62,1.9,governo=0; chamados_30d=1
+1182,Rede de Supermercados Céu Larga,62,1.9,governo=0; sla_base_horas=24; meses_de_casa=53.93
+7500,Logística Aurora Verde,62,1.9,governo=0; pct_fora_sla_90d=1; horas_medias_resolucao_90d=12.99
+5228,Autarquia de Águas Sol Serena,62,1.9,visitas_90d=1; chamados_por_ponto_90d=1.333
+6107,Departamento de Trânsito Lagoa Alta,61,1.9,chamados_30d=3; visitas_90d=2
+1640,Colégio Lagoa Viva,61,1.9,governo=0; pct_fora_sla_90d=0.5
+5650,Instituto de Previdência Pedra Mansa,61,1.9,chamados_30d=2; dias_atraso_medio_180d=14.71
+7457,Consórcio Intermunicipal Duna Dourada,61,1.9,chamados_30d=4
+5064,Secretaria de Saúde Duna Serena,61,1.9,chamados_fora_sla_90d=2; pct_fora_sla_90d=1
+2356,Secretaria de Educação Ventos Larga,61,1.9,meses_de_casa=75.33; visitas_90d=3; chamados_90d=5
+6545,Consórcio Intermunicipal Vale Verde,61,1.9,titulos_vencidos=1; dias_para_fim_vigencia=539
+6638,Rede de Supermercados Flor Mansa,61,1.9,governo=0
+6868,Rede de Supermercados Duna Mansa,61,1.9,governo=0; pct_fora_sla_90d=1; meses_de_casa=69.63
+7987,Indústria Sol Verde,60,1.9,governo=0; pct_fora_sla_90d=0.5
+4060,Subestação Mar Serena,60,1.9,governo=0; sla_base_horas=24
+2703,Secretaria de Saúde Céu Alta,60,1.9,pontos_ativos=2
+6776,Fundação de Cultura Campo Bela,60,1.9,chamados_90d=8; chamados_30d=2
+6750,Fórum Regional Campo Branca,60,1.9,titulos_vencidos=1; pct_fora_sla_90d=0.5
+7080,Instituto de Previdência Duna Azul,60,1.9,chamados_fora_sla_90d=2; quedas_por_ponto_90d=1.714
+6076,Instituto de Previdência Ventos Clara,60,1.9,
+2240,Agência Reguladora Estrela Leve,60,1.8,quedas_por_ponto_90d=0; chamados_90d=0
+2096,Fórum Regional Ventos Mansa,60,1.8,horas_fora_por_ponto_90d=7.35; horas_medias_resolucao_90d=17.8
+2925,Secretaria de Educação Céu Viva,60,1.8,
+6370,Departamento de Trânsito Mar Azul,59,1.8,sla_base_horas=4; chamados_fora_sla_90d=2; quedas_por_ponto_90d=1.571
+3723,Colégio Céu Forte,59,1.8,governo=0; sla_base_horas=24; horas_medias_resolucao_90d=9.136
+4035,Agência Reguladora Pedra Serena,59,1.8,meses_de_casa=15.47; problemas_por_ponto_90d=1; quedas_por_ponto_90d=0
+2570,Departamento de Trânsito Rio Larga,59,1.8,visitas_90d=1; horas_medias_resolucao_90d=46.52; sla_base_horas=4
+3014,Logística Lagoa Leve,59,1.8,governo=0; pct_fora_sla_90d=0.5
+1078,Instituto de Previdência Pedra Azul,59,1.8,chamados_90d=5; dias_atraso_medio_180d=12.29
+5743,Secretaria de Saúde Céu Dourada,59,1.8,dias_atraso_medio_180d=12.71; sla_base_horas=4; quedas_por_ponto_90d=0.3333
+7294,Fundação de Cultura Lagoa Viva,59,1.8,chamados_90d=7
+2780,Delegacia Regional Serra Azul,59,1.8,visitas_90d=1; quedas_por_ponto_90d=0.5; chamados_30d=1
+1971,Departamento de Trânsito Duna Leve,58,1.8,visitas_90d=3; chamados_90d=5
+6285,Fórum Regional Duna Branca,58,1.8,visitas_90d=1; sla_base_horas=4; chamados_30d=1
+3602,Colégio Céu Azul,58,1.8,governo=0; sla_base_horas=24
+5414,Fundação de Cultura Brisa Verde,58,1.8,chamados_por_ponto_90d=2; valor_mensal=1681
+2205,Fundação de Cultura Vale Firme,58,1.8,problemas_por_ponto_90d=8; sla_base_horas=24; chamados_por_ponto_90d=3
+3641,Autarquia de Águas Serra Forte,58,1.8,pct_fora_sla_90d=1; problemas_por_ponto_90d=6
+2080,Departamento de Trânsito Estrela Viva,58,1.8,visitas_90d=2
+6257,Consórcio Intermunicipal Pedra Verde,58,1.8,dias_atraso_medio_180d=15.71; titulos_vencidos=1; sla_base_horas=4
+1459,Delegacia Regional Mar Branca,58,1.8,dias_atraso_medio_180d=17.43; titulos_vencidos=1; sla_base_horas=4
+2169,Instituto de Previdência Duna Mansa,57,1.8,quedas_por_ponto_90d=0.5; problemas_por_ponto_90d=2
+7661,Delegacia Regional Flor Dourada,57,1.8,chamados_fora_sla_90d=2; chamados_repetidos_90d=1
+3798,Rede de Supermercados Serra Branca,57,1.8,governo=0; horas_fora_por_ponto_90d=1.856; meses_de_casa=59.97
+5777,Agência Reguladora Terra Branca,57,1.8,chamados_90d=6; chamados_30d=3; chamados_fora_sla_90d=1
+3017,Consórcio Intermunicipal Terra Forte,57,1.8,pct_fora_sla_90d=0.5; titulos_vencidos=1; chamados_por_ponto_90d=2
+1990,Instituto de Previdência Aurora Clara,57,1.8,problemas_por_ponto_90d=14
+5396,Delegacia Regional Vale Bela,57,1.8,chamados_fora_sla_90d=2; pct_fora_sla_90d=0.6667
+6860,Autarquia de Águas Mar Forte,57,1.7,chamados_90d=4; chamados_fora_sla_90d=2; chamados_30d=1
+3577,Fórum Regional Céu Viva,57,1.7,meses_de_casa=12.17
+1487,Hospital Pedra Bela,56,1.7,governo=0; horas_fora_por_ponto_90d=2.279
+1396,Fundação de Cultura Sol Clara,56,1.7,problemas_por_ponto_90d=7.5; quedas_por_ponto_90d=3; pct_fora_sla_90d=0.5
+7851,Instituto de Previdência Ventos Azul,56,1.7,horas_medias_resolucao_90d=14.24
+3920,Agência Reguladora Vale Larga,56,1.7,chamados_30d=2
+4762,Delegacia Regional Brisa Larga,56,1.7,chamados_30d=2
+7170,Delegacia Regional Brisa Alta,56,1.7,
+2992,Agência Reguladora Lagoa Serena,56,1.7,quedas_por_ponto_90d=0.375
+2339,Departamento de Trânsito Pedra Alta,56,1.7,chamados_30d=2; sla_base_horas=24
+7688,Fórum Regional Serra Firme,56,1.7,chamados_90d=4
+7475,Agência Reguladora Estrela Viva,56,1.7,visitas_90d=1
+3027,Parque Eólico Céu Dourada,55,1.7,governo=0; sla_base_horas=24; meses_de_casa=84.87
+4752,Rede de Supermercados Pedra Clara,55,1.7,governo=0; sla_base_horas=24
+6140,Fórum Regional Estrela Forte,55,1.7,visitas_90d=2; horas_medias_resolucao_90d=40.87
+3375,Consórcio Intermunicipal Vale Larga,55,1.7,sla_base_horas=24; chamados_30d=2
+3453,Departamento de Trânsito Terra Mansa,55,1.7,chamados_30d=2; dias_atraso_medio_180d=14.43
+7528,Colégio Ventos Dourada,55,1.7,
+1037,Indústria Aurora Azul,55,1.7,governo=0; sla_base_horas=24
+4735,Fórum Regional Lagoa Serena,55,1.7,horas_medias_resolucao_90d=23.09; visitas_90d=1
+1732,Departamento de Trânsito Aurora Bela,55,1.7,quedas_por_ponto_90d=0.5; titulos_vencidos=1
+2050,Rede de Supermercados Mar Dourada,54,1.7,problemas_por_ponto_90d=8; chamados_30d=2
+5974,Autarquia de Águas Mar Viva,54,1.7,chamados_30d=2; sla_base_horas=24
+7731,Autarquia de Águas Mar Alta,54,1.7,horas_fora_por_ponto_90d=0.09347; quedas_por_ponto_90d=0.5; chamados_90d=1
+1213,Fórum Regional Lagoa Clara,54,1.7,chamados_30d=1
+6523,Hospital Céu Branca,54,1.7,meses_de_casa=13.5; visitas_90d=2; horas_medias_resolucao_90d=8.464
+3458,Autarquia de Águas Aurora Leve,54,1.7,chamados_30d=2
+6570,Departamento de Trânsito Vale Serena,54,1.7,chamados_30d=2; visitas_90d=1; sla_base_horas=4
+6267,Instituto de Previdência Flor Larga,54,1.7,chamados_fora_sla_90d=2
+7380,Agência Reguladora Ventos Clara,54,1.7,titulos_vencidos=1; pct_fora_sla_90d=1
+4325,Secretaria de Educação Serra Azul,53,1.7,chamados_fora_sla_90d=2; pct_fora_sla_90d=1
+5963,Secretaria de Saúde Mar Clara,53,1.7,
+7891,Instituto de Previdência Vale Leve,53,1.7,titulos_vencidos=1; quedas_por_ponto_90d=0.25; chamados_90d=1
+2830,Fundação de Cultura Serra Viva,53,1.7,visitas_90d=1; chamados_30d=2
+1539,Departamento de Trânsito Brisa Leve,53,1.7,chamados_90d=4; chamados_30d=1; valor_mensal=3.328e+04
+2488,Fórum Regional Lagoa Alta,53,1.7,visitas_90d=2
+2688,Fórum Regional Campo Verde,53,1.7,chamados_fora_sla_90d=2; sla_base_horas=24; pct_fora_sla_90d=0.6667
+1043,Secretaria de Educação Estrela Leve,53,1.7,dias_atraso_medio_180d=15.71; titulos_vencidos=1
+1567,Fundação de Cultura Terra Dourada,53,1.7,
+2613,Secretaria de Educação Flor Bela,52,1.7,variacao_valor_6m=0.6672; titulos_vencidos=1; sla_base_horas=4
+1824,Delegacia Regional Sol Mansa,52,1.7,chamados_30d=2
+1717,Subestação Lagoa Larga,52,1.7,governo=0; sla_base_horas=24
+4144,Instituto de Previdência Brisa Viva,52,1.6,horas_medias_resolucao_90d=20.24; visitas_90d=1
+5506,Secretaria de Educação Campo Viva,52,1.6,quedas_por_ponto_90d=0.5; aumento_chamados=-0.3333
+4768,Agência Reguladora Brisa Leve,52,1.6,chamados_30d=2
+3160,Secretaria de Educação Brisa Dourada,52,1.6,chamados_30d=2
+5685,Fundação de Cultura Estrela Clara,52,1.6,problemas_por_ponto_90d=6.143; quedas_por_ponto_90d=2.714
+5009,Instituto de Previdência Vale Verde,52,1.6,sla_base_horas=4; titulos_vencidos=1; dias_atraso_medio_180d=11.29
+1494,Instituto de Previdência Ventos Dourada,51,1.6,dias_atraso_medio_180d=17.29
+5176,Consórcio Intermunicipal Pedra Serena,51,1.6,chamados_90d=5; chamados_30d=1
+2919,Instituto de Previdência Sol Clara,51,1.6,titulos_vencidos=1; chamados_90d=7
+4852,Indústria Ventos Mansa,51,1.6,governo=0; meses_de_casa=69.2; quedas_por_ponto_90d=3
+1912,Fórum Regional Terra Clara,51,1.6,visitas_90d=1
+5151,Subestação Serra Serena,51,1.6,pct_fora_sla_90d=0.5
+3229,Departamento de Trânsito Brisa Viva,51,1.6,
+5305,Agência Reguladora Rio Azul,51,1.6,
+5526,Colégio Rio Leve,51,1.6,horas_fora_por_ponto_90d=5.916
+6574,Departamento de Trânsito Duna Bela,50,1.6,
+5727,Fórum Regional Duna Forte,50,1.6,chamados_30d=2
+7934,Colégio Serra Clara,50,1.6,governo=0; sla_base_horas=24
+3676,Secretaria de Saúde Lagoa Viva,50,1.6,chamados_30d=2
+1305,Agência Reguladora Duna Forte,50,1.6,
+7963,Autarquia de Águas Aurora Azul,50,1.6,sla_base_horas=24; chamados_30d=2
+7623,Secretaria de Educação Campo Azul,50,1.6,sla_base_horas=4; titulos_vencidos=1
+2641,Delegacia Regional Duna Firme,50,1.6,visitas_90d=1; sla_base_horas=4; chamados_repetidos_90d=1
+7638,Subestação Estrela Viva,50,1.6,horas_medias_resolucao_90d=15.41; pontos_ativos=10
+7812,Departamento de Trânsito Duna Alta,50,1.6,problemas_por_ponto_90d=6; horas_medias_resolucao_90d=65.87
+1760,Autarquia de Águas Sol Alta,49,1.6,chamados_90d=4; chamados_30d=1
+3196,Secretaria de Saúde Brisa Bela,49,1.6,visitas_90d=2; meses_de_casa=70.8
+1150,Parque Eólico Lagoa Verde,49,1.6,governo=0; sla_base_horas=24
+2737,Delegacia Regional Flor Larga,49,1.6,chamados_90d=5; dias_atraso_medio_180d=13.71; chamados_30d=1
+4152,Fundação de Cultura Mar Leve,49,1.6,chamados_30d=2
+7336,Hospital Vale Mansa,49,1.5,governo=0; horas_fora_por_ponto_90d=3.601
+7262,Rede de Supermercados Aurora Firme,49,1.5,governo=0
+4811,Logística Pedra Dourada,49,1.5,quedas_por_ponto_90d=3; governo=0
+7256,Instituto de Previdência Flor Mansa,49,1.5,variacao_valor_6m=1.015
+1879,Autarquia de Águas Campo Azul,48,1.5,dias_atraso_medio_180d=18.71
+6876,Departamento de Trânsito Ventos Bela,48,1.5,dias_atraso_medio_180d=19
+1511,Instituto de Previdência Mar Bela,48,1.5,dias_atraso_medio_180d=15.14; sla_base_horas=4; meses_de_casa=21.2
+5161,Instituto de Previdência Ventos Verde,48,1.5,chamados_30d=2; sla_base_horas=24
+2130,Logística Duna Verde,48,1.5,
+6517,Rede de Supermercados Terra Alta,48,1.5,chamados_repetidos_90d=1
+1163,Colégio Mar Forte,48,1.5,chamados_90d=4
+5799,Consórcio Intermunicipal Vale Serena,48,1.5,quedas_por_ponto_90d=0; meses_de_casa=9.467
+6446,Logística Céu Alta,48,1.5,governo=0; sla_base_horas=24
+1626,Instituto de Previdência Campo Clara,47,1.5,visitas_90d=1; quedas_por_ponto_90d=0.4286
+7041,Departamento de Trânsito Vale Leve,47,1.5,titulos_vencidos=1
+5656,Departamento de Trânsito Lagoa Clara,47,1.5,chamados_30d=1; aumento_chamados=0.6667; sla_base_horas=24
+2424,Autarquia de Águas Lagoa Azul,47,1.5,dias_atraso_medio_180d=17.29; quedas_por_ponto_90d=0
+4999,Indústria Vale Dourada,47,1.5,governo=0; quedas_por_ponto_90d=2; meses_de_casa=89.8
+6465,Fundação de Cultura Terra Alta,47,1.5,chamados_90d=5; dias_atraso_medio_180d=11.14
+2913,Indústria Vale Alta,47,1.5,dias_para_fim_vigencia=-400
+6255,Delegacia Regional Mar Larga,47,1.5,dias_atraso_medio_180d=13
+1700,Colégio Céu Leve,47,1.5,dias_para_fim_vigencia=909
+4290,Autarquia de Águas Pedra Serena,46,1.5,horas_medias_resolucao_90d=35.07
+4818,Subestação Brisa Bela,46,1.5,governo=0; pct_fora_sla_90d=0.5
+2753,Fundação de Cultura Aurora Leve,46,1.5,
+2250,Agência Reguladora Campo Leve,46,1.5,chamados_30d=1; aumento_chamados=0.6667; horas_medias_resolucao_90d=9.712
+3223,Subestação Sol Alta,46,1.5,governo=0; problemas_por_ponto_90d=5.667
+3818,Subestação Pedra Dourada,46,1.5,governo=0
+7578,Fórum Regional Brisa Forte,46,1.5,chamados_30d=2; visitas_90d=1
+3772,Instituto de Previdência Lagoa Firme,46,1.5,
+3503,Fórum Regional Mar Dourada,46,1.5,
+6308,Autarquia de Águas Vale Serena,45,1.5,
+7902,Agência Reguladora Lagoa Clara,45,1.5,
+6331,Secretaria de Educação Estrela Azul,45,1.5,titulos_vencidos=1; dias_atraso_medio_180d=14
+4321,Delegacia Regional Ventos Dourada,45,1.5,
+6825,Agência Reguladora Brisa Dourada,45,1.5,visitas_90d=1; dias_atraso_medio_180d=12.86
+6027,Fórum Regional Rio Bela,45,1.5,
+4908,Consórcio Intermunicipal Duna Verde,45,1.5,meses_de_casa=87.3; quedas_por_ponto_90d=0.5; chamados_90d=1
+4104,Delegacia Regional Céu Clara,45,1.5,
+6017,Instituto de Previdência Terra Larga,45,1.5,chamados_por_ponto_90d=2; dias_atraso_medio_180d=14.29
+1851,Departamento de Trânsito Estrela Leve,45,1.5,visitas_90d=1
+4572,Fórum Regional Serra Viva,44,1.4,titulos_vencidos=1
+5677,Fundação de Cultura Vale Bela,44,1.4,meses_de_casa=88.33
+1122,Secretaria de Saúde Sol Mansa,44,1.4,chamados_90d=4
+1555,Autarquia de Águas Rio Clara,44,1.4,chamados_por_ponto_90d=4; chamados_30d=1; chamados_90d=4
+7937,Fundação de Cultura Lagoa Firme,44,1.4,visitas_90d=1; chamados_30d=1; quedas_por_ponto_90d=0.5
+2500,Indústria Mar Bela,44,1.4,governo=0; meses_de_casa=76.57; quedas_por_ponto_90d=2
+2748,Delegacia Regional Aurora Verde,44,1.4,
+3389,Consórcio Intermunicipal Brisa Azul,44,1.4,
+5131,Agência Reguladora Serra Alta,44,1.4,titulos_vencidos=1; visitas_90d=1
+6675,Subestação Serra Alta,43,1.4,
+3179,Secretaria de Educação Terra Branca,43,1.4,
+3069,Instituto de Previdência Rio Verde,43,1.4,quedas_por_ponto_90d=0; sla_base_horas=4
+3087,Autarquia de Águas Ventos Alta,43,1.4,chamados_30d=2
+1002,Secretaria de Educação Sol Bela,43,1.4,quedas_por_ponto_90d=0.1429
+7021,Autarquia de Águas Terra Bela,43,1.4,quedas_por_ponto_90d=0.3333; valor_mensal=1.006e+04
+4805,Instituto de Previdência Céu Mansa,43,1.4,visitas_90d=1; sla_base_horas=4
+7006,Instituto de Previdência Rio Forte,43,1.4,visitas_90d=1
+1179,Secretaria de Saúde Céu Bela,43,1.4,quedas_por_ponto_90d=0.3333
+1403,Fundação de Cultura Duna Larga,42,1.4,
+7158,Fundação de Cultura Estrela Dourada,42,1.4,chamados_30d=1
+1961,Departamento de Trânsito Céu Azul,42,1.4,visitas_90d=1; sla_base_horas=4
+1373,Consórcio Intermunicipal Rio Viva,42,1.4,pct_fora_sla_90d=1; quedas_por_ponto_90d=3; problemas_por_ponto_90d=6
+4524,Agência Reguladora Mar Azul,42,1.4,
+3496,Agência Reguladora Flor Verde,42,1.4,ja_cancelou_pontos=1
+4861,Agência Reguladora Pedra Firme,42,1.4,visitas_90d=1
+3529,Consórcio Intermunicipal Duna Viva,42,1.4,
+3756,Departamento de Trânsito Flor Alta,42,1.4,chamados_30d=1
+6563,Subestação Serra Branca,41,1.4,governo=0; quedas_por_ponto_90d=3; meses_de_casa=88.43
+2062,Parque Eólico Céu Leve,41,1.4,
+1675,Subestação Serra Viva,41,1.4,
+2730,Fórum Regional Ventos Leve,41,1.4,titulos_vencidos=1
+3894,Secretaria de Educação Rio Azul,41,1.4,
+5111,Agência Reguladora Vale Leve,41,1.4,pct_fora_sla_90d=1
+6796,Subestação Ventos Dourada,41,1.4,governo=0; horas_fora_por_ponto_90d=4.222
+6135,Secretaria de Educação Mar Larga,41,1.4,titulos_vencidos=1; dias_atraso_medio_180d=12.57; sla_base_horas=4
+2216,Secretaria de Saúde Campo Firme,41,1.4,
+6163,Consórcio Intermunicipal Mar Firme,40,1.4,sla_base_horas=4; titulos_vencidos=1; dias_para_fim_vigencia=-501
+2887,Fundação de Cultura Rio Verde,40,1.3,
+6238,Fórum Regional Vale Alta,40,1.3,
+2263,Secretaria de Educação Aurora Firme,40,1.3,
+7235,Subestação Vale Clara,40,1.3,governo=0
+6647,Departamento de Trânsito Sol Verde,40,1.3,visitas_90d=1
+7312,Fórum Regional Pedra Viva,40,1.3,problemas_por_ponto_90d=14
+1477,Indústria Ventos Verde,40,1.3,chamados_por_ponto_90d=3
+4283,Agência Reguladora Aurora Bela,40,1.3,dias_para_fim_vigencia=608; meses_de_casa=77.7
+3887,Parque Eólico Flor Leve,40,1.3,governo=0; chamados_30d=1
+5909,Hospital Mar Branca,39,1.3,governo=0
+5979,Secretaria de Saúde Céu Azul,39,1.3,horas_fora_por_ponto_90d=9.107
+1887,Parque Eólico Ventos Alta,39,1.3,dias_para_fim_vigencia=779
+1688,Autarquia de Águas Brisa Branca,39,1.3,chamados_90d=3; problemas_por_ponto_90d=5.333
+7951,Secretaria de Saúde Flor Alta,39,1.3,
+1311,Agência Reguladora Duna Azul,39,1.3,
+7300,Consórcio Intermunicipal Vale Mansa,39,1.3,pontos_ativos=10
+5242,Departamento de Trânsito Flor Branca,39,1.3,chamados_30d=2
+4976,Hospital Rio Mansa,39,1.3,meses_de_casa=84.13; governo=0; valor_mensal=2423
+6723,Consórcio Intermunicipal Sol Mansa,38,1.3,
+5519,Consórcio Intermunicipal Terra Azul,38,1.3,visitas_90d=1
+1423,Agência Reguladora Serra Larga,38,1.3,
+6952,Fórum Regional Brisa Dourada,38,1.3,valor_mensal=2.738e+04
+2576,Consórcio Intermunicipal Estrela Alta,38,1.3,titulos_vencidos=1
+3620,Autarquia de Águas Serra Clara,38,1.3,
+4206,Secretaria de Educação Flor Larga,38,1.3,dias_atraso_medio_180d=12.86
+7324,Secretaria de Saúde Ventos Alta,38,1.3,titulos_vencidos=1
+7535,Departamento de Trânsito Campo Firme,38,1.3,
+3422,Hospital Sol Mansa,37,1.3,governo=0; problemas_por_ponto_90d=6
+4432,Delegacia Regional Estrela Branca,37,1.3,dias_para_fim_vigencia=490
+3842,Indústria Rio Forte,37,1.3,governo=0
+7673,Consórcio Intermunicipal Campo Mansa,37,1.3,
+5790,Secretaria de Saúde Mar Alta,37,1.3,
+5252,Instituto de Previdência Brisa Larga,37,1.3,
+2899,Delegacia Regional Duna Alta,37,1.3,chamados_90d=4
+1698,Instituto de Previdência Mar Forte,37,1.3,dias_atraso_medio_180d=16.86
+7854,Secretaria de Saúde Sol Viva,37,1.3,
+6708,Consórcio Intermunicipal Aurora Alta,36,1.3,chamados_30d=2
+5471,Fundação de Cultura Ventos Larga,36,1.3,titulos_vencidos=1; visitas_90d=1
+1106,Consórcio Intermunicipal Céu Branca,36,1.3,
+7489,Fundação de Cultura Pedra Clara,36,1.3,
+4635,Delegacia Regional Terra Bela,36,1.3,
+5147,Autarquia de Águas Sol Forte,36,1.3,quedas_por_ponto_90d=0.25
+6408,Departamento de Trânsito Campo Alta,36,1.3,quedas_por_ponto_90d=0.5
+2325,Delegacia Regional Mar Firme,36,1.3,
+1610,Fórum Regional Estrela Branca,36,1.2,quedas_por_ponto_90d=0.6; visitas_90d=1
+6084,Colégio Rio Mansa,35,1.2,quedas_por_ponto_90d=3
+6884,Secretaria de Educação Vale Verde,35,1.2,dias_atraso_medio_180d=14.29; sla_base_horas=4
+6891,Agência Reguladora Aurora Forte,35,1.2,chamados_30d=1; chamados_por_ponto_90d=2
+4614,Secretaria de Educação Serra Clara,35,1.2,
+6038,Departamento de Trânsito Serra Viva,35,1.2,chamados_repetidos_90d=1
+7461,Secretaria de Saúde Lagoa Verde,35,1.2,quedas_por_ponto_90d=0.3333
+7148,Consórcio Intermunicipal Campo Branca,35,1.2,pct_fora_sla_90d=1
+5454,Agência Reguladora Céu Larga,35,1.2,
+6616,Agência Reguladora Ventos Leve,35,1.2,
+4920,Delegacia Regional Rio Larga,35,1.2,
+4683,Departamento de Trânsito Brisa Dourada,34,1.2,dias_para_fim_vigencia=774
+3856,Consórcio Intermunicipal Estrela Serena,34,1.2,chamados_30d=1
+5533,Secretaria de Saúde Lagoa Mansa,34,1.2,
+2430,Agência Reguladora Pedra Bela,34,1.2,
+2237,Secretaria de Educação Serra Mansa,34,1.2,visitas_90d=1
+7980,Departamento de Trânsito Terra Firme,34,1.2,dias_atraso_medio_180d=17.43
+1828,Autarquia de Águas Estrela Firme,34,1.2,
+6275,Agência Reguladora Céu Firme,34,1.2,visitas_90d=1
+7098,Secretaria de Educação Serra Alta,34,1.2,visitas_90d=2; horas_medias_resolucao_90d=11.83
+6345,Fundação de Cultura Flor Serena,33,1.2,horas_medias_resolucao_90d=13.68
+6931,Fórum Regional Céu Clara,33,1.2,
+5707,Departamento de Trânsito Flor Forte,33,1.2,
+5557,Fundação de Cultura Brisa Larga,33,1.2,chamados_90d=1
+4468,Fórum Regional Serra Bela,33,1.2,
+1633,Instituto de Previdência Estrela Dourada,33,1.2,titulos_vencidos=1
+4012,Delegacia Regional Sol Verde,33,1.2,
+2561,Delegacia Regional Estrela Verde,33,1.2,
+1917,Delegacia Regional Brisa Bela,33,1.2,chamados_repetidos_90d=1
+3271,Parque Eólico Céu Viva,32,1.2,governo=0
+1264,Delegacia Regional Brisa Clara,32,1.2,dias_atraso_medio_180d=14.43; titulos_vencidos=1
+2631,Secretaria de Educação Mar Alta,32,1.2,
+5104,Consórcio Intermunicipal Estrela Dourada,32,1.2,chamados_repetidos_90d=1
+6047,Agência Reguladora Lagoa Viva,32,1.2,
+7769,Subestação Rio Bela,32,1.2,horas_fora_por_ponto_90d=4.947
+7160,Autarquia de Águas Terra Verde,32,1.2,
+6581,Subestação Lagoa Viva,32,1.2,meses_de_casa=83.03; governo=0
+5182,Agência Reguladora Mar Mansa,32,1.2,chamados_90d=1
+4342,Colégio Lagoa Larga,31,1.2,
+7050,Secretaria de Saúde Serra Bela,31,1.2,
+3562,Secretaria de Saúde Sol Dourada,31,1.2,
+7275,Secretaria de Educação Sol Azul,31,1.2,horas_medias_resolucao_90d=66.26
+5068,Secretaria de Saúde Flor Branca,31,1.2,pct_fora_sla_90d=1; horas_fora_por_ponto_90d=2.089
+2667,Fórum Regional Campo Mansa,31,1.2,sla_base_horas=4; titulos_vencidos=1; dias_atraso_medio_180d=12.14
+3002,Agência Reguladora Aurora Branca,31,1.2,
+4710,Instituto de Previdência Sol Forte,31,1.2,titulos_vencidos=1
+3324,Delegacia Regional Céu Firme,31,1.2,
+3707,Secretaria de Saúde Céu Mansa,30,1.2,sla_base_horas=4
+3308,Rede de Supermercados Brisa Verde,30,1.2,
+4417,Instituto de Previdência Mar Larga,30,1.2,
+1134,Delegacia Regional Brisa Azul,30,1.2,
+4928,Subestação Aurora Serena,30,1.2,governo=0
+4377,Consórcio Intermunicipal Serra Verde,30,1.2,titulos_vencidos=1; dias_atraso_medio_180d=11.14; meses_de_casa=21.63
+2600,Autarquia de Águas Ventos Forte,30,1.2,
+6192,Indústria Pedra Viva,30,1.2,
+4500,Fundação de Cultura Mar Forte,30,1.2,
+4579,Autarquia de Águas Céu Dourada,30,1.1,
+5435,Subestação Duna Leve,29,1.1,governo=0; valor_mensal=9352
+4281,Departamento de Trânsito Sol Dourada,29,1.1,quedas_por_ponto_90d=0.5
+1011,Parque Eólico Vale Viva,29,1.1,meses_de_casa=77.53
+4360,Autarquia de Águas Brisa Alta,29,1.1,
+5366,Indústria Pedra Forte,29,1.1,governo=0
+6911,Departamento de Trânsito Céu Leve,29,1.1,titulos_vencidos=1
+6474,Consórcio Intermunicipal Mar Dourada,29,1.1,chamados_30d=1
+1287,Autarquia de Águas Vale Firme,29,1.1,chamados_30d=2
+3030,Subestação Brisa Alta,29,1.1,problemas_por_ponto_90d=7; chamados_30d=1
+7400,Delegacia Regional Lagoa Branca,28,1.1,problemas_por_ponto_90d=4
+6901,Indústria Mar Clara,28,1.1,
+7652,Secretaria de Educação Serra Verde,28,1.1,
+1943,Fórum Regional Céu Serena,28,1.1,
+3516,Fundação de Cultura Aurora Dourada,28,1.1,problemas_por_ponto_90d=4.286
+6216,Agência Reguladora Mar Alta,28,1.1,sla_base_horas=24
+1365,Fórum Regional Brisa Alta,28,1.1,chamados_30d=1
+2962,Secretaria de Educação Vale Serena,28,1.1,
+2190,Fórum Regional Duna Alta,28,1.1,dias_atraso_medio_180d=13
+3735,Departamento de Trânsito Rio Bela,27,1.1,
+4402,Instituto de Previdência Pedra Leve,27,1.1,quedas_por_ponto_90d=0.3333
+4313,Departamento de Trânsito Serra Leve,27,1.1,
+5197,Departamento de Trânsito Lagoa Firme,27,1.1,sla_base_horas=4; titulos_vencidos=1
+6971,Instituto de Previdência Brisa Alta,27,1.1,
+5754,Fórum Regional Céu Dourada,27,1.1,
+4141,Subestação Céu Larga,27,1.1,governo=0
+1620,Instituto de Previdência Ventos Firme,27,1.1,chamados_30d=1
+6378,Departamento de Trânsito Terra Alta,27,1.1,ja_cancelou_pontos=1
+3667,Departamento de Trânsito Estrela Mansa,26,1.1,
+5211,Subestação Ventos Branca,26,1.1,
+5389,Instituto de Previdência Campo Serena,26,1.1,dias_atraso_medio_180d=16; titulos_vencidos=1
+2276,Departamento de Trânsito Lagoa Viva,26,1.1,
+1927,Departamento de Trânsito Estrela Clara,26,1.1,
+3586,Hospital Brisa Branca,26,1.1,governo=0
+4234,Autarquia de Águas Rio Azul,26,1.1,dias_atraso_medio_180d=13; sla_base_horas=4
+6001,Consórcio Intermunicipal Aurora Clara,26,1.1,
+2220,Parque Eólico Brisa Verde,26,1.1,governo=0; sla_base_horas=24
+7227,Agência Reguladora Vale Dourada,25,1.1,
+2626,Colégio Vale Mansa,25,1.1,
+5989,Fórum Regional Duna Larga,25,1.1,chamados_30d=1; aumento_chamados=0.6667
+2811,Autarquia de Águas Céu Azul,25,1.1,chamados_30d=1
+4071,Fórum Regional Céu Alta,25,1.1,visitas_90d=1
+1656,Agência Reguladora Estrela Clara,25,1.1,dias_atraso_medio_180d=12.71
+3768,Departamento de Trânsito Aurora Larga,25,1.1,chamados_30d=1
+1016,Consórcio Intermunicipal Ventos Alta,25,1.1,dias_atraso_medio_180d=18.14
+6054,Autarquia de Águas Serra Firme,25,1.0,
+7609,Parque Eólico Terra Dourada,25,1.0,
+4354,Consórcio Intermunicipal Rio Serena,24,1.0,dias_atraso_medio_180d=18.14
+2115,Delegacia Regional Pedra Alta,24,1.0,
+1792,Autarquia de Águas Sol Branca,24,1.0,
+1053,Autarquia de Águas Pedra Azul,24,1.0,dias_atraso_medio_180d=11.86
+1385,Delegacia Regional Mar Forte,24,1.0,titulos_vencidos=1
+4532,Logística Duna Clara,24,1.0,
+1521,Departamento de Trânsito Lagoa Dourada,24,1.0,
+6062,Rede de Supermercados Terra Mansa,24,1.0,
+5299,Secretaria de Saúde Flor Verde,24,1.0,
+7003,Secretaria de Educação Serra Branca,23,1.0,chamados_30d=1
+4456,Agência Reguladora Sol Firme,23,1.0,
+3047,Secretaria de Saúde Vale Serena,23,1.0,quedas_por_ponto_90d=0.2
+5326,Secretaria de Saúde Pedra Azul,23,1.0,
+1997,Secretaria de Educação Duna Verde,23,1.0,
+2101,Secretaria de Educação Sol Branca,23,1.0,
+2718,Fórum Regional Rio Verde,23,1.0,
+5285,Consórcio Intermunicipal Sol Forte,23,1.0,
+1113,Subestação Céu Alta,23,1.0,
+3720,Subestação Céu Verde,22,1.0,aumento_problemas=0.6667; meses_de_casa=71.27
+2470,Fundação de Cultura Sol Azul,22,1.0,
+7421,Rede de Supermercados Rio Forte,22,1.0,governo=0
+4302,Secretaria de Saúde Flor Firme,22,1.0,problemas_por_ponto_90d=4.5
+4699,Agência Reguladora Terra Verde,22,1.0,
+2435,Colégio Duna Mansa,22,1.0,chamados_30d=1
+1236,Secretaria de Educação Brisa Clara,22,1.0,
+5496,Colégio Duna Firme,22,1.0,
+3262,Agência Reguladora Serra Forte,22,1.0,sla_base_horas=4; dias_atraso_medio_180d=10.86
+4742,Instituto de Previdência Vale Branca,21,1.0,
+7287,Consórcio Intermunicipal Duna Forte,21,1.0,
+4785,Instituto de Previdência Aurora Verde,21,1.0,
+7583,Instituto de Previdência Aurora Azul,21,1.0,titulos_vencidos=1; dias_atraso_medio_180d=11.86
+4915,Secretaria de Saúde Duna Leve,21,1.0,
+7620,Autarquia de Águas Duna Leve,21,1.0,
+6838,Departamento de Trânsito Ventos Firme,21,1.0,
+2313,Secretaria de Educação Serra Serena,21,1.0,
+5166,Rede de Supermercados Mar Bela,21,0.9,
+5480,Indústria Céu Leve,20,0.9,
+6042,Fórum Regional Ventos Verde,20,0.9,
+3280,Fórum Regional Ventos Branca,20,0.9,quedas_por_ponto_90d=0.25
+6504,Hospital Terra Forte,20,0.9,
+1529,Instituto de Previdência Mar Mansa,20,0.9,
+3215,Departamento de Trânsito Ventos Azul,20,0.9,
+5667,Consórcio Intermunicipal Aurora Viva,20,0.9,
+4024,Fórum Regional Aurora Mansa,20,0.9,
+7669,Secretaria de Educação Aurora Branca,20,0.9,
+5581,Fundação de Cultura Vale Serena,20,0.9,
+2024,Agência Reguladora Brisa Bela,19,0.9,
+1777,Fórum Regional Campo Leve,19,0.9,problemas_por_ponto_90d=5
+2386,Fundação de Cultura Duna Mansa,19,0.9,
+5825,Instituto de Previdência Flor Branca,19,0.9,
+3553,Secretaria de Educação Campo Alta,19,0.9,
+3866,Fundação de Cultura Brisa Viva,19,0.9,
+4517,Consórcio Intermunicipal Rio Verde,19,0.9,
+6989,Consórcio Intermunicipal Duna Mansa,19,0.9,dias_atraso_medio_180d=14
+3944,Subestação Lagoa Leve,19,0.9,meses_de_casa=67.73
+7247,Consórcio Intermunicipal Estrela Leve,18,0.9,dias_atraso_medio_180d=14.71; titulos_vencidos=1
+2349,Secretaria de Saúde Brisa Azul,18,0.9,
+4796,Instituto de Previdência Vale Mansa,18,0.9,
+4481,Fórum Regional Campo Serena,18,0.9,
+7718,Delegacia Regional Ventos Azul,18,0.9,
+2880,Consórcio Intermunicipal Lagoa Verde,18,0.9,quedas_por_ponto_90d=2
+3833,Subestação Duna Serena,18,0.9,meses_de_casa=70.4
+2890,Instituto de Previdência Rio Mansa,18,0.9,
+7237,Fundação de Cultura Sol Dourada,18,0.9,
+3103,Agência Reguladora Mar Clara,17,0.9,
+1973,Fundação de Cultura Sol Larga,17,0.9,
+4445,Departamento de Trânsito Flor Verde,17,0.9,
+7805,Delegacia Regional Campo Clara,17,0.9,
+3660,Fórum Regional Mar Mansa,17,0.9,
+4551,Delegacia Regional Aurora Alta,17,0.9,
+6941,Instituto de Previdência Pedra Dourada,17,0.9,sla_base_horas=4
+1813,Secretaria de Saúde Duna Firme,17,0.9,
+4495,Departamento de Trânsito Sol Larga,17,0.9,
+1722,Instituto de Previdência Duna Viva,16,0.9,
+1575,Agência Reguladora Terra Larga,16,0.9,
+2870,Secretaria de Saúde Sol Verde,16,0.8,
+7967,Indústria Lagoa Dourada,16,0.8,meses_de_casa=85.2
+1221,Autarquia de Águas Flor Viva,16,0.8,titulos_vencidos=1
+7898,Secretaria de Saúde Pedra Forte,16,0.8,
+4717,Subestação Ventos Mansa,16,0.8,
+5040,Secretaria de Saúde Serra Branca,16,0.8,
+4990,Consórcio Intermunicipal Céu Clara,16,0.8,
+3434,Parque Eólico Brisa Dourada,15,0.8,
+2493,Hospital Flor Alta,15,0.8,
+2136,Delegacia Regional Flor Azul,15,0.8,
+6845,Parque Eólico Pedra Larga,15,0.8,
+4847,Autarquia de Águas Lagoa Leve,15,0.8,
+5407,Departamento de Trânsito Pedra Forte,15,0.8,
+4006,Colégio Rio Clara,15,0.8,
+2331,Agência Reguladora Estrela Mansa,15,0.8,
+3784,Secretaria de Saúde Sol Leve,15,0.8,
+1784,Secretaria de Educação Terra Serena,15,0.8,
+5859,Secretaria de Saúde Ventos Larga,14,0.8,
+1345,Secretaria de Educação Rio Viva,14,0.8,
+5866,Hospital Céu Dourada,14,0.8,
+1317,Subestação Estrela Forte,14,0.8,
+3606,Autarquia de Águas Flor Firme,14,0.8,
+7883,Instituto de Previdência Flor Serena,14,0.8,
+1206,Secretaria de Saúde Aurora Dourada,14,0.8,
+1093,Instituto de Previdência Duna Dourada,14,0.8,
+3635,Colégio Terra Firme,14,0.8,governo=0
+5426,Secretaria de Educação Pedra Alta,13,0.8,
+5191,Secretaria de Saúde Duna Forte,13,0.8,
+6415,Fórum Regional Ventos Azul,13,0.8,
+6471,Delegacia Regional Mar Mansa,13,0.8,
+3398,Delegacia Regional Serra Clara,13,0.8,
+7065,Departamento de Trânsito Terra Dourada,13,0.8,
+6495,Secretaria de Educação Sol Dourada,13,0.8,
+5097,Indústria Lagoa Forte,13,0.8,
+5771,Delegacia Regional Estrela Larga,13,0.8,
+1127,Agência Reguladora Flor Forte,12,0.8,
+4886,Indústria Serra Alta,12,0.8,
+5803,Instituto de Previdência Rio Viva,12,0.8,
+2160,Departamento de Trânsito Pedra Dourada,12,0.8,
+5124,Indústria Aurora Branca,12,0.8,
+6395,Hospital Lagoa Firme,12,0.8,
+2685,Agência Reguladora Flor Firme,12,0.8,
+2506,Departamento de Trânsito Brisa Verde,12,0.8,horas_fora_por_ponto_90d=6.881
+3741,Fundação de Cultura Ventos Azul,12,0.8,
+2816,Fórum Regional Rio Azul,11,0.8,
+6006,Fórum Regional Mar Larga,11,0.8,
+5734,Rede de Supermercados Brisa Leve,11,0.8,
+6653,Departamento de Trânsito Brisa Forte,11,0.8,
+7035,Subestação Duna Forte,11,0.8,
+5922,Secretaria de Educação Aurora Azul,11,0.8,
+3979,Agência Reguladora Brisa Alta,11,0.8,
+4115,Delegacia Regional Rio Azul,11,0.8,
+5376,Agência Reguladora Serra Clara,11,0.7,
+1905,Autarquia de Águas Brisa Verde,10,0.7,
+6766,Autarquia de Águas Terra Branca,10,0.7,
+1595,Agência Reguladora Sol Mansa,10,0.7,
+5618,Instituto de Previdência Flor Azul,10,0.7,
+2305,Delegacia Regional Sol Dourada,10,0.7,
+6155,Subestação Terra Verde,10,0.7,
+5571,Delegacia Regional Flor Alta,10,0.7,dias_atraso_medio_180d=13.86
+5928,Autarquia de Águas Aurora Serena,10,0.7,
+2985,Departamento de Trânsito Vale Forte,10,0.7,
+6313,Fórum Regional Céu Verde,10,0.7,
+6339,Fundação de Cultura Flor Bela,9,0.7,
+5851,Delegacia Regional Flor Serena,9,0.7,
+5895,Rede de Supermercados Mar Leve,9,0.7,
+7920,Fórum Regional Duna Firme,9,0.7,
+4249,Agência Reguladora Vale Mansa,9,0.7,
+1871,Fórum Regional Estrela Bela,9,0.7,
+7567,Instituto de Previdência Sol Mansa,9,0.7,
+6822,Fundação de Cultura Rio Dourada,9,0.7,
+4956,Secretaria de Saúde Vale Bela,9,0.7,
+3301,Instituto de Previdência Pedra Serena,8,0.7,
+5260,Agência Reguladora Lagoa Dourada,8,0.7,
+5764,Indústria Campo Viva,8,0.7,
+4125,Parque Eólico Brisa Leve,8,0.7,
+5461,Fundação de Cultura Mar Firme,8,0.7,
+7185,Secretaria de Saúde Estrela Firme,8,0.7,
+4083,Logística Sol Bela,8,0.7,
+2761,Fórum Regional Vale Serena,8,0.7,
+1066,Consórcio Intermunicipal Duna Leve,8,0.7,
+1059,Indústria Brisa Azul,7,0.7,
+6457,Departamento de Trânsito Céu Larga,7,0.7,
+1772,Secretaria de Saúde Aurora Serena,7,0.7,
+4461,Fórum Regional Flor Viva,7,0.7,
+4046,Agência Reguladora Céu Verde,7,0.6,
+3440,Agência Reguladora Vale Firme,7,0.6,
+7587,Fundação de Cultura Mar Dourada,7,0.6,
+6808,Hospital Sol Azul,7,0.6,
+6232,Colégio Ventos Branca,7,0.6,
+1564,Logística Flor Forte,6,0.6,
+7784,Fórum Regional Lagoa Branca,6,0.6,
+3713,Indústria Lagoa Firme,6,0.6,
+4622,Agência Reguladora Ventos Branca,6,0.6,
+6355,Agência Reguladora Brisa Azul,6,0.6,
+2956,Delegacia Regional Lagoa Viva,6,0.6,
+3969,Fundação de Cultura Lagoa Larga,6,0.6,
+2030,Consórcio Intermunicipal Brisa Viva,6,0.6,
+1142,Colégio Vale Azul,6,0.6,
+6689,Agência Reguladora Flor Serena,5,0.6,
+5477,Logística Céu Clara,5,0.6,
+4187,Secretaria de Saúde Aurora Larga,5,0.6,
+2368,Secretaria de Saúde Vale Forte,5,0.6,
+1332,Delegacia Regional Terra Branca,5,0.6,
+1380,Secretaria de Saúde Estrela Mansa,5,0.6,
+1192,Consórcio Intermunicipal Aurora Azul,5,0.6,
+6126,Fórum Regional Terra Mansa,5,0.6,
+6855,Instituto de Previdência Sol Bela,5,0.6,
+7106,Agência Reguladora Mar Leve,5,0.6,
+6020,Logística Campo Firme,4,0.6,
+2844,Departamento de Trânsito Flor Viva,4,0.6,
+2799,Autarquia de Águas Lagoa Firme,4,0.6,
+7090,Secretaria de Saúde Mar Firme,4,0.6,
+7545,Departamento de Trânsito Estrela Alta,4,0.6,
+4507,Delegacia Regional Terra Leve,4,0.6,
+5085,Secretaria de Saúde Pedra Leve,4,0.6,
+2176,Autarquia de Águas Terra Leve,4,0.5,
+1858,Fundação de Cultura Duna Bela,4,0.5,
+5355,Departamento de Trânsito Estrela Bela,3,0.5,
+6832,Agência Reguladora Mar Bela,3,0.5,
+4490,Subestação Brisa Leve,3,0.5,
+5200,Instituto de Previdência Mar Verde,3,0.5,
+4745,Hospital Rio Dourada,3,0.5,
+4592,Agência Reguladora Aurora Dourada,3,0.5,
+7865,Delegacia Regional Ventos Bela,3,0.5,
+4563,Fórum Regional Ventos Serena,3,0.5,
+3412,Hospital Flor Mansa,3,0.5,
+7840,Fundação de Cultura Brisa Forte,2,0.5,
+7503,Secretaria de Saúde Sol Larga,2,0.5,
+7468,Delegacia Regional Campo Alta,2,0.5,
+5222,Consórcio Intermunicipal Aurora Firme,2,0.5,
+2451,Instituto de Previdência Terra Azul,2,0.5,
+7762,Consórcio Intermunicipal Terra Branca,2,0.5,
+7753,Agência Reguladora Estrela Firme,2,0.4,
+2446,Agência Reguladora Terra Leve,2,0.4,
+2373,Autarquia de Águas Ventos Mansa,2,0.4,
+1547,Secretaria de Educação Rio Leve,1,0.4,
+1803,Autarquia de Águas Ventos Leve,1,0.4,
+3535,Autarquia de Águas Estrela Leve,1,0.4,
+5011,Consórcio Intermunicipal Pedra Alta,1,0.4,
+1582,Agência Reguladora Campo Clara,1,0.4,
+7973,Secretaria de Educação Céu Branca,1,0.4,
+2557,Delegacia Regional Flor Clara,1,0.4,
+7835,Fórum Regional Estrela Clara,1,0.4,
+5029,Instituto de Previdência Rio Bela,1,0.4,

@@ -1,0 +1,35 @@
+{
+  "resumo": {
+    "hist_gb": {
+      "ap": 0.0418,
+      "auc": 0.6505,
+      "recall_top5": 0.1483,
+      "recall_top10": 0.2413,
+      "ap_base": 0.007
+    },
+    "lightgbm": {
+      "ap": 0.042,
+      "auc": 0.6623,
+      "recall_top5": 0.1504,
+      "recall_top10": 0.2666,
+      "ap_base": 0.007
+    },
+    "xgboost": {
+      "ap": 0.0424,
+      "auc": 0.6669,
+      "recall_top5": 0.155,
+      "recall_top10": 0.308,
+      "ap_base": 0.007
+    }
+  },
+  "modelos_usados": [
+    "hist_gb",
+    "lightgbm",
+    "xgboost"
+  ],
+  "ap_ensemble": 0.03848121551329591,
+  "auc_ensemble": 0.6270574014178837,
+  "taxa_positivos": 0.006203007518796992,
+  "limiar": 0.01121655531313703,
+  "fracao_alerta": 0.1
+}
