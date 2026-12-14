@@ -1,1 +1,3 @@
 .cache_api
+__pycache__/
+*.py[cod]

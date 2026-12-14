@@ -7,7 +7,9 @@ import pandas as pd
 # CONFIGURAÇÃO
 # Coloque este arquivo na mesma pasta das oito planilhas Excel.
 # -----------------------------------------------------------------------------
-PASTA = Path("datasets_pacote_alunos_v1/dados")
+RAIZ = Path(__file__).resolve().parents[2]
+PASTA = RAIZ / "dados" / "brutos" / "datasets_pacote_alunos_v1" / "dados"
+SAIDA = RAIZ / "dados" / "processados"
 ARQUIVOS = {
     "empresas": "bitrix_empresas.xlsx",
     "pontos": "bitrix_pontos.xlsx",
@@ -415,7 +417,7 @@ def gerar_snapshots():
 
     resultado = pd.concat(partes, ignore_index=True)
     resultado = resultado.sort_values(["data_referencia", "cliente_id"]).reset_index(drop=True)
-    caminho = PASTA / ARQUIVO_SAIDA
+    caminho = SAIDA / ARQUIVO_SAIDA
     resultado.to_csv(caminho, index=False, encoding="utf-8-sig")
 
     print("\n========== GERAÇÃO CONCLUÍDA ==========")

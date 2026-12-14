@@ -42,7 +42,9 @@ DEVICE = torch.device(
 
 print("Dispositivo:", DEVICE)
 
-ARQUIVO = "snapshots_clientes.csv"
+from pathlib import Path
+RAIZ = Path(__file__).resolve().parents[3]
+ARQUIVO = RAIZ / "dados" / "processados" / "snapshots_clientes.csv"
 
 EPOCHS = 1000
 LEARNING_RATE = 0.001
@@ -517,19 +519,19 @@ previsoes = pd.DataFrame({
 })
 
 previsoes.to_csv(
-    "previsoes_pytorch.csv",
+    RAIZ / "dados" / "processados" / "previsoes_pytorch.csv",
     index=False
 )
 
 pd.DataFrame(historico).to_csv(
-    "historico_treinamento.csv",
+    RAIZ / "dados" / "processados" / "historico_treinamento.csv",
     index=False
 )
 
 # Salvar modelo e pré-processamento
 torch.save(
     modelo.state_dict(),
-    "modelo_pytorch_churn.pth"
+    RAIZ / "modelos" / "pytorch" / "modelo_pytorch_churn.pth"
 )
 
 joblib.dump(
@@ -539,7 +541,7 @@ joblib.dump(
         "features": features,
         "threshold": threshold
     },
-    "preprocessamento_pytorch.joblib"
+    RAIZ / "modelos" / "pytorch" / "preprocessamento_pytorch.joblib"
 )
 
 print("\nArquivos salvos com sucesso!")

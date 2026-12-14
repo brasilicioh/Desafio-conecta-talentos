@@ -16,7 +16,9 @@ from sklearn.metrics import (
 )
 from sklearn.base import clone
 
-PASTA = Path(__file__).resolve().parent
+RAIZ = Path(__file__).resolve().parents[3]
+PASTA = RAIZ / "dados" / "processados"
+SAIDA = RAIZ / "saidas" / "treino_modelos"
 ARQUIVO_ENTRADA = PASTA / "snapshots_clientes.csv"
 ALVO = "cancelou_30d"
 COLUNAS_EXCLUIDAS = [
@@ -144,6 +146,7 @@ def treinar():
         "modelos": {}
     }
 
+    SAIDA.mkdir(parents=True, exist_ok=True)
     previsoes = teste[["cliente_id", "data_referencia", ALVO]].rename(
         columns={ALVO: "cancelou_real"}
     ).copy()
@@ -159,13 +162,13 @@ def treinar():
         # Salva também uma versão ajustada com todos os snapshots.
         modelo_completo = clone(pipeline)
         modelo_completo.fit(X_completo, y_completo)
-        joblib.dump(modelo_completo, PASTA / f"modelo_{nome}.joblib")
+        joblib.dump(modelo_completo, SAIDA / f"modelo_{nome}.joblib")
 
     previsoes.to_csv(
-        PASTA / "previsoes_teste.csv",
+        SAIDA / "previsoes_teste.csv",
         index=False, encoding="utf-8-sig"
     )
-    with open(PASTA / "avaliacao_modelos.json", "w", encoding="utf-8") as arquivo:
+    with open(SAIDA / "avaliacao_modelos.json", "w", encoding="utf-8") as arquivo:
         json.dump(resultado, arquivo, ensure_ascii=False, indent=2)
 
     print("\\n========== AVALIAÇÃO DOS MODELOS ==========")

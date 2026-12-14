@@ -12,7 +12,7 @@ Bibliotecas necessárias
     (modelos cuja biblioteca não estiver instalada são ignorados, com aviso no log)
 
 Execução
-    python treinar_churn_v2.py --base datasets_pacote_alunos_v1/dados/snapshots_clientes.csv
+    python scripts/treinamento/treinamento_ia/treinar_churn_v2.py
     python treinar_churn_v2.py --rapido            # teste de fumaça (poucas buscas)
     python treinar_churn_v2.py --conjunto-features completo   # inclui cadastro "atual"
 
@@ -849,8 +849,9 @@ def _json_default(o):
 
 def parse_args():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--base", type=Path, default=Path("snapshots_clientes.csv"))
-    ap.add_argument("--saida", type=Path, default=Path("saida_treino_v2"))
+    raiz = Path(__file__).resolve().parents[3]
+    ap.add_argument("--base", type=Path, default=raiz / "dados" / "processados" / "snapshots_clientes.csv")
+    ap.add_argument("--saida", type=Path, default=raiz / "saidas" / "treino_v2")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--n-iter", type=int, default=12, help="configurações aleatórias por modelo")
     ap.add_argument("--outer-splits", type=int, default=5)

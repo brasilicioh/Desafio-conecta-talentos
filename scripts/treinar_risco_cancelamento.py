@@ -232,8 +232,9 @@ def principais_sinais(modelo, X, referencia, n=3):
 # ---------------------------------------------------------------------------- principal
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dados", default="datasets_pacote_alunos_v1/dados")
-    ap.add_argument("--saida", default="saida_risco")
+    raiz = Path(__file__).resolve().parents[1]
+    ap.add_argument("--dados", default=raiz / "dados" / "brutos" / "datasets_pacote_alunos_v1" / "dados")
+    ap.add_argument("--saida", default=raiz / "saidas" / "risco")
     ap.add_argument("--alvo", choices=["qualquer", "contrato"], default="qualquer")
     args = ap.parse_args()
     saida = Path(args.saida)

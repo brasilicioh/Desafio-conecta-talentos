@@ -1,6 +1,6 @@
 """Treina o modelo de risco de cancelamento e gera previsoes_atuais.csv (lido por servidor.py).
 
-Rodar na raiz do repositório (ao lado de preparar_snapshots.py e snapshots_clientes.csv):
+Executar pela raiz do repositório:
 
     pip install pandas numpy scikit-learn joblib openpyxl lightgbm xgboost     # lightgbm/xgboost são opcionais
     python treinar_e_gerar_previsoes.py              # treina, valida, calibra e gera as previsões
@@ -29,7 +29,10 @@ from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, roc_auc_score
 
-import preparacao_dados.preparar_snapshots as ps  # reaproveita a mesma montagem de snapshots do treino anterior
+RAIZ = Path(__file__).resolve().parents[1]
+if str(RAIZ) not in sys.path:
+    sys.path.insert(0, str(RAIZ))
+from scripts.preparacao import preparar_snapshots as ps  # reaproveita a mesma montagem de snapshots do treino anterior
 
 warnings.filterwarnings("ignore")
 try:
@@ -51,8 +54,8 @@ CORTES_SCORE = [0, 30, 60, 80, 100]
 FRACAO_ALERTA = 0.10                   # usada só no relatório de validação (recall nos 10% de maior risco)
 N_FOLDS, BLOCO, EMBARGO = 3, 3, 1      # 3 janelas de validação de 3 snapshots cada, 1 snapshot de embargo
 SEMENTE = 42
-SAIDA = Path("saida_treino_v4")
-CSV_PREVISOES = Path("previsoes_atuais.csv")
+SAIDA = RAIZ / "saidas" / "treino_v4"
+CSV_PREVISOES = RAIZ / "dados" / "processados" / "previsoes_atuais.csv"
 
 ID, DATA, ALVO = "cliente_id", "data_referencia", "cancelou_30d"
 CATS = ["segmento_empresa", "area_atuacao", "tipo_contrato", "sla_base", "porte_empresa", "faixa_colaboradores", "uf"]
@@ -138,9 +141,9 @@ def recall_topo(y, p, frac):
 
 # ----------------------------------------------------------------------------- TREINO
 def treinar():
-    base = Path("snapshots_clientes.csv")
+    base = RAIZ / "dados" / "processados" / "snapshots_clientes.csv"
     if not base.exists():
-        base = ps.PASTA / "snapshots_clientes.csv"
+        base = RAIZ / "dados" / "processados" / "snapshots_clientes.csv"
     df = engenharia(pd.read_csv(base))
     features = colunas_modelo(df)
     cats = {c: sorted(df[c].dropna().astype(str).unique()) for c in CATS}

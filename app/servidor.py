@@ -4,17 +4,17 @@ Lê as planilhas .xlsx como se fossem um banco de dados e serve JSON + o index.h
     pip install flask pandas openpyxl
     python servidor.py            ->  http://localhost:5000
 
-Colocar na raiz do repositório (ao lado de datasets_pacote_alunos_v1/).
+Os dados brutos ficam em dados/brutos/datasets_pacote_alunos_v1/dados.
 Se uma planilha mudar, a API recarrega sozinha. Na 1ª execução leva ~30 s (cache em .cache_api).
-Quando o modelo de IA estiver pronto, basta gerar previsoes_atuais.csv (cliente_id,score[,fatores]).
+Quando o modelo de IA estiver pronto, gere dados/processados/previsoes_atuais.csv (cliente_id,score[,fatores]).
 """
 import os, re, threading, time
 from pathlib import Path
 import pandas as pd
 from flask import Flask, jsonify, request, send_from_directory
 
-BASE = Path(__file__).parent
-DADOS = Path(os.environ.get("DADOS_DIR", BASE / "datasets_pacote_alunos_v1" / "dados"))
+BASE = Path(__file__).resolve().parent.parent
+DADOS = Path(os.environ.get("DADOS_DIR", BASE / "dados" / "brutos" / "datasets_pacote_alunos_v1" / "dados"))
 CACHE = BASE / ".cache_api"
 CORTE = pd.Timestamp("2026-08-31")
 ARQ = {"empresas": "bitrix_empresas", "pontos": "bitrix_pontos", "chamados": "bitrix_chamados_suporte",
@@ -106,7 +106,7 @@ _R = {"m": None, "d": {}}
 
 
 def _RS():  # previsões do modelo de IA (opcional)
-    f = BASE / "previsoes_atuais.csv"
+    f = BASE / "dados" / "processados" / "previsoes_atuais.csv"
     m = f.stat().st_mtime if f.exists() else None
     if m != _R["m"]:
         _R["m"] = m
@@ -216,7 +216,7 @@ def risco(cid):
 
 @app.get("/")
 def home():
-    return send_from_directory(BASE, "index.html")
+    return send_from_directory(BASE / "app", "index.html")
 
 
 if __name__ == "__main__":

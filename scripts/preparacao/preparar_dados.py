@@ -8,7 +8,8 @@ import pandas as pd
 # 1. CONFIGURAÇÕES
 # ============================================================
 
-PASTA = "datasets_pacote_alunos_v1/dados"
+RAIZ = Path(__file__).resolve().parents[2]
+PASTA = RAIZ / "dados" / "brutos" / "datasets_pacote_alunos_v1" / "dados"
 
 ARQUIVOS = {
     "empresas": "bitrix_empresas.xlsx",
@@ -21,7 +22,7 @@ ARQUIVOS = {
     "zabbix": "zabbix_eventos.xlsx",
 }
 
-SAIDA = "base_clientes.csv"
+SAIDA = RAIZ / "dados" / "processados" / "base_clientes.csv"
 
 
 # ============================================================
