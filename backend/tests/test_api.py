@@ -55,6 +55,15 @@ def test_cors_por_regex(monkeypatch):
     assert r.headers.get("access-control-allow-origin") == "https://meu-front-abc123.vercel.app"
     r = c.get("/api/health", headers={"Origin": "https://site-qualquer.com"})
     assert "access-control-allow-origin" not in r.headers
+    r = c.options(
+        "/api/clientes/1002/tratativas",
+        headers={
+            "Origin": "https://meu-front-abc123.vercel.app",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type,x-api-key",
+        },
+    )
+    assert r.status_code == 200 and "POST" in r.headers["access-control-allow-methods"]
     monkeypatch.delenv("ALLOWED_ORIGIN_REGEX")
     importlib.reload(cfg)
     importlib.reload(main)

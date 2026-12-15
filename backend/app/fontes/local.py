@@ -29,6 +29,11 @@ class FonteLocal:
     def _eventos(self):
         return _ler("eventos.json")
 
+    @cached_property
+    def _risco_anterior(self):
+        caminho = DATA_DIR / "risco_anterior.json"
+        return json.loads(caminho.read_text(encoding="utf-8")) if caminho.exists() else None
+
     def meta(self):
         return self._risco["meta"]
 
@@ -44,3 +49,6 @@ class FonteLocal:
 
     def eventos(self, cliente_id):
         return self._eventos.get(str(cliente_id))
+
+    def riscos_anteriores(self):
+        return None if self._risco_anterior is None else self._risco_anterior["clientes"]

@@ -1,7 +1,11 @@
+# Produção (treino e previsão do v6). Resultados documentados com Python 3.13, scikit-learn 1.9.1,
+# pandas 3.0, LightGBM 4.7: com outras versões os números mudam um pouco (ver README.md).
 pandas
 numpy
 openpyxl
 scikit-learn
 joblib
-lightgbm
+lightgbm        # "explicador" do motivo (SHAP por família)
+# Comparação com o v5 (avaliar_backtest.py) e bancada de experimentos
 xgboost
+catboost        # opcional: só a fase B da bancada usa

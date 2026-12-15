@@ -73,17 +73,17 @@ doc(x), ppt(x), txt, md. Antes de enviar, troque `<FRONT>` e `<REPO>` pelos link
 - **Descrição:**
   > Canudo (Cruzamento de Atendimento, Notas, Uptime, Débitos e Ocorrências) é uma central que antecipa
   > cancelamentos de clientes do Grupo Interjato. Ela cruza quedas de rede (Zabbix), chamados e contratos (Bitrix24)
-  > e pagamentos (Omie) de cada cliente e, com um modelo de IA (ensemble de gradient boosting), aponta quem tem mais
+  > e pagamentos (Omie) de cada cliente e, com um modelo de IA (ensemble de Random Forest, Extra Trees e regressão logística), aponta quem tem mais
   > risco de pedir cancelamento nos próximos 90 dias, o motivo provável, a ação sugerida e o time responsável.
-  > Na base fictícia, 93 clientes concentram R$ 882,7 mil/mês em risco. Num teste no passado, o top 10% da lista
-  > reuniu 49% dos pedidos que de fato aconteceram.
+  > Na base fictícia, 92 clientes concentram R$ 1,02 mi/mês em risco. Num teste no passado, o top 10% da lista
+  > reuniu 62% dos pedidos que de fato aconteceram e 60% da receita perdida.
 
 ### Plano de execução
 - **Link:** `<REPO>`
 - **Arquivos:** `ENTREGAS.md` (este arquivo), `backend/PROXIMOS_PASSOS.md`, `frontend/PROXIMOS_PASSOS.md`
 - **Descrição:**
   > Equipe de 5 dividida em IA/dados, motivos e ações, backend, frontend e apresentação. Três projetos independentes
-  > ligados por contratos (CSV de previsões e API REST). Entregue: modelo v5 validado com teste no passado, API
+  > ligados por contratos (CSV de previsões e API REST). Entregue: modelo v6 validado com teste no passado, API
   > FastAPI e painel React publicados na Vercel. Próximos passos: registrar as ações tomadas e medir a retenção,
   > integração real com Bitrix24, Omie e Zabbix via API, alertas mensais e retreino periódico.
 
@@ -101,8 +101,10 @@ doc(x), ppt(x), txt, md. Antes de enviar, troque `<FRONT>` e `<REPO>` pelos link
 - **Arquivos:** `ia/MODELO.md`
 - **Descrição:**
   > Validação temporal: o modelo treina só com dados anteriores a cada data e é testado nos 90 dias seguintes, com
-  > embargo para evitar vazamento. Teste no passado em 10 datas (ago/2025 a mai/2026): o top 10% capturou 49% dos
-  > pedidos (versão anterior: 40%), AUC 0,78; ganho de +10 pedidos com IC95% de +4 a +18; lift de ~5x. Na data de
+  > embargo para evitar vazamento. Algoritmo escolhido seguindo o mapa de estimadores do scikit-learn, com mais de 70
+  > configurações comparadas num período de desenvolvimento e confirmadas num período reservado. Teste no passado em
+  > 10 datas (ago/2025 a mai/2026): o top 10% capturou 62% dos pedidos (primeira versão: 40%), AUC 0,84; ganho de +15
+  > pedidos sobre a versão anterior (IC95% de +1 a +27); lift de ~6x. Na data de
   > corte, os 4 clientes ativos que já tinham pedido aberto estavam em risco alto ou crítico. Limitações documentadas.
 
 ### Documentação

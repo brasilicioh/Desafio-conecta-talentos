@@ -1,0 +1,15 @@
+verdade,config,auc_media,ap_media,positivos,acertos_top10,precisao_top10_media,acertos_top50,recall_top10
+cancelou_90d,A  v4 original,0.6768,0.0758,111,44,0.0479,32,0.3964
+cancelou_90d,B  + horizonte 90 dias,0.7895,0.1391,111,57,0.062,39,0.5135
+cancelou_90d,C  + sem 'Encerramento',0.7853,0.1797,111,59,0.0643,47,0.5315
+cancelou_90d,D  v5 final,0.7825,0.1772,111,54,0.0588,48,0.4865
+cancelou_90d,E  lista enxuta (não adotada),0.7847,0.16,111,51,0.0555,41,0.4595
+cancelou_90d,F  regressão logística (ref.),0.813,0.1431,111,65,0.0708,54,0.5856
+cancelou_90d,G  v6 final,0.8413,0.1948,111,69,0.0751,56,0.6216
+cancelou_90d_qualquer_motivo,A  v4 original,0.6105,0.0626,195,48,0.0523,33,0.2462
+cancelou_90d_qualquer_motivo,B  + horizonte 90 dias,0.6966,0.1032,195,61,0.0664,43,0.3128
+cancelou_90d_qualquer_motivo,C  + sem 'Encerramento',0.6699,0.1284,195,66,0.0719,51,0.3385
+cancelou_90d_qualquer_motivo,D  v5 final,0.6626,0.1252,195,60,0.0654,52,0.3077
+cancelou_90d_qualquer_motivo,E  lista enxuta (não adotada),0.6347,0.1133,195,60,0.0653,45,0.3077
+cancelou_90d_qualquer_motivo,F  regressão logística (ref.),0.6688,0.1016,195,69,0.0751,57,0.3538
+cancelou_90d_qualquer_motivo,G  v6 final,0.6878,0.1348,195,79,0.086,60,0.4051

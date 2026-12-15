@@ -34,9 +34,23 @@ Rode quando o modelo (projeto `ia/`) gerar previsões novas ou as planilhas muda
 python scripts/importar_dados.py       # ~1 min
 # caminhos padrão: ../ia/dados/processados/previsoes_atuais.csv e ../ia/dados/brutos/.../dados
 python scripts/importar_dados.py --previsoes OUTRO.csv --planilhas OUTRA_PASTA
+# para habilitar /api/alertas, também forneça uma previsão anterior:
+python scripts/importar_dados.py --previsoes-anteriores ../ia/dados/processados/previsoes_2026-08-01.csv
 ```
 
 Depois, faça commit de `app/data/`. A Vercel publica sozinha.
+
+## Verificar um deploy
+
+Depois de publicar, rode uma verificação das rotas de leitura:
+
+```bash
+python scripts/checar_deploy.py https://<url-do-back>.vercel.app
+```
+
+O script testa os endpoints do painel, documentação e um cliente real da lista. A rota `/api/alertas` pode
+responder `503` quando a previsão anterior ainda não foi importada; nesse caso, o script avisa sem tratar essa
+ausência opcional como falha. As rotas `POST` não são chamadas para evitar depender de chave ou criar dados.
 
 ## Rotas
 
@@ -49,6 +63,21 @@ Depois, faça commit de `app/data/`. A Vercel publica sozinha.
 | GET | `/api/clientes/{id}` | cadastro + risco + fatores + ação |
 | GET | `/api/clientes/{id}/historico` | 24 meses: quedas, quedas graves, horas indisponível, chamados, fora do SLA, repetidos, faturado, títulos vencidos/atrasados |
 | GET | `/api/clientes/{id}/eventos` | últimos 15 chamados, 20 quedas, 12 títulos e todos os pedidos de cancelamento |
+| GET | `/api/modelo` | horizonte, comparação v4 × v5, importância por família e exemplo de backtest |
+| GET | `/api/times` | fila de clientes alto/crítico por time, ordenada por perda esperada; `limite_por_time` (padrão 5) |
+| GET | `/api/alertas` | clientes que entraram em risco, subiram de nível, tornaram-se críticos ou trocaram de motivo |
+| GET | `/api/clientes.csv` | exportação CSV com os mesmos filtros e ordenação de `/api/clientes` |
+| GET | `/api/mapa` | clientes alto/crítico agrupados por município e código IBGE |
+| GET | `/api/tratativas?status=...` | tratativas registradas em memória |
+| GET | `/api/clientes/{id}/tratativas` | tratativas do cliente |
+| POST | `/api/clientes/{id}/tratativas` | registra ação; exige `X-API-Key` |
+| POST | `/api/clientes/{id}/tarefa-bitrix` | simula payload `tasks.task.add`; não envia; exige `X-API-Key` |
+
+As tratativas residem apenas na memória do processo (`persistente: false`) e podem sumir em cold start ou em
+outra instância da Vercel. Configure uma chave secreta `WRITE_API_KEY` para habilitar as rotas POST. O campo
+`RESPONSIBLE_ID` da tarefa simulada contém o time e precisa ser mapeado para um ID de usuário Bitrix antes de
+qualquer envio real. `/api/alertas` responde `503` até `risco_anterior.json` existir; essa previsão é fornecida pelo
+dev da IA via `--previsoes-anteriores`.
 
 Os formatos completos estão em `app/schemas.py` e na documentação interativa (`/api/docs`), que é o contrato
 com o frontend.
@@ -69,7 +98,9 @@ app/routers/            rotas HTTP (painel.py: resumo/meta; clientes.py)
 app/fontes/             DE ONDE vêm os dados (as rotas não sabem):
     base.py               interface FonteDados
     local.py              lê app/data/*.json (padrão)
-    integracoes.py        Bitrix24 + Omie + Zabbix (a implementar; o arquivo documenta os endpoints)
+    integracoes.py        fonte de dados integrada a ser conectada quando houver credenciais
+app/integracoes/        clientes HTTP paginados e conversores puros (não chamados pelas rotas de produção;
+                        selecione campos UF_CRM no cliente Bitrix e mapeie o campo IBGE no conversor)
 app/data/               dados gerados pelo importador (vão para a Vercel)
 scripts/importar_dados.py   gera app/data/ (não vai para a Vercel; ver .vercelignore)
 tests/                  pytest
@@ -80,6 +111,8 @@ tests/                  pytest
 | Arquivo | Origem | Conteúdo |
 |---|---|---|
 | `risco.json` | ia/ (`previsoes_atuais.csv`) | `meta` + uma entrada por cliente ativo: score, nível, probabilidade, motivo, fatores, ação, time, pedido em andamento |
+| `risco_anterior.json` | ia/ (opcional, `--previsoes-anteriores`) | previsão anterior que habilita `/api/alertas` |
+| `modelo.json` | ia/ (`saidas/treino_v5/`) | comparação v4/v5, importância por família e exemplo do backtest |
 | `clientes.json` | Bitrix24 (empresas, pontos, faturamento) | cadastro dos 1.000 clientes |
 | `historico.json` | Zabbix, Bitrix24, Omie | séries mensais por cliente, em formato colunar |
 | `eventos.json` | Zabbix, Bitrix24, Omie | eventos recentes por cliente (~8 MB) |
@@ -92,10 +125,11 @@ com dados fictícios, a API já nasce com minimização de dados.
 | Variável | Padrão | Uso |
 |---|---|---|
 | `ALLOWED_ORIGINS` | `http://localhost:5173` | origens exatas liberadas no CORS (separadas por vírgula) |
-| `ALLOWED_ORIGIN_REGEX` | — | padrão de origens liberadas; na Vercel use `https://.*\.vercel\.app` |
-| `FONTE_DADOS` | `local` | `local` ou `integracoes` (futuro) |
+| `ALLOWED_ORIGIN_REGEX` | — | regex opcional de origens; restrinja-a ao domínio exato do frontend |
+| `FONTE_DADOS` | `local` | `local` ou `integracoes` (a fonte integrada ainda não está conectada aos clientes HTTP) |
 | `DATA_DIR` | `app/data` | pasta dos JSON |
-| `BITRIX_WEBHOOK_URL`, `OMIE_APP_KEY`, `OMIE_APP_SECRET`, `ZABBIX_URL`, `ZABBIX_TOKEN` | — | integrações futuras. Nunca faça commit dos valores |
+| `WRITE_API_KEY` | — | necessária para todas as rotas POST; nunca faça commit do valor |
+| `BITRIX_WEBHOOK_URL`, `OMIE_APP_KEY`, `OMIE_APP_SECRET`, `ZABBIX_URL`, `ZABBIX_TOKEN` | — | credenciais opcionais dos clientes HTTP de integração. Nunca faça commit dos valores |
 
 ## Deploy na Vercel
 
@@ -103,8 +137,11 @@ Passo a passo completo em [`../DEPLOY.md`](../DEPLOY.md). Resumo:
 
 1. New Project → importar o repositório → **Root Directory: `backend`**. A Vercel detecta FastAPI pelo
    `pyproject.toml` (`[tool.vercel] entrypoint = "app.main:app"`). Não precisa de `vercel.json`.
-2. Variável: `ALLOWED_ORIGIN_REGEX=https://.*\.vercel\.app`.
-3. Deploy. Teste em `https://<url-do-back>.vercel.app/api/health` e `/api/docs`.
+2. Deploy inicial. Depois de publicar o frontend, configure `ALLOWED_ORIGINS` com a URL exata de produção dele
+   (por exemplo `https://interjato-central.vercel.app`) no projeto do backend. Evite liberar todos os domínios
+   `*.vercel.app`; configure `ALLOWED_ORIGIN_REGEX` apenas se precisar liberar previews e restrinja-o ao projeto.
+3. Configure `WRITE_API_KEY` com um segredo forte no projeto do backend antes de usar rotas POST.
+4. Faça Redeploy e teste em `https://<url-do-back>.vercel.app/api/health` e `/api/docs`.
 
-Leitura dos dados no cold start: ~0,4 s. Dependências de produção: só `fastapi` e `pydantic` (em
+Leitura dos dados no cold start: ~0,4 s. Dependências de produção: `fastapi`, `pydantic` e `httpx` (em
 `pyproject.toml`; `requirements.txt` repete as mesmas para o desenvolvimento local, mantenha os dois iguais).

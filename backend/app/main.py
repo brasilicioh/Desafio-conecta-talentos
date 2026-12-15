@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 
 from .config import ALLOWED_ORIGIN_REGEX, ALLOWED_ORIGINS
-from .routers import clientes, painel
+from .routers import clientes, fluxos, painel
 from .routers.painel import VERSAO_API
 
 app = FastAPI(
@@ -15,7 +15,7 @@ app = FastAPI(
     openapi_url="/api/openapi.json",
 )
 app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_origin_regex=ALLOWED_ORIGIN_REGEX,
-                   allow_methods=["GET"], allow_headers=["*"])
+                   allow_methods=["GET", "POST"], allow_headers=["*"])
 
 
 @app.get("/", include_in_schema=False)
@@ -30,4 +30,5 @@ def health():
 
 
 app.include_router(painel.router, prefix="/api")
+app.include_router(fluxos.router, prefix="/api")
 app.include_router(clientes.router, prefix="/api")
