@@ -40,6 +40,18 @@ python scripts/importar_dados.py --previsoes-anteriores ../ia/dados/processados/
 
 Depois, faça commit de `app/data/`. A Vercel publica sozinha.
 
+## Verificar um deploy
+
+Depois de publicar, rode uma verificação das rotas de leitura:
+
+```bash
+python scripts/checar_deploy.py https://<url-do-back>.vercel.app
+```
+
+O script testa os endpoints do painel, documentação e um cliente real da lista. A rota `/api/alertas` pode
+responder `503` quando a previsão anterior ainda não foi importada; nesse caso, o script avisa sem tratar essa
+ausência opcional como falha. As rotas `POST` não são chamadas para evitar depender de chave ou criar dados.
+
 ## Rotas
 
 | Método | Rota | O que devolve |

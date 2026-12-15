@@ -18,7 +18,7 @@ práticas** (já entregue; P1 transforma em fluxo) e **viabilidade de integraç�
   `/historico` e `/eventos`.
 - Importador `scripts/importar_dados.py`: previsões da IA + planilhas → `app/data/*.json`.
 - Camada `app/fontes/`: as rotas não sabem de onde vêm os dados (local hoje, integrações amanhã).
-- 7 testes (`pytest`), CORS por lista ou padrão, deploy preparado (`pyproject.toml` com entrypoint, `.vercelignore`).
+- Testes automatizados (`pytest`), CORS por lista ou padrão, deploy preparado (`pyproject.toml` com entrypoint, `.vercelignore`).
 
 ---
 
@@ -32,9 +32,10 @@ práticas** (já entregue; P1 transforma em fluxo) e **viabilidade de integraç�
 2. **Combinar o fluxo de atualização com a IA** (15 min). Sempre que `ia/` regerar `previsoes_atuais.csv`, rodar
    `python scripts/importar_dados.py` e fazer commit de `app/data/`. Definam um horário limite para a última
    atualização antes da apresentação.
-3. **Teste de fumaça pós-deploy** (15 min). Um script curto (`scripts/checar_deploy.py URL`) que chama todas as
-   rotas e confere status 200. Útil antes de subir no palco.
-4. **CI simples** (30 min). GitHub Actions rodando `pytest` quando algo em `backend/**` mudar.
+3. **Teste de fumaça pós-deploy** (implementado). Rode `python scripts/checar_deploy.py URL` antes de subir no
+   palco. Verifica as rotas de leitura, documentação e um cliente real; `/api/alertas` pode retornar `503` se
+   ainda não houver previsão anterior.
+4. **CI simples** (implementado). GitHub Actions roda `pytest` em mudanças de `backend/**` e no workflow.
 
 ### P1: rotas que a apresentação vai usar (~8 h)
 
