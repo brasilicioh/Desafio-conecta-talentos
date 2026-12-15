@@ -1,35 +1,50 @@
-# Desafio Conecta Talentos
+# Desafio Conecta Talentos: Central Inteligente de Experiência do Cliente
 
-## Estrutura
+Antecipar cancelamentos de clientes do Grupo Interjato cruzando quedas (Zabbix), chamados (Bitrix24),
+pagamentos (Omie) e cancelamentos. Dados 100% fictícios.
 
-- `app/`: dashboard web e servidor Flask.
-- `dados/brutos/`: planilhas Excel originais e metadados do pacote.
-- `dados/processados/`: bases, snapshots e previsões CSV geradas.
-- `scripts/preparacao/`: montagem da base e dos snapshots.
-- `scripts/treinamento/`: experimentos e modelos adicionais.
-- `scripts/treinar_e_gerar_previsoes.py`: treino principal atual e geração de previsões.
-- `scripts/treinar_risco_cancelamento.py`: modelo alternativo de risco.
-- `modelos/pytorch/`: artefatos do modelo PyTorch.
-- `saidas/`: métricas, validações, relatórios e modelos treinados.
+## Três projetos independentes
 
-## Executar
+Cada pasta tem seu próprio README, dependências e deploy. Nenhuma importa código da outra; elas se ligam por
+**contratos** (um arquivo ou uma API):
 
-Dashboard:
-
-```powershell
-python app/servidor.py
+```
+ia/  ──previsoes_atuais.csv──►  backend/  ──API /api/...──►  frontend/
+     (contrato: ia/MODELO.md,   (importa o CSV e as          (só HTTP; tem modo mock
+      seção 2)                   planilhas; serve JSON)        para rodar sozinho)
 ```
 
-Gerar as bases processadas:
+| Pasta | O que é | Comece por |
+|---|---|---|
+| `ia/` | Ciência de dados: snapshots, treino, backtest, previsões | [`ia/MODELO.md`](ia/MODELO.md) |
+| `backend/` | API FastAPI (Vercel) | [`backend/README.md`](backend/README.md) · [próximos passos](backend/PROXIMOS_PASSOS.md) |
+| `frontend/` | Painel React + Vite + Tailwind, tema escuro (Vercel) | [`frontend/README.md`](frontend/README.md) · [próximos passos](frontend/PROXIMOS_PASSOS.md) |
 
-```powershell
-python scripts/preparacao/preparar_dados.py
-python scripts/preparacao/preparar_snapshots.py
+## Fluxo completo (local)
+
+```bash
+# 1. IA: gera as previsões (opcional; as atuais já estão commitadas)
+python ia/scripts/treinar_e_gerar_previsoes.py
+
+# 2. Backend: importa previsões + planilhas e sobe a API
+cd backend && pip install -r requirements-dev.txt
+python scripts/importar_dados.py
+uvicorn app.main:app --reload                  # http://localhost:8000/api/docs
+
+# 3. Front (outro terminal)
+cd frontend && npm install && npm run dev      # http://localhost:5173
+#    sem backend: crie frontend/.env.local com VITE_USE_MOCK=true
 ```
 
-Treinar o modelo principal e gerar previsões:
+## Deploy (Vercel): dois projetos no mesmo repositório
 
-```powershell
-python scripts/treinar_e_gerar_previsoes.py
-python scripts/treinar_e_gerar_previsoes.py --so-prever
-```
+Passo a passo: **[DEPLOY.md](DEPLOY.md)**.
+
+| Projeto | Root Directory | Variável de ambiente |
+|---|---|---|
+| back | `backend` | `ALLOWED_ORIGIN_REGEX=https://.*\.vercel\.app` |
+| front | `frontend` | `VITE_API_URL=https://<back>.vercel.app` |
+
+## Apresentação
+
+Tudo o que o grupo precisa saber para apresentar: **[APRESENTACAO.md](APRESENTACAO.md)**.

@@ -1,0 +1,7 @@
+-r requirements.txt
+uvicorn[standard]>=0.30
+pytest>=8
+httpx>=0.27
+# só para scripts/importar_dados.py (não vão para a Vercel)
+pandas>=2.2
+openpyxl>=3.1

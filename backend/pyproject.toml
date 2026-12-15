@@ -1,0 +1,15 @@
+# Configuração para a Vercel (que detecta FastAPI sozinha) e metadados do projeto.
+# As dependências aqui são as de PRODUÇÃO; mantenha requirements.txt igual (usado no desenvolvimento local).
+[project]
+name = "central-experiencia-cliente-api"
+version = "0.2.0"
+description = "API de risco de cancelamento (Grupo Interjato, dados fictícios)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "pydantic>=2.7",
+]
+
+[tool.vercel]
+# Onde está a instância FastAPI: variável `app` em app/main.py.
+entrypoint = "app.main:app"

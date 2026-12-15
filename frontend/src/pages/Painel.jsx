@@ -1,0 +1,140 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { MotivoBadge, NivelBadge, PedidoBadge } from '../components/Badges.jsx'
+import { Carregando, Erro } from '../components/Estado.jsx'
+import Kpi from '../components/Kpi.jsx'
+import { api } from '../lib/api.js'
+import { brl, brlCompacto, NIVEIS, pct, COR_TEXTO_NIVEL } from '../lib/formato.js'
+import { useApi } from '../lib/useApi.js'
+
+const ORDENS = { score: 'Maior risco', perda_esperada: 'Maior perda esperada', receita: 'Maior receita' }
+
+export default function Painel() {
+  const [niveis, setNiveis] = useState(['crítico', 'alto'])
+  const [motivo, setMotivo] = useState('')
+  const [time, setTime] = useState('')
+  const [ordenar, setOrdenar] = useState('score')
+  const [busca, setBusca] = useState('')
+  const resumo = useApi(api.resumo)
+  const lista = useApi(
+    () => api.clientes({ nivel: niveis, motivo, time, ordenar, busca, limite: 100 }),
+    [niveis.join(), motivo, time, ordenar, busca],
+  )
+  const r = resumo.dados
+  const alternar = (n) => setNiveis((a) => (a.includes(n) ? a.filter((x) => x !== n) : [...a, n]))
+
+  return (
+    <div className="space-y-8">
+      <section>
+        <h1 className="text-3xl font-semibold tracking-tight">Clientes em risco de cancelamento</h1>
+        <p className="mt-1 text-slate-400">Quem pode pedir cancelamento nos próximos 90 dias, por quê e o que cada time deve fazer.</p>
+      </section>
+
+      {resumo.erro && <Erro erro={resumo.erro} />}
+      {r && (
+        <section className="grid gap-4 md:grid-cols-4">
+          <Kpi rotulo="Receita mensal em risco" valor={brlCompacto(r.receita_em_risco)} destaque="text-red-400"
+               detalhe={`${pct(r.receita_em_risco / r.receita_mensal_total)} da carteira · clientes alto + crítico`} />
+          <Kpi rotulo="Clientes em risco" valor={r.por_nivel['crítico'] + r.por_nivel.alto}
+               detalhe={`${r.por_nivel['crítico']} críticos · ${r.por_nivel.alto} altos · de ${r.total_clientes} ativos`} />
+          <Kpi rotulo="Perda esperada em 12 meses" valor={brlCompacto(r.perda_esperada_anual)}
+               detalhe="Soma de probabilidade × receita anual" />
+          <Kpi rotulo="Pedidos já abertos" valor={r.pedidos_em_andamento} destaque="text-fuchsia-300"
+               detalhe="Clientes ativos com pedido de cancelamento em andamento" />
+        </section>
+      )}
+
+      {r && (
+        <section className="grid gap-4 md:grid-cols-2">
+          {[['Por que estão em risco', r.por_motivo, setMotivo, motivo], ['Quem deve agir', r.por_time, setTime, time]].map(
+            ([titulo, grupos, set, atual]) => (
+              <div key={titulo} className="cartao p-5">
+                <p className="mb-3 text-xs uppercase tracking-wide text-slate-400">{titulo} · alto + crítico</p>
+                <div className="space-y-2">
+                  {grupos.map((g) => (
+                    <button key={g.nome} onClick={() => set(atual === g.nome ? '' : g.nome)}
+                            className={`flex w-full items-center gap-3 rounded-lg px-2 py-1 text-left text-sm hover:bg-white/5 ${atual === g.nome ? 'bg-white/10' : ''}`}>
+                      <span className="w-44 truncate">{g.nome}</span>
+                      <span className="h-2 flex-1 rounded bg-white/5">
+                        <span className="block h-2 rounded bg-cyan-400/70"
+                              style={{ width: `${(g.clientes / Math.max(...grupos.map((x) => x.clientes))) * 100}%` }} />
+                      </span>
+                      <span className="w-8 text-right tabular-nums">{g.clientes}</span>
+                      <span className="w-20 text-right text-xs text-slate-400 tabular-nums">{brlCompacto(g.receita_mensal)}/mês</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ),
+          )}
+        </section>
+      )}
+
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {NIVEIS.map((n) => (
+            <button key={n} onClick={() => alternar(n)}
+                    className={`rounded-full px-3 py-1 text-sm capitalize ring-1 ring-white/15 ${niveis.includes(n) ? 'bg-white/15' : 'text-slate-400'}`}>
+              <span className={COR_TEXTO_NIVEL[n]}>●</span> {n} {r && <span className="text-slate-500">{r.por_nivel[n]}</span>}
+            </button>
+          ))}
+          {(motivo || time) && (
+            <button onClick={() => { setMotivo(''); setTime('') }} className="rounded-full bg-cyan-400/15 px-3 py-1 text-sm text-cyan-300">
+              {[motivo, time].filter(Boolean).join(' · ')} ✕
+            </button>
+          )}
+          <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar cliente ou município"
+                 className="ml-auto w-64 rounded-lg bg-slate-900 px-3 py-1.5 text-sm ring-1 ring-white/10 placeholder:text-slate-500 focus:outline-none focus:ring-cyan-400/50" />
+          <select value={ordenar} onChange={(e) => setOrdenar(e.target.value)}
+                  className="rounded-lg bg-slate-900 px-3 py-1.5 text-sm ring-1 ring-white/10">
+            {Object.entries(ORDENS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </div>
+
+        {lista.carregando && <Carregando />}
+        {lista.erro && <Erro erro={lista.erro} />}
+        {lista.dados && (
+          <div className="cartao overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="text-xs uppercase text-slate-500">
+                <tr className="border-b border-white/10">
+                  <th className="px-4 py-3">Cliente</th>
+                  <th className="px-4 py-3">Score</th>
+                  <th className="px-4 py-3">Motivo</th>
+                  <th className="px-4 py-3">Por quê</th>
+                  <th className="px-4 py-3">Quem age</th>
+                  <th className="px-4 py-3 text-right">Receita/mês</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {lista.dados.itens.map((c) => (
+                  <tr key={c.id} className="hover:bg-white/[0.03]">
+                    <td className="px-4 py-3">
+                      <Link to={`/clientes/${c.id}`} className="font-medium hover:text-cyan-300">{c.nome}</Link>
+                      <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-500">
+                        {c.segmento} · {c.area} · {c.municipio}/{c.uf} {c.pedido_em_andamento && <PedidoBadge />}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2">
+                        <span className={`text-lg font-semibold tabular-nums ${COR_TEXTO_NIVEL[c.nivel]}`}>{c.score.toFixed(0)}</span>
+                        <NivelBadge nivel={c.nivel} />
+                      </div>
+                    </td>
+                    <td className="px-4 py-3"><MotivoBadge motivo={c.motivo} /></td>
+                    <td className="max-w-sm px-4 py-3 text-slate-300">{c.fatores[0]?.split(': ').slice(1).join(': ') ?? '—'}</td>
+                    <td className="px-4 py-3 text-slate-300">{c.time_responsavel}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">{brl(c.receita_mensal)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="border-t border-white/10 px-4 py-2 text-xs text-slate-500">
+              Mostrando {lista.dados.itens.length} de {lista.dados.total}
+            </p>
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}

@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+/* Tema único: escuro. Não há modo claro (decisão de produto: protótipo usado em apresentação). */
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-slate-950 text-slate-100 antialiased;
+}
+
+/* Cartão padrão do painel */
+@utility cartao {
+  @apply rounded-2xl bg-slate-900/70 ring-1 ring-white/10;
+}

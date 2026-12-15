@@ -1,4 +1,5 @@
-"""Treina o modelo de risco de cancelamento e gera previsoes_atuais.csv (lido por servidor.py).
+"""[ARQUIVO v4: cópia congelada para comparação; só os caminhos foram ajustados]
+Treina o modelo de risco de cancelamento e gera previsoes_atuais.csv (lido por servidor.py).
 
 Executar pela raiz do repositório:
 
@@ -29,10 +30,12 @@ from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, roc_auc_score
 
-RAIZ = Path(__file__).resolve().parents[1]
-if str(RAIZ) not in sys.path:
-    sys.path.insert(0, str(RAIZ))
-from scripts.preparacao import preparar_snapshots as ps  # reaproveita a mesma montagem de snapshots do treino anterior
+import importlib.util
+
+AQUI = Path(__file__).resolve().parent
+_spec = importlib.util.spec_from_file_location("preparar_snapshots_v4", AQUI / "preparar_snapshots_v4.py")
+ps = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(ps)
 
 warnings.filterwarnings("ignore")
 try:
@@ -54,8 +57,8 @@ CORTES_SCORE = [0, 30, 60, 80, 100]
 FRACAO_ALERTA = 0.10                   # usada só no relatório de validação (recall nos 10% de maior risco)
 N_FOLDS, BLOCO, EMBARGO = 3, 3, 1      # 3 janelas de validação de 3 snapshots cada, 1 snapshot de embargo
 SEMENTE = 42
-SAIDA = RAIZ / "saidas" / "treino_v4"
-CSV_PREVISOES = RAIZ / "dados" / "processados" / "previsoes_atuais.csv"
+SAIDA = AQUI / "treino_v4"
+CSV_PREVISOES = AQUI / "previsoes_atuais_v4.csv"
 
 ID, DATA, ALVO = "cliente_id", "data_referencia", "cancelou_30d"
 CATS = ["segmento_empresa", "area_atuacao", "tipo_contrato", "sla_base", "porte_empresa", "faixa_colaboradores", "uf"]
@@ -141,9 +144,7 @@ def recall_topo(y, p, frac):
 
 # ----------------------------------------------------------------------------- TREINO
 def treinar():
-    base = RAIZ / "dados" / "processados" / "snapshots_clientes.csv"
-    if not base.exists():
-        base = RAIZ / "dados" / "processados" / "snapshots_clientes.csv"
+    base = AQUI / "snapshots_clientes_v4.csv"
     df = engenharia(pd.read_csv(base))
     features = colunas_modelo(df)
     cats = {c: sorted(df[c].dropna().astype(str).unique()) for c in CATS}

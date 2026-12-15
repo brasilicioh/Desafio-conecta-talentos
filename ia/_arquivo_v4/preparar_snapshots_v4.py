@@ -1,3 +1,4 @@
+# ARQUIVO v4 (cópia congelada para comparação). Só os caminhos foram ajustados para rodar a partir de ia/_arquivo_v4/.
 from pathlib import Path
 import re
 import unicodedata
@@ -7,9 +8,9 @@ import pandas as pd
 # CONFIGURAÇÃO
 # Coloque este arquivo na mesma pasta das oito planilhas Excel.
 # -----------------------------------------------------------------------------
-RAIZ = Path(__file__).resolve().parents[2]
+RAIZ = Path(__file__).resolve().parents[1]  # ia/
 PASTA = RAIZ / "dados" / "brutos" / "datasets_pacote_alunos_v1" / "dados"
-SAIDA = RAIZ / "dados" / "processados"
+SAIDA = Path(__file__).resolve().parent
 ARQUIVOS = {
     "empresas": "bitrix_empresas.xlsx",
     "pontos": "bitrix_pontos.xlsx",
@@ -25,7 +26,7 @@ DATA_FINAL = "2026-04-25"  # último snapshot da cadência de 30 dias com cobert
 DIAS_OBSERVACAO = 90
 DIAS_PREVISAO = 30
 FUSO_SNAPSHOTS = "America/Sao_Paulo"
-ARQUIVO_SAIDA = "snapshots_clientes.csv"
+ARQUIVO_SAIDA = "snapshots_clientes_v4.csv"
 
 
 # -----------------------------------------------------------------------------
