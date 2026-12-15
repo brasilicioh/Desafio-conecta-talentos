@@ -14,10 +14,12 @@ Configurações (cada linha acrescenta UMA mudança à anterior, para ver o efei
   A  v4 original ............ base e código arquivados em ia/_arquivo_v4/ (alvo 30 dias, ~55 variáveis)
   B  + horizonte 90 dias .... mesmas variáveis do v4, alvo cancelou_90d_qualquer_motivo
   C  + sem "Encerramento" ... alvo cancelou_90d (linhas só com encerramento saem do treino)
-  D  v5 (FINAL) ............. + 5 variáveis novas (chamados repetidos, % títulos atrasados, vigência,
-                              pedidos parciais anteriores, graves por ponto). É o modelo em produção.
+  D  v5 ..................... + 5 variáveis novas (chamados repetidos, % títulos atrasados, vigência,
+                              pedidos parciais anteriores, graves por ponto). Versão anterior.
   E  lista enxuta ........... mesmos GBMs com só ~19 variáveis-chave (testado e NÃO adotado)
   F  referência ............. regressão logística com as ~19 variáveis-chave (modelo simples, para comparar)
+  G  v6 (FINAL) ............. Random Forest + Extra Trees + regressão logística, média de rankings, sem as
+                              variáveis de cadastro (scripts/modelo_v6.py). É o modelo em produção.
 
 Simplificação: aqui o ensemble é a média das probabilidades SEM a calibração de Platt (que só muda a escala,
 não a ordem dentro de cada modelo). As métricas olham só a ordem dos clientes.
@@ -25,9 +27,11 @@ não a ordem dentro de cada modelo). As métricas olham só a ordem dos clientes
 Uso (pela raiz do repositório; leva ~4 min):
     python ia/scripts/avaliar_backtest.py
     python ia/scripts/avaliar_backtest.py --sem-v4     # se ia/_arquivo_v4/ já tiver sido apagada
-Saída: ia/saidas/treino_v5/backtest_por_data.csv, backtest_resumo.csv e backtest_<data>_top30.csv
+Saída (ia/saidas/treino_v6/): backtest_por_data.csv, backtest_resumo.csv, backtest_intervalos.csv,
+       backtest_<data>_top30.csv e backtest_<data>_exemplo.csv
 """
 import importlib.util
+import json
 import sys
 import warnings
 from pathlib import Path
@@ -150,6 +154,15 @@ def medir(score, verdade):
                 precisao_top10=y[topo].mean(), acertos_top50=int(y[np.argsort(-s)[:50]].sum()))
 
 
+def config_v6(bruto, corte):
+    """Exatamente o modelo de produção (scripts/modelo_v6.py), treinado só com o que se sabia em `corte`."""
+    from scripts import modelo_v6 as V6
+    tr = v5.tabela_treino(bruto[bruto[v5.DATA].map(lambda d: dias(d, corte) >= 90)])
+    te = bruto[bruto[v5.DATA] == corte]
+    m = V6.EnsembleV6().fit(tr)
+    return pd.Series(m.nota(te), index=te[v5.ID].astype(str).to_numpy())
+
+
 def main():
     sem_v4 = "--sem-v4" in sys.argv or not ARQ_V4.exists()
     bruto = preparar_v5()
@@ -163,18 +176,23 @@ def main():
         configs["A  v4 original"] = lambda c: config_v4_original(v4, base_v4, c)
         configs["B  + horizonte 90 dias"] = lambda c: config_v5(df_b, c, "cancelou_90d_qualquer_motivo", False, feats_b, cats_b, cod_b)
         configs["C  + sem 'Encerramento'"] = lambda c: config_v5(df_b, c, "cancelou_90d", True, feats_b, cats_b, cod_b)
-    feats_v5, chave = v5.colunas_modelo(bruto), ex.variaveis_chave()
+    # Lista do v5 congelada no arquivo de métricas dele: os snapshots ganharam colunas novas no v6 e a regra antiga
+    # ("todas as colunas") deixaria de reproduzir o v5.
+    feats_v5 = json.loads((RAIZ / "saidas" / "treino_v5" / "metricas.json").read_text(encoding="utf-8"))["variaveis"]
+    chave = ex.variaveis_chave()
     configs["D  v5 final"] = lambda c: config_v5(bruto, c, "cancelou_90d", True, feats_v5, v5.CATS, v5.codificar)
     configs["E  lista enxuta (não adotada)"] = lambda c: config_v5(bruto, c, "cancelou_90d", True, chave, ex.CATEGORICAS, v5.codificar)
     configs["F  regressão logística (ref.)"] = lambda c: config_v5(bruto, c, "cancelou_90d", True, chave, ex.CATEGORICAS, v5.codificar, True)
+    configs["G  v6 final"] = lambda c: config_v6(bruto, c)
 
-    linhas, destaque = [], {}
+    linhas, destaque, notas = [], {}, {}
     for corte in CORTES:
         te = bruto[bruto[v5.DATA] == corte].set_index(bruto.loc[bruto[v5.DATA] == corte, v5.ID].astype(str))
         print(f"corte {corte}: {len(te)} clientes | pedidos em 90 dias: {te['cancelou_90d'].sum()} sem encerramento, "
               f"{te['cancelou_90d_qualquer_motivo'].sum()} com qualquer motivo")
         for nome, f in configs.items():
             score = f(corte)
+            notas.setdefault(nome, {})[corte] = score
             for verdade in ["cancelou_90d", "cancelou_90d_qualquer_motivo"]:
                 linhas.append(dict(corte=corte, config=nome, verdade=verdade, **medir(score, te[verdade])))
             if corte == DATA_DESTAQUE:
@@ -189,13 +207,34 @@ def main():
     res.to_csv(SAIDA / "backtest_por_data.csv", index=False)
     resumo.round(4).to_csv(SAIDA / "backtest_resumo.csv", index=False)
 
-    # Lista para a demo: top 30 do v5 na data de destaque e quem de fato pediu cancelamento depois.
+    # Lista para a demo: top 30 do v6 na data de destaque e quem de fato pediu cancelamento depois.
     te = bruto[bruto[v5.DATA] == DATA_DESTAQUE].set_index(bruto.loc[bruto[v5.DATA] == DATA_DESTAQUE, v5.ID].astype(str))
-    d = destaque["D  v5 final"].sort_values(ascending=False).head(30)
+    d = destaque["G  v6 final"].sort_values(ascending=False).head(30)
     top = pd.DataFrame({"cliente_id": d.index, "posicao": range(1, len(d) + 1),
                         "pediu_cancelamento_90d": te.loc[d.index, "cancelou_90d_qualquer_motivo"].to_numpy(),
                         "motivo_do_pedido": te.loc[d.index, "motivo_pedido_futuro"].to_numpy()})
     top.to_csv(SAIDA / f"backtest_{DATA_DESTAQUE}_top30.csv", index=False)
+
+    # Exemplo do slide "se tivéssemos rodado em <data>": posição de quem pediu cancelamento em cada versão.
+    pos = te[te["cancelou_90d_qualquer_motivo"] == 1]
+    exemplo = pd.DataFrame({"cliente_id": pos.index, "motivo_do_pedido": pos["motivo_pedido_futuro"].to_numpy()})
+    for nome, rot in (("A  v4 original", "posicao_v4"), ("D  v5 final", "posicao_v5"), ("G  v6 final", "posicao_v6")):
+        if nome in destaque:
+            r = destaque[nome].reindex(te.index).rank(ascending=False, method="min")
+            exemplo[rot] = r.reindex(pos.index).to_numpy()
+    exemplo.sort_values("posicao_v6").to_csv(SAIDA / f"backtest_{DATA_DESTAQUE}_exemplo.csv", index=False)
+
+    # Intervalos de confiança (bootstrap por cliente, 2000 sorteios) para os acertos no top 10%.
+    from scripts import experimentos as EXP
+    ics = []
+    for base in ("A  v4 original", "D  v5 final"):
+        if base in notas:
+            for verdade in ("cancelou_90d", "cancelou_90d_qualquer_motivo"):
+                b = EXP.bootstrap(notas[base], notas["G  v6 final"], cortes=CORTES, n=2000, coluna=verdade)
+                ics.append(dict(base=base, comparado="G  v6 final", verdade=verdade, **b))
+    pd.DataFrame(ics).round(3).to_csv(SAIDA / "backtest_intervalos.csv", index=False)
+    print("\nIntervalos de confiança (acertos no top 10%, v6 menos a base):")
+    print(pd.DataFrame(ics).round(3).to_string(index=False))
 
     pd.set_option("display.width", 200)
     for verdade, g in resumo.groupby("verdade"):

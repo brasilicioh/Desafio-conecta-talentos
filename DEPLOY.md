@@ -55,7 +55,7 @@ repositório (Hobby, gratuito, serve).
    | `VITE_API_URL` | a URL do back do passo 1.8, ex.: `https://interjato-api.vercel.app` |
 
 6. **Deploy.**
-7. **Teste:** abra a URL do front. O painel deve mostrar "R$ 882,7 mil" de receita em risco e 93 clientes em risco.
+7. **Teste:** abra a URL do front. O painel deve mostrar "R$ 1,0 mi" de receita em risco e 92 clientes em risco (modelo v6, depois de rodar o importador do backend; ver `ATUALIZACAO_V6.md`).
    Clique num cliente, recarregue a página (F5) e confira que ela continua abrindo.
 
 ### Plano B para o dia da apresentação (recomendado)

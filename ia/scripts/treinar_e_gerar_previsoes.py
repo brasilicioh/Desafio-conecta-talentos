@@ -1,33 +1,32 @@
-"""Treina o modelo de risco de cancelamento (v5) e gera previsoes_atuais.csv.
+"""Treina o modelo de risco de cancelamento (v6) e gera previsoes_atuais.csv.
 
 Executar pela raiz do repositório:
 
     pip install -r ia/requirements.txt
     python ia/scripts/preparacao/preparar_snapshots.py   # base de treino (só quando os dados mudarem)
-    python ia/scripts/treinar_e_gerar_previsoes.py       # treina, valida, calibra e gera as previsões
+    python ia/scripts/treinar_e_gerar_previsoes.py       # treina, valida, calibra e gera as previsões (~2 min)
     python ia/scripts/treinar_e_gerar_previsoes.py --so-prever   # reaproveita o modelo salvo
-    # o backend importa previsoes_atuais.csv com backend/scripts/importar_dados.py
+    python ia/scripts/avaliar_backtest.py                # opcional: teste no passado v4 x v5 x v6
+    # depois, o backend importa previsoes_atuais.csv com backend/scripts/importar_dados.py
 
-O que mudou do v4 para o v5 (detalhes e motivos em ia/MODELO.md):
-  1. Alvo: pedido de cancelamento nos próximos 90 dias (era 30). É o horizonte que o desafio pergunta.
-  2. Pedidos por "Encerramento da unidade" saem do treino: não deixam sinal e só confundiam o modelo.
-  3. Mesma regra de variáveis do v4 (todas as colunas do snapshot entram) + 5 variáveis novas: chamados
-     repetidos, % de títulos pagos com atraso, dias até o fim da vigência, pedidos parciais anteriores e
-     problemas graves por ponto. Uma lista enxuta (~19) foi testada e NÃO melhorou o resultado (MODELO.md).
-  4. Mesmos algoritmos, pesos e calibração do v4 (HistGB + LightGBM + XGBoost, média calibrada por Platt).
-     Embargo da validação passou de 1 para 3 snapshots, porque o rótulo agora cobre 90 dias.
-  5. Explicação por família (rede, atendimento, financeiro, contrato) + ação e time responsável.
-  6. Clientes que já cancelaram só alguns pontos continuam na base (antes ficavam sem nota).
+v6 (detalhes, números e motivos em ia/MODELO.md, seção "v6"; código do modelo em modelo_v6.py):
+  - Ensemble por MÉDIA DE RANKINGS de Random Forest + Extra Trees (56 variáveis) e regressão logística
+    (19 variáveis-chave), calibrado por Platt com previsões fora da amostra. Escolhido numa bancada de 60+
+    configurações (ia/scripts/experimentos.py), sempre no período de desenvolvimento, e confirmado depois.
+  - Saem 4 variáveis de cadastro sem relação causal: dias desde o cadastro, UF, faixa de colaboradores e porte.
+  - O motivo de cada cliente continua vindo da contribuição SHAP de um LightGBM "explicador" (mesmas 56 variáveis).
+  - Mantidos do v5: alvo de 90 dias, sem "Encerramento da unidade" no treino, clientes com cancelamento parcial na
+    base, pedidos em qualquer etapa, embargo de 90 dias, faixas do score e contrato do CSV com o backend.
 
-Como evita vazamento temporal (igual ao v4)
-  - Validação em janelas expansivas: treina no passado, valida nas datas seguintes, com embargo.
+Como evita vazamento temporal
+  - Validação em janelas expansivas: treina no passado, valida nas datas seguintes, com embargo de 90 dias.
   - As variáveis de variação só olham para trás (snapshot anterior do mesmo cliente).
   - A calibração usa só previsões fora da amostra (as da validação temporal).
 
 Saída
   ia/dados/processados/previsoes_atuais.csv -> cliente_id, score, probabilidade_90d, nivel, previsao,
       motivo_principal, fatores, acao_sugerida, time_responsavel, pedido_em_andamento, data_referencia
-  ia/saidas/treino_v5/ -> metricas.json, metricas_por_janela.csv, importancia.csv,
+  ia/saidas/treino_v6/ -> metricas.json, metricas_por_janela.csv, importancia.csv,
       importancia_por_familia.csv, modelos.joblib
 """
 import json
@@ -46,6 +45,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 from scripts import explicacoes as ex  # noqa: E402
+from scripts import modelo_v6 as V6  # noqa: E402
 from scripts.preparacao import preparar_snapshots as ps  # noqa: E402
 
 warnings.filterwarnings("ignore")
@@ -70,7 +70,7 @@ FRACAO_ALERTA = 0.10
 # snapshot de treino olha 90 dias à frente e não pode se sobrepor às datas de validação.
 N_FOLDS, BLOCO, EMBARGO = 3, 3, 3
 SEMENTE = 42
-SAIDA = RAIZ / "saidas" / "treino_v5"
+SAIDA = RAIZ / "saidas" / "treino_v6"
 CSV_PREVISOES = RAIZ / "dados" / "processados" / "previsoes_atuais.csv"
 
 ID, DATA = "cliente_id", "data_referencia"
@@ -152,6 +152,12 @@ def ajustar(nome, fabrica, X, y):
 logit = lambda p: np.log(np.clip(p, 1e-6, 1 - 1e-6) / (1 - np.clip(p, 1e-6, 1 - 1e-6)))
 
 
+def logit_nota(nota):
+    """Nota do ensemble (0-1) em escala logit, com corte para não explodir nos extremos."""
+    n = np.clip(np.asarray(nota, dtype=float), 0.001, 0.999)
+    return np.log(n / (1 - n)).reshape(-1, 1)
+
+
 def recall_topo(y, p, frac):
     k = max(int(len(p) * frac), 1)
     return y[np.argsort(-p)[:k]].sum() / max(y.sum(), 1)
@@ -165,24 +171,32 @@ def carregar_base():
 
 
 def treinar():
+    """v6: valida o ensemble em janelas temporais, calibra com as previsões fora da amostra e treina o final."""
     df = carregar_base()
-    features = colunas_modelo(df)
+    for v in V6.VARIAVEIS_ARVORES + V6.variaveis_linear():
+        if v not in df:
+            raise SystemExit(f"Variável {v} ausente: rode ia/scripts/preparacao/preparar_snapshots.py")
     cats = {c: sorted(df[c].dropna().astype(str).unique()) for c in CATS}
-    X, y = codificar(df, features, cats), df[ALVO].to_numpy()
+    y = df[ALVO].to_numpy()
     datas = sorted(df[DATA].unique())
-    print(f"{len(df):,} amostras | {len(datas)} datas | {len(features)} variáveis | positivos: {y.sum()} ({y.mean():.2%}) "
+    print(f"{len(df):,} amostras | {len(datas)} datas | {len(V6.VARIAVEIS_ARVORES)} variáveis (árvores) + "
+          f"{len(V6.variaveis_linear())} (logística) | positivos: {y.sum()} ({y.mean():.2%}) "
           f"| clientes distintos com pedido: {df.loc[df[ALVO] == 1, ID].nunique()}")
 
-    fabricas = fabricar(features)
-    oof = {n: np.full(len(df), np.nan) for n in fabricas}
+    # Validação temporal: 3 janelas expansivas com embargo de 90 dias (igual ao v5).
+    oof = np.full(len(df), np.nan)
     linhas = []
     for k in range(N_FOLDS):
         ini = len(datas) - BLOCO * (N_FOLDS - k)
         val_datas, tr_datas = datas[ini:ini + BLOCO], datas[:max(ini - EMBARGO, 1)]
         tr, va = df[DATA].isin(tr_datas).to_numpy(), df[DATA].isin(val_datas).to_numpy()
-        for nome, fab in fabricas.items():
-            p = ajustar(nome, fab, X[tr], y[tr]).predict_proba(X[va])[:, 1]
-            oof[nome][va] = p
+        ens = V6.EnsembleV6().fit(df[tr])
+        dva = df[va]
+        membros = ens.notas_membros(dva)
+        membros["ensemble_v6"] = ens.nota(dva, grupo=DATA)
+        oof[va] = membros["ensemble_v6"].to_numpy()
+        for nome in membros:
+            p = membros[nome].to_numpy()
             linhas.append(dict(janela=k + 1, modelo=nome, treino_ate=tr_datas[-1], validacao=f"{val_datas[0]}..{val_datas[-1]}",
                                ap=average_precision_score(y[va], p), auc=roc_auc_score(y[va], p),
                                recall_top5=recall_topo(y[va], p, 0.05), recall_top10=recall_topo(y[va], p, 0.10),
@@ -191,48 +205,42 @@ def treinar():
     resumo = met.groupby("modelo")[["ap", "auc", "recall_top5", "recall_top10", "ap_base"]].mean()
     print("\nValidação temporal (média das janelas):\n", resumo.round(3).to_string())
 
-    # Calibração (Platt) só com previsões fora da amostra; usa os modelos com AP >= 80% do melhor (igual ao v4).
-    avaliado = ~np.isnan(next(iter(oof.values())))
-    usar = [n for n in fabricas if resumo.loc[n, "ap"] >= 0.8 * resumo.ap.max()]
-    calib = {n: LogisticRegression(C=1e6).fit(logit(oof[n][avaliado]).reshape(-1, 1), y[avaliado]) for n in usar}
-    ens = np.mean([calib[n].predict_proba(logit(oof[n][avaliado]).reshape(-1, 1))[:, 1] for n in usar], axis=0)
+    # Calibração de Platt sobre o LOGIT da nota do ensemble (média de rankings), só com previsões fora da amostra.
+    # Comparada com Platt na nota crua e com isotônica, teve o menor Brier e log-loss e é a única que não
+    # subestima o topo da lista (1% de maior risco: prevê ~27%, observado ~23%). Ver MODELO.md, seção v6.
+    avaliado = ~np.isnan(oof)
+    calib = LogisticRegression(C=1e6).fit(logit_nota(oof[avaliado]), y[avaliado])
+    prob_oof = calib.predict_proba(logit_nota(oof[avaliado]))[:, 1]
     ya = y[avaliado]
-    limiar = float(np.quantile(ens, 1 - FRACAO_ALERTA))
-    ap_ens, auc_ens = average_precision_score(ya, ens), roc_auc_score(ya, ens)
-    rec_ens = recall_topo(ya, ens, FRACAO_ALERTA)
-    print(f"\nEnsemble ({', '.join(usar)}): AP={ap_ens:.3f} (base {ya.mean():.3f}) AUC={auc_ens:.3f} "
-          f"recall top{FRACAO_ALERTA:.0%}={rec_ens:.2f}")
+    limiar = float(np.quantile(prob_oof, 1 - FRACAO_ALERTA))
+    ap_ens, auc_ens, rec_ens = average_precision_score(ya, prob_oof), roc_auc_score(ya, prob_oof), recall_topo(ya, prob_oof, FRACAO_ALERTA)
+    print(f"\nEnsemble v6 calibrado: AP={ap_ens:.3f} (base {ya.mean():.3f}) AUC={auc_ens:.3f} recall top{FRACAO_ALERTA:.0%}={rec_ens:.2f}")
 
-    # Modelo final: treina em todos os snapshots rotulados.
-    finais = {n: ajustar(n, fabricas[n], X, y) for n in usar}
-    if "lightgbm" not in finais and lgb:  # o LightGBM é usado nas explicações mesmo se ficar fora do ensemble
-        finais_expl = ajustar("lightgbm", fabricas["lightgbm"], X, y)
-    else:
-        finais_expl = finais.get("lightgbm")
-    imp = (pd.Series(finais_expl.booster_.feature_importance("gain"), index=features) if finais_expl is not None
-           else pd.Series(finais[usar[0]].feature_importances_ if hasattr(finais[usar[0]], "feature_importances_")
-                          else np.zeros(len(features)), index=features))
-    imp = imp / imp.sum()
+    # Modelo final em todos os snapshots rotulados + LightGBM "explicador" (só para o motivo de cada cliente).
+    final = V6.EnsembleV6().fit(df)
+    Xe = codificar(df, V6.VARIAVEIS_ARVORES, cats)
+    explicador = ajustar("lightgbm", fabricar(V6.VARIAVEIS_ARVORES)["lightgbm"], Xe, y) if lgb else None
+    imp = final.importancias()
     SAIDA.mkdir(parents=True, exist_ok=True)
     imp.sort_values(ascending=False).rename("importancia").to_csv(SAIDA / "importancia.csv")
     imp.groupby(ex.familia_de).sum().sort_values(ascending=False).rename("importancia").to_csv(SAIDA / "importancia_por_familia.csv")
     met.to_csv(SAIDA / "metricas_por_janela.csv", index=False)
     (SAIDA / "metricas.json").write_text(json.dumps(dict(
-        versao="v5", alvo=ALVO, horizonte_dias=ps.HORIZONTE_DIAS, variaveis=features,
-        resumo=resumo.round(4).to_dict("index"), modelos_usados=usar, ap_ensemble=ap_ens, auc_ensemble=auc_ens,
-        recall_top10_ensemble=rec_ens, taxa_positivos=float(y.mean()), limiar=limiar, fracao_alerta=FRACAO_ALERTA),
-        indent=2, ensure_ascii=False))
-    art = dict(modelos=finais, explicador=finais_expl, calib=calib, features=features, cats=cats, limiar=limiar,
-               base=float(y.mean()), usar=usar, versao="v5")
-    joblib.dump(art, SAIDA / "modelos.joblib")
+        versao="v6", alvo=ALVO, horizonte_dias=ps.HORIZONTE_DIAS, modelo="média de rankings: random forest + extra trees + regressão logística",
+        hiperparametros=V6.HIPERPARAMETROS, variaveis=V6.VARIAVEIS_ARVORES, variaveis_logistica=V6.variaveis_linear(),
+        resumo=resumo.round(4).to_dict("index"), ap_ensemble=ap_ens, auc_ensemble=auc_ens, recall_top10_ensemble=rec_ens,
+        taxa_positivos=float(y.mean()), limiar=limiar, fracao_alerta=FRACAO_ALERTA), indent=2, ensure_ascii=False))
+    art = dict(ensemble=final, explicador=explicador, calib=calib, features=V6.VARIAVEIS_ARVORES, cats=cats,
+               limiar=limiar, base=float(y.mean()), versao="v6")
+    joblib.dump(art, SAIDA / "modelos.joblib", compress=3)  # ~1.000 árvores: compactado fica bem menor
     print(f"Modelos salvos em {SAIDA}/")
     return art
 
 
 # ----------------------------------------------------------------------------- PREVISÃO
-def probabilidade(art, X):
-    return np.mean([art["calib"][n].predict_proba(logit(art["modelos"][n].predict_proba(X)[:, 1]).reshape(-1, 1))[:, 1]
-                    for n in art["usar"]], axis=0)
+def probabilidade(art, df):
+    """Nota do ensemble (média de rankings entre os clientes de df) -> probabilidade calibrada."""
+    return art["calib"].predict_proba(logit_nota(art["ensemble"].nota(df)))[:, 1]
 
 
 def contribuicoes(art, X):
@@ -240,8 +248,6 @@ def contribuicoes(art, X):
     m = art.get("explicador")
     if m is not None:
         return m.predict(X, pred_contrib=True)[:, :-1]
-    if "xgboost" in art["modelos"]:
-        return art["modelos"]["xgboost"].get_booster().predict(xgb.DMatrix(X), pred_contribs=True)[:, :-1]
     raise RuntimeError("Instale lightgbm ou xgboost para gerar as explicações.")
 
 
@@ -297,11 +303,11 @@ def snapshot_atual():
 
 def prever(art):
     tudo, ref_txt = snapshot_atual()
-    for f in art["features"]:  # ex.: tipo de chamado que não apareceu nos últimos 90 dias -> coluna ausente = 0
+    for f in set(art["features"]) | set(V6.variaveis_linear()):  # tipo de chamado sem ocorrência -> coluna ausente = 0
         if f not in tudo.columns:
             tudo[f] = 0
     X = codificar(tudo, art["features"], art["cats"])
-    prob = probabilidade(art, X)
+    prob = probabilidade(art, tudo)
     score = para_score(prob)
     out = pd.concat([pd.DataFrame({
         "cliente_id": pd.to_numeric(tudo[ID]).astype(int), "score": score.round(1), "probabilidade_90d": prob.round(5),

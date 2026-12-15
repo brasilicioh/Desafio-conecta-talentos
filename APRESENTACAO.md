@@ -5,6 +5,8 @@
 > retreinado, confira os números marcados com ⟳ antes de apresentar.
 > Os slides do site leem os números de `frontend/src/apresentacao/dados.js`; para atualizar os dois juntos, siga
 > `frontend/APRESENTACAO_NO_SITE.md`, seção 7. Nada está congelado: tudo pode mudar até a apresentação.
+> **Atualizado para o modelo v6 (15/12, tarde).** Os slides do site só mostram os números do v6 depois que o
+> `dados.js` for atualizado: passo a passo em [`ATUALIZACAO_V6.md`](ATUALIZACAO_V6.md).
 
 **Sumário**
 1. [O sistema em 30 segundos](#1-o-sistema-em-30-segundos)
@@ -48,10 +50,10 @@ um só lugar."* Ícone: `</>`, com a barra em ciano dobrada como um canudo.
 > deve agir.**
 
 Três números para memorizar ⟳:
-- **R$ 882,7 mil por mês** de receita em clientes de risco alto ou crítico (93 clientes, 8,3% da carteira ativa).
-- Num teste no passado, a nossa lista de 10% mais arriscados reuniu **49%** dos pedidos de cancelamento dos 90
-  dias seguintes (a versão anterior reunia 40%).
-- Quem está no topo da lista tem **cerca de 5 vezes** mais chance de pedir cancelamento que a média.
+- **R$ 1,02 mi por mês** de receita em clientes de risco alto ou crítico (92 clientes, 9,5% da carteira ativa).
+- Num teste no passado, a nossa lista de 10% mais arriscados reuniu **62%** dos pedidos de cancelamento dos 90
+  dias seguintes (primeira versão: 40%) e **60% da receita** que de fato foi perdida.
+- Quem está no topo da lista tem **cerca de 6 vezes** mais chance de pedir cancelamento que a média.
 
 ---
 
@@ -265,6 +267,12 @@ acurácia (um modelo que diz "ninguém cancela" acertaria 98,6% e seria inútil)
 **6. Uma mudança por vez.** Cada decisão foi testada isoladamente contra a anterior, com intervalo de confiança
 por bootstrap, para saber exatamente o que ajudou (seção 9).
 
+**7. Uma bancada de experimentos sem "olhar a prova".** Para escolher o modelo, comparamos mais de 70 configurações
+(algoritmos, hiperparâmetros, conjuntos de variáveis, combinações). Toda escolha foi feita nas 6 primeiras datas do
+teste no passado (**desenvolvimento**). As 4 últimas (**confirmação**) ficaram reservadas e só foram abertas no
+fim, para conferir se a escolha se sustentava. E se sustentou. É o equivalente, em séries no tempo, a separar
+treino, validação e teste.
+
 ---
 
 ## 8. O modelo de IA
@@ -272,29 +280,50 @@ por bootstrap, para saber exatamente o que ajudou (seção 9).
 **Tipo:** classificação supervisionada em dados tabulares. Para cada cliente e data: "vai pedir cancelamento nos
 próximos 90 dias?".
 
-**Algoritmo:** um **ensemble de três modelos de gradient boosting** (árvores de decisão em sequência, cada uma
-corrigindo os erros das anteriores):
-- **HistGradientBoosting** (scikit-learn);
-- **LightGBM** (Microsoft);
-- **XGBoost**.
+**Algoritmo (v6):** um **ensemble de três modelos que erram diferente**, combinados pela **média dos rankings**:
+- **Random Forest** (scikit-learn): 500 árvores independentes, cada uma treinada numa amostra diferente;
+- **Extra Trees** (scikit-learn): 500 árvores ainda mais aleatórias (sorteiam também os pontos de corte);
+- **Regressão logística** (scikit-learn): modelo linear simples nas 19 variáveis-chave.
 
-As três probabilidades são **calibradas** (Platt scaling) e combinadas por **média**.
+Cada modelo ordena os clientes; tiramos a média das posições e **calibramos** o resultado (Platt scaling) para virar
+probabilidade.
 
-**Por que gradient boosting e não rede neural?** É o estado da arte para dados tabulares de tamanho médio, lida
-bem com relações não lineares e valores ausentes, e é rápido. Com só 74 clientes que cancelaram, uma rede neural
-decora os dados. O time testou um modelo em PyTorch numa versão anterior, que ficou fora do pipeline final.
+**Como chegamos nele: o mapa do scikit-learn.** A documentação do scikit-learn tem um mapa, "Choosing the right
+estimator", que sugere por onde começar e o que tentar se não der certo. Para o nosso caso (classificação, dados
+rotulados, menos de 100 mil amostras), o caminho passa por modelos lineares (Linear SVC), Naive Bayes, kNN, SVC e,
+por fim, **Ensemble Classifiers**. Testamos um representante de cada etapa no mesmo teste no passado:
 
-**Entradas: 60 variáveis em 5 famílias de sinal**
+| Etapa do mapa | Resultado (acertos no top 10%, período de desenvolvimento; v5 = 36) |
+|---|---|
+| Linear SVC / regressão logística | 37–39: empate |
+| Naive Bayes | 39: empate, mas com lista de baixa precisão (AP 0,08) |
+| kNN | 28–29: pior |
+| SVC (kernel RBF) | 28: pior |
+| **Ensemble Classifiers: Random Forest / Extra Trees** | **42 / 39: melhores, e melhores também na confirmação** |
+| (fora do mapa) gradient boosting do v5, CatBoost, rede neural MLP | 36 / 33 / 27 |
+
+Vale como "ponto de skill" na fala: *não escolhemos o algoritmo por moda; seguimos o mapa oficial do scikit-learn e
+medimos cada etapa.*
+
+**Por que as florestas venceram o boosting?** Com só 74 clientes que cancelaram, o gradient boosting (que corrige
+exemplo a exemplo) tende a decorar esses poucos casos. A floresta tira a **média de centenas de árvores
+independentes**, o que reduz a variância. É o princípio do *bagging*, descrito no guia de Ensembles do scikit-learn.
+
+**Por que não rede neural?** Testamos (MLP do scikit-learn e PyTorch numa versão anterior): com tão poucos casos,
+ela decora os dados. Ficou entre os piores.
+
+**Entradas: 56 variáveis em 5 famílias de sinal** (+ 19 variáveis-chave na regressão logística). Saíram as 4 de
+cadastro sem relação causal: dias desde o cadastro, UF, faixa de colaboradores e porte.
 
 | Família | Exemplos | Peso no modelo ⟳ |
 |---|---|---|
-| **Contrato** | pedidos parciais anteriores, pontos encerrados, dias até o fim da vigência, faturamento por ponto | 27% |
-| **Qualidade da rede** (Zabbix) | problemas por ponto, problemas graves, tempo de resolução, variação mês a mês | 22% |
-| Perfil (cadastro) | segmento, área, UF, porte, SLA | 19% |
+| **Qualidade da rede** (Zabbix) | problemas por ponto, problemas graves, tempo de resolução, variação mês a mês | 26% |
+| **Atendimento** (Bitrix24) | chamados por ponto, fora do SLA, repetidos, escalados | 23% |
+| **Contrato** | pedidos parciais anteriores, pontos encerrados, dias até o fim da vigência, faturamento por ponto | 22% |
 | **Financeiro** (Omie) | dias médios de atraso, % do valor em aberto vencido, % de títulos pagos com atraso | 17% |
-| **Atendimento** (Bitrix24) | chamados por ponto, fora do SLA, repetidos, escalados | 16% |
+| Perfil (cadastro) | segmento, área, tipo de contrato, SLA | 13% |
 
-Variáveis individuais que mais pesam ⟳: faturamento por ponto, problemas de rede por ponto, chamados fora do SLA,
+Variáveis individuais que mais pesam ⟳: problemas de rede por ponto, chamados fora do SLA, % de chamados fora do SLA,
 dias até o fim da vigência.
 
 **Saídas por cliente**
@@ -305,8 +334,8 @@ dias até o fim da vigência.
 - **Ação sugerida** e **time responsável**.
 
 **Como a explicação é gerada (explicabilidade com SHAP)**
-1. Para cada cliente, o LightGBM calcula quanto **cada variável empurrou o risco** dele para cima ou para baixo
-   (valores SHAP).
+1. Para cada cliente, um modelo "explicador" (LightGBM, nas mesmas variáveis) calcula quanto **cada variável empurrou
+   o risco** dele para cima ou para baixo (valores SHAP).
 2. Somamos essas contribuições por **família de sinal**.
 3. A família com maior soma vira o **motivo**. "Perfil" nunca vira motivo, porque não há ação para "ser B2B".
 4. O texto cita a variável que mais pesou, **só se ela estiver pelo menos 50% pior que a mediana** da carteira
@@ -321,35 +350,48 @@ dias até o fim da vigência.
 
 | Versão | AUC | Pedidos capturados no top 10% | Pedidos no top 50 |
 |---|---|---|---|
-| Versão anterior (v4) | 0,68 | 44 de 111 (**40%**) | 32 |
-| **Versão final (v5)** | **0,78** | **54 de 111 (49%)** | **48** |
+| v4 (primeira versão) | 0,68 | 44 de 111 (**40%**) | 32 |
+| v5 (formulação corrigida) | 0,78 | 54 de 111 (**49%**) | 48 |
+| **v6 (final: florestas + logística)** | **0,84** | **69 de 111 (62%)** | **56** |
 
-- **Ganho de +10 pedidos capturados**, com intervalo de confiança de 95% entre +4 e +18: a melhora é real, não sorte.
-- **Lift de ~5x:** no top 10% a taxa de pedido é ~5,9%, contra ~1,2% na carteira.
-- **Validação interna (treino × teste no tempo):** AUC 0,77; recall de 46% no top 10%.
-- Considerando também os imprevisíveis (encerramento de unidade), o v5 captura 31% contra 25% do v4.
+- **v6 contra v5: +15 pedidos capturados**, com intervalo de confiança de 95% entre **+1 e +27** (bootstrap por
+  cliente). Contra a primeira versão: **+25** (IC95% de +9 a +44). A melhora é real, não sorte.
+- **Lift de ~6x:** no top 10% do v6, a taxa de pedido é 7,5%, contra 1,2% na carteira.
+- **Em dinheiro:** da receita mensal efetivamente perdida em pedidos de cancelamento, **60% estava no top 10% do v6**
+  (v5: 39%).
+- **Validação interna (treino × teste no tempo):** AUC 0,84; recall de 57% no top 10% (v5: 0,77 e 46%).
+- Considerando também os imprevisíveis (encerramento de unidade), o v6 captura **41%** (v5: 31%; v4: 25%).
+- **Na confirmação** (as 4 datas reservadas, nunca usadas para escolher): 25 acertos contra 18 do v5.
 
 **O que gerou a melhora (cada mudança testada sozinha):**
 
 | Mudança | Efeito |
 |---|---|
-| Prever **90 dias** em vez de 30 (é o que o desafio pergunta) | maior ganho: AUC 0,68 → 0,79; recall 40% → 51% |
+| Prever **90 dias** em vez de 30 (é o que o desafio pergunta) | AUC 0,68 → 0,79; recall 40% → 51% |
 | Tirar **"Encerramento da unidade"** do treino | mais precisão: AP 0,14 → 0,18; top 50 de 39 para 47 |
 | Manter quem **cancelou só pontos** na base | 39 clientes ativos que ficavam sem nota passaram a ter |
 | Contar pedidos **em andamento** (não só finalizados) | corrige o rótulo, ex.: cliente 4658 |
+| **v6:** trocar boosting por **florestas + logística** e tirar o cadastro | recall 49% → 62%; AUC 0,78 → 0,84 |
 
 **Hipóteses rejeitadas (mostram rigor):**
-- **"Menos variáveis é melhor":** reduzir para 19 variáveis não melhorou (49 → 46%). Mantivemos as 60.
-- **Variáveis novas** custaram ~5 acertos (empate técnico), mas ficaram porque geram as melhores explicações.
+- **"Menos variáveis é melhor"** (só 19): não melhorou nos boostings.
+- **14 variáveis novas** (tendência dos últimos 30 dias, concentração de quedas num único ponto, horas de
+  indisponibilidade...): calculadas e testadas, **nenhuma melhorou** o ranking. O sinal já estava nas de 90 dias.
+- **Dar mais peso a fotografias recentes** e **mudar a tolerância de atraso** (0, 5 ou 15 dias): sem efeito.
+- **kNN, SVC, rede neural e CatBoost**: piores que o v5.
 
-**Exemplo concreto: "se tivéssemos rodado em 25/05/2026"**
+**Exemplo concreto: "se tivéssemos rodado em 25/05/2026"** (posição entre ~930 clientes; o top 10% vai até a 92ª)
 
-| Cliente | O que aconteceu depois | Posição no v4 | Posição no v5 |
-|---|---|---|---|
-| 4658 | cancelou pontos em abril; em 29/07 pediu o contrato inteiro (preço) | não tinha nota | **3º** |
-| 4561 | pediu cancelamento por instabilidade | 244º | **4º** |
-| 2480 | pediu por instabilidade | 11º | 12º |
-| 3629 | pediu por preço | 7º | 15º |
+| Cliente | O que aconteceu depois | v4 | v5 | **v6** |
+|---|---|---|---|---|
+| 4658 | cancelou pontos em abril; em 29/07 pediu o contrato inteiro (preço) | não tinha nota | 3º | **2º** |
+| 2480 | pediu por instabilidade | 11º | 12º | **4º** |
+| 4561 | pediu cancelamento por instabilidade | 244º | 4º | **18º** |
+| 6366 | pediu por preço | 52º | 160º | **28º** |
+| 3629 | pediu por preço | 7º | 15º | 61º |
+
+Nessa data, o top 10% do v6 continha 6 dos 16 pedidos; o v5 e o v4, 5. Caso a caso, nenhuma versão vence sempre: o
+ganho aparece na soma das 10 datas.
 
 **Validação "ao vivo" na data de corte:** 4 clientes ativos já tinham pedido aberto em 31/08/2026. Os **4 estão em
 alto ou crítico** (parte disso vem do próprio pedido, que o modelo vê como sinal). Nos dois casos mais claros, o
@@ -357,37 +399,37 @@ alto ou crítico** (parte disso vem do próprio pedido, que o modelo vê como si
 cliente: preço).
 
 **Seja honesto sobre os limites:**
-- Cerca de **metade dos pedidos não é antecipada** no top 10%: parte não deixa sinal, parte talvez deixe sinais
+- Cerca de **4 em cada 10 pedidos ainda escapam** do top 10%: parte não deixa sinal, parte talvez deixe sinais
   fora da base (reunião comercial, troca de gestor).
-- **A probabilidade é baixa mesmo nos críticos** (máximo ~42%), porque a taxa base é ~1,4%. O que importa é a
-  **ordem da lista**: ela diz onde o time deve gastar o tempo.
-- Uma regressão logística simples teve recall ainda maior no teste (59%). Está registrada como próximo passo;
-  não trocamos o algoritmo na reta final por prudência.
+- **A probabilidade é baixa para a maioria** (média do top 10%: ~7%; o cliente mais arriscado chega a ~59%), porque
+  a taxa base é ~1,4%. O que importa é a **ordem da lista**: ela diz onde o time deve gastar o tempo.
 
 ---
 
 ## 10. O que o sistema diz hoje (31/08/2026)
 
-⟳ Valores do painel; confira antes de apresentar.
+⟳ Valores do painel com o modelo v6 (depois de importar as previsões no backend); confira antes de apresentar.
 
 - **920 clientes ativos** pontuados.
-- **93 em risco** (top 10%): **28 críticos** e **65 altos**.
-- **Receita mensal em risco: R$ 882,7 mil** (8,3% da carteira de R$ 10,68 mi/mês).
-- **Perda esperada em 12 meses: R$ 2,9 mi** (soma de probabilidade × receita anual de todos os clientes).
-- **4 clientes** já com pedido aberto.
-- Risco dividido quase igual entre B2B (49 clientes, R$ 428 mil/mês) e B2G (44, R$ 454 mil/mês).
+- **92 em risco** (top 10%): **28 críticos** e **64 altos**.
+- **Receita mensal em risco: R$ 1,02 mi** (9,5% da carteira de R$ 10,68 mi/mês).
+- **Perda esperada em 12 meses: R$ 1,5 mi** (soma de probabilidade × receita anual de todos os clientes). No v5 era
+  R$ 2,9 mi: não porque o risco caiu, mas porque a calibração do v6 é mais realista (seção 9).
+- **4 clientes** já com pedido aberto, todos em alto ou crítico.
+- B2B: 58 clientes em risco (R$ 554 mil/mês); B2G: 34 (R$ 463 mil/mês).
 
 **Por que estão em risco (alto + crítico):**
 
 | Motivo | Clientes | Receita mensal | Time |
 |---|---|---|---|
-| Atendimento | 41 | R$ 384 mil | Suporte |
-| Financeiro | 20 | R$ 172 mil | Financeiro + Comercial |
-| Contrato | 15 | R$ 136 mil | Comercial |
-| Qualidade da rede | 14 | R$ 170 mil | Suporte / NOC |
-| Sem sinal operacional forte | 3 | R$ 21 mil | Comercial |
+| Atendimento | 35 | R$ 429 mil | Suporte |
+| Qualidade da rede | 22 | R$ 252 mil | Suporte / NOC |
+| Financeiro | 21 | R$ 196 mil | Financeiro + Comercial |
+| Contrato | 13 | R$ 129 mil | Comercial |
+| Sem sinal operacional forte | 1 | R$ 10 mil | Comercial |
 
-Mensagem: **Suporte e NOC têm nas mãos quase dois terços da receita em risco** (Atendimento + Rede: R$ 554 mil de R$ 883 mil por mês).
+Mensagem: **Suporte e NOC têm nas mãos dois terços da receita em risco** (Atendimento + Rede: R$ 681 mil de
+R$ 1,02 mi por mês).
 
 ---
 
@@ -432,12 +474,12 @@ Teclas: setas, F (tela cheia), N (notas), G (visão geral). PDF: `/apresentacao?
   `frontend/PROXIMOS_PASSOS.md`).
 
 **Roteiro sugerido (3–4 minutos de demo):**
-1. **Painel:** "R$ 883 mil por mês estão em risco. São 93 clientes, e já sabemos por quê e quem deve agir."
+1. **Painel:** "R$ 1 milhão por mês está em risco. São 92 clientes, e já sabemos por quê e quem deve agir."
 2. Clicar em **"Qualidade da rede"** → a lista filtra.
 3. Abrir o **cliente 1282**: as quedas subindo no gráfico, o ponto cancelado em maio, o faturamento caindo, a ação
    para o NOC.
 4. Voltar e abrir o **4706**: "ele já pediu cancelamento na semana passada, pelo motivo que o sistema apontou".
-5. Fechar com o **teste no passado**: "teríamos visto 49% dos pedidos com antecedência".
+5. Fechar com o **teste no passado**: "teríamos visto 62% dos pedidos com antecedência".
 
 **Plano B:** versão com dados de exemplo (`VITE_USE_MOCK=true`) aberta numa aba, caso a internet ou a API falhem.
 
@@ -462,7 +504,7 @@ Teclas: setas, F (tela cheia), N (notas), G (visão geral). PDF: `/apresentacao?
 
 | Camada | Tecnologias |
 |---|---|
-| Ciência de dados (`ia/`) | Python, pandas, NumPy, scikit-learn 1.9 (HistGradientBoosting, regressão logística, métricas), LightGBM 4.7, XGBoost 3.4, joblib |
+| Ciência de dados (`ia/`) | Python, pandas, NumPy, **scikit-learn 1.9 (Random Forest, Extra Trees, regressão logística, calibração, métricas)**, LightGBM 4.7 (explicador SHAP), XGBoost 3.4 e CatBoost (comparação), joblib |
 | API (`backend/`) | FastAPI, Pydantic 2, documentação OpenAPI automática em `/api/docs`, pytest (7 testes) |
 | Interface (`frontend/`) | React 19, Vite 8, Tailwind CSS 4, React Router 7; modo mock para funcionar sem a API |
 | Hospedagem | Vercel (função Python para a API, site estático para o front), deploy a cada `git push` |
@@ -528,9 +570,14 @@ Critério de sucesso do desafio: viabilidade de integração. Argumentos:
    motivo tem uma assinatura própria. Daí vieram o modelo por famílias de sinal e as ações por motivo.
 5. **v5:** horizonte de 90 dias, limpeza do rótulo, clientes com cancelamento parcial mantidos, variáveis novas
    (chamados repetidos, vigência, pedidos anteriores), explicação por família. Cada mudança medida isoladamente.
-6. **Produto:** API e painel pensados para três perguntas (quem, por quê, o que fazer) e para quem age (os times).
-7. **O que deixamos de fora conscientemente:** trocar de algoritmo na reta final, ou "otimizar" demais em cima de
-   ~40 pedidos (risco de decorar).
+6. **v6, a bancada:** com a formulação certa, voltamos a testar algoritmos, desta vez com método. Seguimos o mapa
+   "Choosing the right estimator" do scikit-learn etapa por etapa (linear → Naive Bayes → kNN → SVC → ensembles),
+   ajustamos hiperparâmetros e combinações, num protocolo que separa um período de desenvolvimento de um período de
+   confirmação. As florestas (bagging) venceram o boosting: com poucos casos, a média de muitas árvores independentes
+   erra menos. Resultado: 49% → 62% dos pedidos no top 10%.
+7. **Produto:** API e painel pensados para três perguntas (quem, por quê, o que fazer) e para quem age (os times).
+8. **O que deixamos de fora conscientemente:** variáveis que não melhoraram o modelo (14 testadas), algoritmos piores
+   que o v5 e qualquer escolha feita olhando o período de confirmação (risco de decorar ~40 pedidos).
 
 ---
 
@@ -552,6 +599,12 @@ Critério de sucesso do desafio: viabilidade de integração. Argumentos:
 - Ke, G. et al. *LightGBM: A Highly Efficient Gradient Boosting Decision Tree*. NeurIPS, 2017.
 - Chen, T.; Guestrin, C. *XGBoost: A Scalable Tree Boosting System*. KDD, 2016.
 - Pedregosa, F. et al. *Scikit-learn: Machine Learning in Python*. JMLR, 2011.
+- scikit-learn. *Choosing the right estimator* (mapa de estimadores), documentação 1.10:
+  https://scikit-learn.org/stable/machine_learning_map.html. Guias: *Ensembles* (Random Forests e Extremely
+  Randomized Trees) e *Probability calibration*.
+- Breiman, L. *Random Forests*. Machine Learning, 2001.
+- Geurts, P.; Ernst, D.; Wehenkel, L. *Extremely randomized trees*. Machine Learning, 2006.
+- Niculescu-Mizil, A.; Caruana, R. *Predicting Good Probabilities with Supervised Learning*. ICML, 2005.
 - Lundberg, S.; Lee, S.-I. *A Unified Approach to Interpreting Model Predictions* (SHAP). NeurIPS, 2017.
 - Platt, J. *Probabilistic Outputs for Support Vector Machines* (calibração de Platt), 1999.
 - López de Prado, M. *Advances in Financial Machine Learning*. Wiley, 2018 (validação temporal com purga e
@@ -569,7 +622,9 @@ e Zabbix API (para o plano de integração).
 **Ordem de grandeza do impacto (fale como estimativa, não como promessa):**
 - O histórico mostra **R$ 11,1 mi por ano** de receita perdida em cancelamentos (R$ 926,6 mil/mês somados). Cerca
   de **dois terços** têm motivo que deixa sinal.
-- Hoje, **R$ 882,7 mil/mês** estão em clientes de risco alto ou crítico ⟳.
+- Hoje, **R$ 1,02 mi/mês** estão em clientes de risco alto ou crítico ⟳. A perda esperada calibrada (probabilidade ×
+  receita) é de **R$ 1,5 mi em 12 meses**.
+- No teste no passado, o top 10% do v6 concentrava **60% da receita** que de fato foi perdida em pedidos.
 - Se a ação preventiva reverter **1 em cada 5** dos casos que o sistema antecipa (premissa a validar com o grupo),
   a economia chega a centenas de milhares de reais por ano. Mostre a conta com a premissa explícita.
 - Também há ganho operacional: o Suporte passa a atender **antes** da reclamação virar pedido.
@@ -578,8 +633,8 @@ e Zabbix API (para o plano de integração).
 1. Registrar a ação tomada por cliente e medir a retenção (fechar o ciclo).
 2. Integração real: sincronização com Bitrix24, Omie e Zabbix; criar tarefas no Bitrix24 automaticamente.
 3. Alertas de "quem piorou este mês".
-4. Modelo: testar a regressão logística no ensemble (+11 acertos no backtest), priorizar por receita e retreinar
-   todo mês.
+4. Modelo: retreinar todo mês; com mais histórico, testar modelos por motivo e ler o texto livre dos pedidos e
+   chamados (ver `ia/MODELO.md`, seção 8).
 5. Pedir ao grupo para criar os campos `[Sugerido]` no Bitrix24 (categoria do motivo, valor impactado).
 
 ---
@@ -589,25 +644,32 @@ e Zabbix API (para o plano de integração).
 **"Qual a acurácia do modelo?"**
 Acurácia não é a métrica certa: 98,6% dos clientes não cancelam, então "ninguém cancela" teria 98,6% de acurácia e
 não serviria para nada. Medimos o que importa para o time: **dos pedidos que aconteceram, quantos estavam no topo
-da nossa lista**. No top 10%, foram 49%, com ~5x mais concentração que o acaso. AUC de 0,78.
+da nossa lista**. No top 10%, foram 62%, com ~6x mais concentração que o acaso. AUC de 0,84.
 
-**"Por que só 49%? E os outros?"**
+**"Por que 62% e não 100%? E os outros?"**
 Um terço dos cancelamentos é por encerramento de unidade, que não deixa sinal nos dados. O restante inclui fatores
 que a base não registra (relação comercial, decisões políticas no setor público). O sistema não substitui o
 Comercial; ele diz onde olhar primeiro.
 
 **"Como sabem que não é sorte?"**
 Teste no passado em 10 datas, treinando só com dados anteriores a cada data, mais intervalo de confiança por
-bootstrap: +10 pedidos capturados em relação à versão anterior (IC95% de +4 a +18).
+bootstrap por cliente: +15 pedidos capturados em relação à versão anterior (IC95% de +1 a +27) e +25 em relação à
+primeira (IC95% de +9 a +44). E as escolhas foram feitas num período e confirmadas em outro, que ficou guardado.
 
 **"O modelo é uma caixa-preta?"**
 Não. Cada nota vem com motivo e números do próprio cliente comparados com a mediana, calculados com SHAP. E as
 regras de ação são editáveis pelo negócio.
 
 **"Por que não usaram deep learning / LLM?"**
-Dados tabulares com poucos eventos: gradient boosting é o estado da arte nesse cenário, e uma rede neural decoraria
-os 74 casos. Testamos PyTorch numa versão anterior. LLMs poderiam ajudar no futuro a ler o **texto livre** do
-motivo de cancelamento e dos chamados.
+Dados tabulares com poucos eventos. Seguimos o mapa de estimadores do scikit-learn e testamos de modelos lineares
+a ensembles, incluindo uma rede neural (MLP) e, numa versão anterior, PyTorch: a rede ficou entre os piores, porque
+decora os 74 casos. Venceram as florestas (Random Forest e Extra Trees). LLMs poderiam ajudar no futuro a ler o
+**texto livre** do motivo de cancelamento e dos chamados.
+
+**"Por que florestas e não o XGBoost / boosting, que costuma ganhar competições?"**
+Com poucos casos positivos, o boosting corrige exemplo a exemplo e decora; a floresta tira a média de centenas de
+árvores independentes (bagging) e reduz a variância. Medimos os dois no mesmo protocolo: florestas com AUC de 0,85 a
+0,88 no período de confirmação, contra 0,78 do boosting.
 
 **"Como integrar com os sistemas reais?"**
 Seção 15: os dados já estão no formato deles, a API tem uma camada de fontes plugável e listamos os endpoints
@@ -630,7 +692,8 @@ teste isolado).
 
 **"O score é a probabilidade?"**
 Não. O score é a **posição no ranking** (0–100), e a probabilidade é mostrada à parte. Como a taxa base é ~1,4%,
-até os críticos têm probabilidade abaixo de 50%; o que importa é que eles concentram o risco.
+quase todos os críticos têm probabilidade abaixo de 50% (o top 10% tem média de ~7%, e o nº 1 chega a ~59%); o que
+importa é que eles concentram o risco. A probabilidade é calibrada: a média prevista (1,24%) bate com a real (1,37%).
 
 ---
 
@@ -645,8 +708,8 @@ até os críticos têm probabilidade abaixo de 50%; o que importa é que eles co
 4. **Nossa ideia:** quem, por quê, o que fazer, quem faz (seção 3).
 5. **Os dados:** 3 sistemas, 8 tabelas, ~258 mil registros, armadilhas tratadas (seção 4).
 6. **O que descobrimos:** tabela de sinais por motivo; um terço é imprevisível; pedido parcial → total (seção 6).
-7. **Como a IA funciona:** snapshots, gradient boosting, explicação por família (seções 7 e 8).
-8. **Funciona?** Backtest v4 × v5, exemplo de 25/05, os 4 pedidos abertos detectados (seção 9).
+7. **Como a IA funciona:** snapshots, mapa do scikit-learn, florestas + logística, explicação por família (seções 7 e 8).
+8. **Funciona?** Backtest v4 × v5 × v6, exemplo de 25/05, os 4 pedidos abertos detectados (seção 9).
 9. **Demo ao vivo** (seção 13).
 10. **Integração e arquitetura** (seções 14 e 15).
 11. **LGPD e limites** (seção 16).
@@ -668,7 +731,10 @@ Pelo regulamento, os slides precisam mostrar **processo criativo, benchmarks e r
 | **Embargo** | folga entre o período de treino e o de teste, para evitar vazamento |
 | **Backtest** | simular o uso do modelo em datas passadas e conferir o que aconteceu depois |
 | **Gradient boosting** | técnica que soma muitas árvores de decisão pequenas, cada uma corrigindo a anterior |
-| **Ensemble** | combinação de vários modelos (aqui, média de três) |
+| **Ensemble** | combinação de vários modelos (aqui, média dos rankings de três) |
+| **Random Forest** | centenas de árvores de decisão, cada uma treinada numa amostra diferente dos dados; a resposta é a média delas (bagging) |
+| **Extra Trees** | como a Random Forest, mas sorteando também os pontos de corte das árvores: ainda menos variância |
+| **Bagging × boosting** | bagging: muitos modelos independentes em média (reduz variância); boosting: modelos em sequência, cada um corrigindo o anterior (reduz viés, mas pode decorar) |
 | **Calibração (Platt)** | ajuste para que "20% de chance" signifique de fato ~20% |
 | **SHAP** | método que diz quanto cada variável contribuiu para a nota de um cliente específico |
 | **AUC** | chance de o modelo dar nota maior a um cliente que cancela do que a um que não cancela (0,5 = acaso; 1 = perfeito) |

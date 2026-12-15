@@ -1,0 +1,5 @@
+base,comparado,verdade,diferenca,ic_inf,ic_sup,p_melhor,p_pior
+A  v4 original,G  v6 final,cancelou_90d,25,9.0,44.025,1.0,0.0
+A  v4 original,G  v6 final,cancelou_90d_qualquer_motivo,31,13.0,51.0,1.0,0.0
+D  v5 final,G  v6 final,cancelou_90d,15,1.0,27.025,0.982,0.012
+D  v5 final,G  v6 final,cancelou_90d_qualquer_motivo,19,4.0,32.0,0.992,0.004

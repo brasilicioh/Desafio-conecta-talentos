@@ -32,6 +32,8 @@ HORIZONTE_DIAS = 90    # v5: prevê pedidos nos 90 dias seguintes (era 30 no v4)
 # Motivo excluído do alvo: não deixa sinal nos dados (ver ia/MODELO.md, decisão 2).
 MOTIVOS_SEM_SINAL = {"Encerramento da unidade"}
 TOLERANCIA_ATRASO_DIAS = 5  # pagamento até 5 dias após o vencimento não conta como atraso
+TOLERANCIAS_EXTRAS = (0, 15)  # v6: mesma variável com outras tolerâncias (análise de sensibilidade)
+DIAS_RECENTES = 30            # v6: janela curta para medir tendência (últimos 30 dias contra os 90)
 FUSO_SNAPSHOTS = "America/Sao_Paulo"
 ARQUIVO_SAIDA = "snapshots_clientes.csv"
 
@@ -332,6 +334,19 @@ def criar_snapshot(data_ref, preparados):
     escalados = ch[ch["[Suporte] Escalonamento"].astype(str).str.strip().str.casefold().ne("suporte")]
     adicionar_serie(base, contar_por_cliente(escalados, "chamados_escalados_90d"))
     adicionar_serie(base, contar_por_cliente(ch[ch["repetido"]], "chamados_repetidos_90d"))  # v5
+    # v6: tendência, concentração num ponto, visitas de campo e tempo de fechamento (só o que se sabia na data).
+    recente = data_ref - pd.Timedelta(days=DIAS_RECENTES)
+    adicionar_serie(base, contar_por_cliente(ch[ch["abertura"].ge(recente)], "chamados_30d"))
+    adicionar_serie(base, contar_por_cliente(fora_sla[fora_sla["abertura"].ge(recente)], "chamados_fora_sla_30d"))
+    if not ch.empty:
+        por_ponto = ch.groupby(["cliente_id", "Pontos (ID do ponto)"]).size()
+        adicionar_serie(base, por_ponto.groupby(level=0).max().rename("max_chamados_um_ponto_90d"))
+    noi = ch[ch["[Suporte] Escalonamento"].astype(str).str.strip().str.upper().eq("NOI")]
+    adicionar_serie(base, contar_por_cliente(noi, "chamados_visita_campo_90d"))
+    fechados = ch[ch["fechamento"].notna() & ch["fechamento"].lt(data_ref)].copy()
+    if not fechados.empty:
+        fechados["horas"] = (fechados["fechamento"] - fechados["abertura"]).dt.total_seconds() / 3600
+        adicionar_serie(base, fechados.groupby("cliente_id")["horas"].mean().rename("horas_medias_fechamento_90d"))
     if not ch.empty:
         por_problema = ch.groupby(["cliente_id", "[Suporte] - Problema"]).size().unstack(fill_value=0)
         for categoria in por_problema.columns:
@@ -372,10 +387,21 @@ def criar_snapshot(data_ref, preparados):
         pago_ate_ref = venc_90["pagamento"].notna() & venc_90["pagamento"].lt(data_ref)
         venc_90["atrasado"] = (pago_ate_ref & venc_90["pagamento"].gt(venc_90["vencimento"] + tolerancia)) | ~pago_ate_ref
         adicionar_serie(base, venc_90.groupby("cliente_id")["atrasado"].mean().rename("pct_titulos_atrasados_90d"))
+    for tol_dias in TOLERANCIAS_EXTRAS:  # v6: sensibilidade da tolerância
+        tol = pd.Timedelta(days=tol_dias)
+        v = ct[ct["vencimento"].ge(inicio) & ct["vencimento"].lt(data_ref - tol)].copy()
+        if not v.empty:
+            pago = v["pagamento"].notna() & v["pagamento"].lt(data_ref)
+            v["atrasado"] = (pago & v["pagamento"].gt(v["vencimento"] + tol)) | ~pago
+            adicionar_serie(base, v.groupby("cliente_id")["atrasado"].mean().rename(f"pct_titulos_atrasados_tol{tol_dias}_90d"))
     if not atrasadas.empty:
         atrasadas["dias_atraso"] = (data_ref - atrasadas["vencimento"]).dt.total_seconds() / 86400
         media_atraso = atrasadas.groupby("cliente_id")["dias_atraso"].mean().rename("dias_atraso_medio")
         adicionar_serie(base, media_atraso)
+        adicionar_serie(base, atrasadas.groupby("cliente_id")["dias_atraso"].max().rename("max_dias_atraso"))  # v6
+    fat_30 = faturamento[faturamento["cliente_id"].isin(ids) & faturamento["competencia"].ge(data_ref - pd.Timedelta(days=DIAS_RECENTES))
+                         & faturamento["competencia"].lt(data_ref)]
+    adicionar_serie(base, somar_por_cliente(fat_30, "valor", "valor_faturado_30d"))  # v6
 
     # Zabbix: eventos e problemas iniciados nos 90 dias anteriores.
     ev = zabbix[
@@ -418,11 +444,26 @@ def criar_snapshot(data_ref, preparados):
     ]
     adicionar_serie(base, contar_por_cliente(prob_ativos, "problemas_nao_resolvidos"))
 
+    # v6: tendência, concentração num ponto e tempo de indisponibilidade (recuperação após data_ref = ainda aberta).
+    if not prob_90.empty:
+        recente = data_ref - pd.Timedelta(days=DIAS_RECENTES)
+        adicionar_serie(base, contar_por_cliente(prob_90[prob_90["data_evento"].ge(recente)], "problemas_zabbix_30d"))
+        por_ponto = prob_90.groupby(["cliente_id", "tag_CODIGO_INTEGRACAO_PONTO_ACESSO"]).size()
+        adicionar_serie(base, por_ponto.groupby(level=0).max().rename("max_problemas_um_ponto_90d"))
+        fim = prob_90["data_recuperacao"].where(prob_90["data_recuperacao"].lt(data_ref), data_ref)
+        prob_90["horas"] = (fim - prob_90["data_evento"]).dt.total_seconds() / 3600
+        indisp = prob_90[prob_90["name"].astype(str).str.contains("ndisponib")]
+        adicionar_serie(base, indisp.groupby("cliente_id")["horas"].sum().rename("horas_indisponivel_90d"))
+        adicionar_serie(base, contar_por_cliente(prob_90[prob_90["horas"].gt(1)], "problemas_longos_90d"))
+
     # v5: contrato e histórico de pedidos (só o passado).
     vig = preparados["vigencia_fim"].reindex(ids)
     base["dias_ate_fim_vigencia"] = (vig - data_ref).dt.total_seconds() / 86400  # negativo = vigência já venceu
     anteriores = pedidos[pedidos["cliente_id"].isin(ids) & pedidos["data_cancelamento"].lt(data_ref)]
     adicionar_serie(base, contar_por_cliente(anteriores, "pedidos_parciais_anteriores"))
+    if not anteriores.empty:  # v6
+        ultimo = anteriores.groupby("cliente_id")["data_cancelamento"].max()
+        base["dias_desde_ultimo_pedido"] = ((data_ref - ultimo).dt.total_seconds() / 86400).reindex(ids)
 
     # Rótulos v5: pedido de cancelamento (contrato ou pontos, em qualquer etapa) nos 90 dias seguintes.
     #   cancelou_90d_qualquer_motivo: qualquer pedido, inclusive "Encerramento da unidade" (usado só na avaliação)
@@ -437,6 +478,10 @@ def criar_snapshot(data_ref, preparados):
     base["fim_janela_previsao"] = fim_previsao.tz_convert(FUSO_SNAPSHOTS).strftime("%Y-%m-%d")
 
     # Colunas de contagem/valor sem ocorrência recebem zero.
+    # v6: "dias desde o último pedido" vazio = nunca pediu. Zero significaria "pediu hoje", então usamos 999.
+    if "dias_desde_ultimo_pedido" not in base:
+        base["dias_desde_ultimo_pedido"] = float("nan")
+    base["dias_desde_ultimo_pedido"] = base["dias_desde_ultimo_pedido"].fillna(999.0)
     colunas_numericas = base.select_dtypes(include="number").columns
     base[colunas_numericas] = base[colunas_numericas].fillna(0)
     base = base.reset_index(drop=True)
