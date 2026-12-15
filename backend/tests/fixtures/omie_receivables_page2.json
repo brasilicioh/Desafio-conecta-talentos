@@ -1,0 +1,14 @@
+{
+  "pagina": 2,
+  "total_de_paginas": 2,
+  "conta_receber_cadastro": [
+    {
+      "codigo_lancamento_omie": 7300000041,
+      "codigo_cliente_fornecedor": 4560503034,
+      "data_vencimento": "10/12/2024",
+      "data_pagamento": "",
+      "valor_documento": 980.5,
+      "status_titulo": "EM ABERTO"
+    }
+  ]
+}

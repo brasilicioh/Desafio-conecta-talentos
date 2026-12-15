@@ -20,3 +20,6 @@ class FonteDados(Protocol):
 
     def eventos(self, cliente_id: int) -> dict | None:
         """Chamados, quedas, títulos e pedidos de cancelamento recentes do cliente."""
+
+    def riscos_anteriores(self) -> dict | None:
+        """Previsões de uma data de referência anterior, ou None se não foram importadas."""

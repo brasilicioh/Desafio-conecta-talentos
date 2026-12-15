@@ -1,0 +1,118 @@
+import csv
+import io
+
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.repositorio_tratativas import RepositorioTratativasMemoria
+
+client = TestClient(app)
+
+
+def test_modelo_times_mapa_e_csv():
+    modelo = client.get("/api/modelo")
+    assert modelo.status_code == 200
+    data = modelo.json()
+    assert data["horizonte_dias"] == 90
+    assert [linha["versao"] for linha in data["comparacao"]] == ["v4", "v5"]
+    assert data["importancia_por_familia"] and data["exemplo_backtest"]
+
+    filas = client.get("/api/times", params={"limite_por_time": 2}).json()
+    assert filas and all(len(time["fila"]) <= 2 for time in filas)
+    assert all(time["clientes"] >= len(time["fila"]) for time in filas)
+
+    mapa = client.get("/api/mapa").json()
+    assert mapa["fonte_codigo_ibge"] == "Bitrix24: Código IBGE Município"
+    assert mapa["itens"] and all(
+        item["clientes_em_risco"] > 0 and item["codigo_ibge"] for item in mapa["itens"]
+    )
+
+    filtro = {"nivel": "crítico", "ordenar": "perda_esperada"}
+    esperado = client.get("/api/clientes", params=filtro).json()["itens"]
+    resposta = client.get("/api/clientes.csv", params=filtro)
+    exportados = list(csv.DictReader(io.StringIO(resposta.text.lstrip("\ufeff"))))
+    assert resposta.status_code == 200
+    assert len(exportados) == len(esperado)
+    assert int(exportados[0]["id"]) == esperado[0]["id"]
+
+
+def test_tratativas_requerem_chave_e_sao_identificadas_como_efemeras(monkeypatch):
+    import app.routers.fluxos as fluxos
+    import app.seguranca as seguranca
+
+    monkeypatch.setattr(fluxos, "repositorio_tratativas", RepositorioTratativasMemoria())
+    monkeypatch.setattr(seguranca, "WRITE_API_KEY", "demo-secret")
+    cliente_id = client.get("/api/clientes", params={"limite": 1}).json()["itens"][0]["id"]
+    corpo = {
+        "acao": "Ligar para o cliente",
+        "responsavel": "Comercial",
+        "status": "aberta",
+        "observacao": "Contato inicial",
+    }
+
+    assert client.post(f"/api/clientes/{cliente_id}/tratativas", json=corpo).status_code == 401
+    criada = client.post(
+        f"/api/clientes/{cliente_id}/tratativas",
+        json=corpo,
+        headers={"X-API-Key": "demo-secret"},
+    )
+    assert criada.status_code == 201
+    assert criada.json()["persistente"] is False
+    assert client.get(f"/api/clientes/{cliente_id}/tratativas").json()["itens"][0]["acao"] == corpo["acao"]
+    assert client.get("/api/tratativas", params={"status": "aberta"}).json()["persistente"] is False
+    assert client.post(
+        f"/api/clientes/{cliente_id}/tarefa-bitrix",
+        headers={"X-API-Key": "demo-secret"},
+    ).json()["enviado"] is False
+
+
+def test_rotas_de_escrita_ficam_indisponiveis_sem_chave_configurada(monkeypatch):
+    import app.seguranca as seguranca
+
+    monkeypatch.setattr(seguranca, "WRITE_API_KEY", None)
+    cliente_id = client.get("/api/clientes", params={"limite": 1}).json()["itens"][0]["id"]
+    resposta = client.post(
+        f"/api/clientes/{cliente_id}/tratativas",
+        json={"acao": "Contato", "responsavel": "Comercial", "status": "aberta"},
+        headers={"X-API-Key": "qualquer-valor"},
+    )
+    assert resposta.status_code == 503
+
+
+def test_alertas_explicitam_quando_a_previsao_anterior_nao_foi_importada():
+    resposta = client.get("/api/alertas")
+    assert resposta.status_code == 503
+    assert "--previsoes-anteriores" in resposta.json()["detail"]
+
+
+def test_alertas_identificam_a_subida_de_nivel_e_novos_criticos(monkeypatch):
+    import app.servico as servico
+
+    class Fonte:
+        def riscos_anteriores(self):
+            return [
+                {"cliente_id": 1, "nivel": "médio", "motivo": "Atendimento", "score": 40},
+                {"cliente_id": 2, "nivel": "alto", "motivo": "Contrato", "score": 75},
+            ]
+
+    clientes = (
+        {
+            "id": 1, "nome": "Cliente 1", "nivel": "alto", "motivo": "Financeiro",
+            "score": 80, "time_responsavel": "Comercial",
+        },
+        {
+            "id": 2, "nome": "Cliente 2", "nivel": "crítico", "motivo": "Contrato",
+            "score": 95, "time_responsavel": "Suporte",
+        },
+        {
+            "id": 3, "nome": "Cliente 3", "nivel": "crítico", "motivo": "Rede",
+            "score": 90, "time_responsavel": "NOC",
+        },
+    )
+    monkeypatch.setattr(servico, "obter_fonte", lambda: Fonte())
+    monkeypatch.setattr(servico, "clientes_pontuados", lambda: clientes)
+    alteracoes = servico.alertas()
+    por_id = {item["cliente_id"]: item["alertas"] for item in alteracoes}
+    assert por_id[1] == ["entrou_em_risco", "subiu_de_nivel", "trocou_motivo"]
+    assert por_id[2] == ["subiu_de_nivel", "novo_critico"]
+    assert por_id[3] == ["entrou_em_risco", "novo_critico"]

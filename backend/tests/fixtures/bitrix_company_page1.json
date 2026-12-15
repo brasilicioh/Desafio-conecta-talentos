@@ -1,0 +1,12 @@
+{
+  "result": [
+    {
+      "ID": "1002",
+      "TITLE": "Secretaria de Educação Sol Bela",
+      "COMPANY_TYPE": "CUSTOMER",
+      "ADDRESS_CITY": "Mossoró",
+      "ADDRESS_REGION": "RN"
+    }
+  ],
+  "next": 1
+}

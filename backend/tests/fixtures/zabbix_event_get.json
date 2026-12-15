@@ -1,0 +1,40 @@
+{
+  "jsonrpc": "2.0",
+  "result": [
+    {
+      "eventid": "8400038",
+      "clock": "1725160126",
+      "value": "1",
+      "name": "Oscilação de link (flapping)",
+      "severity": "4",
+      "r_eventid": "8400100",
+      "hosts": [
+        {
+          "hostid": "10285",
+          "name": "Indústria Sol Serena - Filial 01"
+        }
+      ],
+      "tags": [
+        {
+          "tag": "CODIGO_INTEGRACAO_PONTO_ACESSO",
+          "value": "MEAGA8BS"
+        }
+      ]
+    },
+    {
+      "eventid": "8400100",
+      "clock": "1725160726",
+      "value": "0",
+      "name": "Oscilação de link (flapping)",
+      "severity": "4",
+      "r_eventid": "0",
+      "hosts": [
+        {
+          "hostid": "10285",
+          "name": "Indústria Sol Serena - Filial 01"
+        }
+      ],
+      "tags": []
+    }
+  ]
+}

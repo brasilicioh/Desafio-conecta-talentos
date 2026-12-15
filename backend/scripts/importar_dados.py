@@ -31,6 +31,7 @@ REPO = BACKEND.parent
 SAIDA = BACKEND / "app" / "data"
 PADRAO_PREVISOES = REPO / "ia" / "dados" / "processados" / "previsoes_atuais.csv"
 PADRAO_PLANILHAS = REPO / "ia" / "dados" / "brutos" / "datasets_pacote_alunos_v1" / "dados"
+PADRAO_MODELO = REPO / "ia" / "saidas" / "treino_v5"
 
 FUSO = "America/Sao_Paulo"
 DATA_CORTE = pd.Timestamp("2026-08-31 23:59:59", tz=FUSO)
@@ -93,6 +94,48 @@ def bloco_risco(caminho):
     return {"meta": meta, "clientes": itens}
 
 
+def bloco_modelo(pasta):
+    """Métricas comparativas e exemplo de backtest do treino v5."""
+    resumo = pd.read_csv(pasta / "backtest_resumo.csv")
+    resumo = resumo[resumo["verdade"] == "cancelou_90d"]
+    comparacao = []
+    for versao, marcador in (("v4", "v4 original"), ("v5", "v5 final")):
+        linhas = resumo[resumo["config"].str.contains(marcador, case=False, regex=False)]
+        if linhas.empty:
+            raise ValueError(f"Não encontrei a configuração {marcador!r} em backtest_resumo.csv.")
+        r = linhas.iloc[0]
+        comparacao.append({
+            "versao": versao,
+            "auc": float(r["auc_media"]),
+            "recall_top10": float(r["recall_top10"]),
+            "acertos_top50": int(r["acertos_top50"]),
+        })
+
+    importancia_df = pd.read_csv(pasta / "importancia_por_familia.csv")
+    nome_coluna = "familia" if "familia" in importancia_df else importancia_df.columns[0]
+    importancia = [
+        {"familia": str(r[nome_coluna]), "peso": float(r["importancia"])}
+        for _, r in importancia_df.iterrows()
+    ]
+    metricas = json.loads((pasta / "metricas.json").read_text(encoding="utf-8"))
+    exemplo_df = pd.read_csv(pasta / "backtest_2026-05-25_top30.csv")
+    exemplo = [
+        {
+            "cliente_id": int(r["cliente_id"]),
+            "posicao": int(r["posicao"]),
+            "pediu_cancelamento_90d": bool(r["pediu_cancelamento_90d"]),
+            "motivo_do_pedido": txt(r["motivo_do_pedido"]),
+        }
+        for _, r in exemplo_df.iterrows()
+    ]
+    return {
+        "horizonte_dias": int(metricas["horizonte_dias"]),
+        "comparacao": comparacao,
+        "importancia_por_familia": importancia,
+        "exemplo_backtest": exemplo,
+    }
+
+
 def bloco_clientes(emp, pts, fat):
     """Cadastro (Bitrix24 CRM + SPA Pontos + SPA Faturamento)."""
     ativos = pts[pts["Ponto Ativo"].astype(str).str.lower().eq("sim")].groupby("Cliente (ID da empresa)").size()
@@ -111,6 +154,7 @@ def bloco_clientes(emp, pts, fat):
             "tipo_contrato": txt(r["Tipo de contrato"]), "sla_base": txt(r["SLA Base"]),
             "prioridade_suporte": None if pd.isna(r["Ordem de Priorização (Suporte)"]) else int(r["Ordem de Priorização (Suporte)"]),
             "status_contrato": txt(r["Status do Contrato"]),
+            "municipio_codigo_ibge": None if pd.isna(r["Código IBGE Município"]) else int(r["Código IBGE Município"]),
             "pontos_ativos": int(ativos.get(cid, 0)), "capacidade_pontos": int(r["Capacidade Máxima de Pontos"] or 0),
             "receita_mensal": round(float(receita.get(cid, 0)), 2),
             "vigencia_fim": fmt_d(vigencia.get(cid, pd.NaT)), "cliente_desde": fmt_d(criado.iloc[i]),
@@ -211,11 +255,15 @@ def bloco_eventos(nome_ponto, ch, q, t, canc):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--previsoes", type=Path, default=PADRAO_PREVISOES)
+    ap.add_argument("--previsoes-anteriores", type=Path)
     ap.add_argument("--planilhas", type=Path, default=PADRAO_PLANILHAS)
+    ap.add_argument("--modelo-dir", type=Path, default=PADRAO_MODELO)
     a = ap.parse_args()
-    for caminho in (a.previsoes, a.planilhas):
+    for caminho in (a.previsoes, a.planilhas, a.modelo_dir):
         if not caminho.exists():
-            raise SystemExit(f"Não encontrei {caminho}. Use --previsoes / --planilhas para indicar o caminho.")
+            raise SystemExit(f"Não encontrei {caminho}. Confira --previsoes, --planilhas e --modelo-dir.")
+    if a.previsoes_anteriores and not a.previsoes_anteriores.exists():
+        raise SystemExit(f"Não encontrei {a.previsoes_anteriores}; confira --previsoes-anteriores.")
 
     print("Lendo planilhas (leva ~1 min por causa do Zabbix)...")
     x = {n: ler(a.planilhas, n) for n in ["bitrix_empresas", "bitrix_pontos", "bitrix_chamados_suporte",
@@ -225,7 +273,13 @@ def main():
     print("Gerando:")
     risco = bloco_risco(a.previsoes)
     risco["meta"]["importado_em"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    if a.previsoes_anteriores:
+        risco_anterior = bloco_risco(a.previsoes_anteriores)
+        if risco_anterior["meta"]["data_referencia"] >= risco["meta"]["data_referencia"]:
+            raise SystemExit("A previsão anterior deve ter data_referencia menor que a previsão atual.")
+        salvar("risco_anterior.json", risco_anterior)
     salvar("risco.json", risco)
+    salvar("modelo.json", bloco_modelo(a.modelo_dir))
     salvar("clientes.json", bloco_clientes(x["bitrix_empresas"], x["bitrix_pontos"], x["bitrix_faturamento"]))
     nome_ponto, ch, q, t, canc = preparar_eventos(x["bitrix_pontos"], x["bitrix_chamados_suporte"], x["zabbix_eventos"],
                                                   x["bitrix_empresas"], x["omie_clientes"], x["omie_contas_receber"],

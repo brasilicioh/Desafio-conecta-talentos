@@ -4,11 +4,18 @@ Não sabe de onde os dados vêm: usa obter_fonte() (ver app/fontes).
 """
 from collections import defaultdict
 from functools import lru_cache
+import json
+from pathlib import Path
+from typing import Literal
 
+from .config import DATA_DIR
 from .fontes import obter_fonte
 
 NIVEIS = ("crítico", "alto", "médio", "baixo")
 EM_RISCO = ("alto", "crítico")
+Nivel = Literal["baixo", "médio", "alto", "crítico"]
+Ordenacao = Literal["score", "receita", "perda_esperada"]
+ORDEM_NIVEL = {"baixo": 0, "médio": 1, "alto": 2, "crítico": 3}
 
 
 @lru_cache
@@ -84,3 +91,81 @@ def historico(cliente_id: int) -> list[dict] | None:
 
 def eventos(cliente_id: int) -> dict | None:
     return obter_fonte().eventos(cliente_id)
+
+
+def filas_por_time(limite: int) -> list[dict]:
+    filas = defaultdict(list)
+    for cliente in clientes_pontuados():
+        if cliente["nivel"] in EM_RISCO:
+            filas[cliente.get("time_responsavel") or "—"].append(cliente)
+    return [
+        {
+            "nome": time,
+            "clientes": len(itens),
+            "receita_mensal": round(sum(c["receita_mensal"] for c in itens), 2),
+            "fila": sorted(itens, key=lambda c: c["perda_esperada_anual"], reverse=True)[:limite],
+        }
+        for time, itens in sorted(filas.items())
+    ]
+
+
+def alertas() -> list[dict] | None:
+    anteriores = obter_fonte().riscos_anteriores()
+    if anteriores is None:
+        return None
+    anteriores_por_id = {int(item["cliente_id"]): item for item in anteriores}
+    alteracoes = []
+    for atual in clientes_pontuados():
+        anterior = anteriores_por_id.get(atual["id"])
+        anterior_nivel = anterior.get("nivel", "baixo") if anterior else "baixo"
+        anterior_motivo = anterior.get("motivo") if anterior else None
+        tipos = []
+        if anterior is None and atual["nivel"] in EM_RISCO:
+            tipos.append("entrou_em_risco")
+        elif anterior_nivel not in EM_RISCO and atual["nivel"] in EM_RISCO:
+            tipos.append("entrou_em_risco")
+        if anterior and ORDEM_NIVEL[atual["nivel"]] > ORDEM_NIVEL[anterior_nivel]:
+            tipos.append("subiu_de_nivel")
+        if atual["nivel"] == "crítico" and anterior_nivel != "crítico":
+            tipos.append("novo_critico")
+        if anterior and atual.get("motivo") != anterior_motivo:
+            tipos.append("trocou_motivo")
+        if tipos:
+            alteracoes.append({
+                "cliente_id": atual["id"],
+                "nome": atual["nome"],
+                "alertas": tipos,
+                "nivel_anterior": anterior_nivel,
+                "nivel_atual": atual["nivel"],
+                "motivo_anterior": anterior_motivo,
+                "motivo_atual": atual.get("motivo"),
+                "score_anterior": anterior.get("score") if anterior else None,
+                "score_atual": atual["score"],
+                "time_responsavel": atual["time_responsavel"],
+            })
+    return sorted(alteracoes, key=lambda item: item["score_atual"], reverse=True)
+
+
+def mapa() -> list[dict]:
+    municipios = defaultdict(list)
+    for cliente in clientes_pontuados():
+        if cliente["nivel"] in EM_RISCO:
+            codigo = cliente.get("municipio_codigo_ibge")
+            chave = (codigo, cliente.get("municipio") or "—", cliente.get("uf") or "—")
+            municipios[chave].append(cliente)
+    return [
+        {
+            "codigo_ibge": codigo,
+            "municipio": nome,
+            "uf": uf,
+            "clientes_em_risco": len(itens),
+            "receita_mensal": round(sum(c["receita_mensal"] for c in itens), 2),
+            "perda_esperada_anual": round(sum(c["perda_esperada_anual"] for c in itens), 2),
+        }
+        for (codigo, nome, uf), itens in sorted(municipios.items(), key=lambda item: (-len(item[1]), item[0][1]))
+    ]
+
+
+def modelo() -> dict:
+    caminho = Path(DATA_DIR) / "modelo.json"
+    return json.loads(caminho.read_text(encoding="utf-8"))
