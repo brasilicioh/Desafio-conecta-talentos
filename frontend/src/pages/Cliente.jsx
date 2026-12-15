@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import BarrasMensais from '../components/BarrasMensais.jsx'
+import { Bar, BarChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { MotivoBadge, NivelBadge, PedidoBadge } from '../components/Badges.jsx'
 import { Carregando, Erro } from '../components/Estado.jsx'
 import { api } from '../lib/api.js'
@@ -15,12 +15,36 @@ function Info({ rotulo, valor }) {
   )
 }
 
-function Lista({ titulo, itens, vazio, render }) {
+function LinhaTempo({ eventos }) {
+  const itens = [
+    ...eventos.chamados.map((item) => ({ data: item.data, origem: 'Bitrix24', titulo: item.problema, detalhe: item.ponto, foraSla: item.fora_sla })),
+    ...eventos.quedas.map((item) => ({ data: item.inicio, origem: 'Zabbix', titulo: item.tipo, detalhe: `${item.duracao_min ?? '—'} min`, severidade: item.severidade })),
+    ...eventos.titulos.map((item) => ({ data: item.vencimento, origem: 'Omie', titulo: brl(item.valor), detalhe: `${item.status}${item.dias_atraso > 0 ? ` · ${item.dias_atraso} dias de atraso` : ''}` })),
+    ...eventos.pedidos_cancelamento.map((item) => ({ data: item.data, origem: 'Pedido', titulo: item.tipo, detalhe: `${item.motivo ?? 'Sem motivo'} · ${item.etapa ?? ''}` })),
+  ].filter((item) => item.data).sort((a, b) => b.data.localeCompare(a.data))
+
+  const estiloOrigem = {
+    Zabbix: 'bg-sky-400/15 text-sky-300',
+    Bitrix24: 'bg-violet-400/15 text-violet-300',
+    Omie: 'bg-yellow-400/15 text-yellow-200',
+    Pedido: 'bg-red-400/15 text-red-300',
+  }
+
   return (
-    <div className="cartao p-5">
-      <p className="mb-3 text-xs uppercase tracking-wide text-slate-400">{titulo}</p>
-      {itens?.length ? <ul className="space-y-2 text-sm">{itens.map(render)}</ul> : <p className="text-sm text-slate-500">{vazio}</p>}
-    </div>
+    <section className="cartao p-5">
+      <p className="mb-3 text-xs uppercase tracking-wide text-slate-400">Linha do tempo unificada</p>
+      {itens.length ? (
+        <ol className="max-h-96 space-y-2 overflow-y-auto pr-2">
+          {itens.map((item, indice) => (
+            <li key={`${item.data}-${indice}`} className="grid grid-cols-[92px_92px_1fr] gap-3 rounded-lg px-2 py-2 text-sm hover:bg-white/[0.03]">
+              <time className="text-slate-500 tabular-nums">{dataBR(item.data)}</time>
+              <span className={`h-fit w-fit rounded px-2 py-0.5 text-xs ${estiloOrigem[item.origem]}`}>{item.origem}</span>
+              <span>{item.titulo} {item.detalhe && <span className="text-slate-500">· {item.detalhe}</span>}</span>
+            </li>
+          ))}
+        </ol>
+      ) : <p className="text-sm text-slate-500">Nenhum evento operacional recente.</p>}
+    </section>
   )
 }
 
@@ -36,7 +60,7 @@ export default function Cliente() {
 
   return (
     <div className="space-y-6">
-      <Link to="/" className="text-sm text-slate-400 hover:text-slate-200">← voltar</Link>
+      <Link to="/clientes" className="text-sm text-slate-400 hover:text-slate-200">← voltar aos clientes</Link>
 
       <section className="flex flex-wrap items-start gap-6">
         <div className="flex-1">
@@ -74,54 +98,59 @@ export default function Cliente() {
       </section>
 
       {hist.dados && (
-        <section className="grid gap-4 md:grid-cols-4">
-          <BarrasMensais meses={hist.dados.meses} campo="quedas" titulo="Quedas/instabilidades por mês (Zabbix)" cor="bg-sky-400" />
-          <BarrasMensais meses={hist.dados.meses} campo="chamados" titulo="Chamados por mês (Bitrix24)" cor="bg-violet-400" />
-          <BarrasMensais meses={hist.dados.meses} campo="chamados_fora_sla" titulo="Chamados fora do SLA" cor="bg-red-400" />
-          <BarrasMensais meses={hist.dados.meses} campo="titulos_atrasados" titulo="Títulos pagos com atraso (Omie)" cor="bg-yellow-400" />
+        <section className="cartao p-5">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-xs uppercase tracking-wide text-slate-400">Histórico de 24 meses</p>
+              <p className="mt-1 text-sm text-slate-300">Quedas, chamados fora do SLA e títulos atrasados</p>
+            </div>
+            <div className="flex gap-4 text-xs text-slate-400">
+              <span><i className="mr-1 inline-block h-2 w-2 rounded-sm bg-sky-400" />Quedas</span>
+              <span><i className="mr-1 inline-block h-2 w-2 rounded-sm bg-violet-400" />Fora do SLA</span>
+              <span><i className="mr-1 inline-block h-2 w-2 rounded-sm bg-yellow-400" />Títulos atrasados</span>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 gap-4">
+            {[
+              ['quedas', 'Quedas por mês', '#38bdf8'],
+              ['chamados_fora_sla', 'Chamados fora do SLA', '#a78bfa'],
+              ['titulos_atrasados', 'Títulos atrasados', '#facc15'],
+            ].map(([campo, titulo, cor]) => (
+              <div key={campo} className="rounded-lg bg-slate-950/50 p-3 ring-1 ring-white/5">
+                <p className="mb-2 text-xs text-slate-400">{titulo}</p>
+                <p className="mb-2 text-[11px] text-slate-500 md:hidden">Arraste horizontalmente para ver todos os meses.</p>
+                <div className="cliente-chart-scroll h-72 overflow-x-auto overflow-y-hidden pb-2">
+                  <div className="h-full min-w-[720px] md:min-w-0">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart layout="horizontal" barCategoryGap="8%" data={hist.dados.meses.slice(-24)} margin={{ top: 10, right: 2, bottom: 0, left: -22 }}>
+                      <XAxis dataKey="mes" tick={{ fill: '#94a3b8', fontSize: 9 }} tickLine={false} interval={2} />
+                      <YAxis tick={{ fill: '#94a3b8', fontSize: 10 }} tickLine={false} axisLine={false} allowDecimals={false} />
+                      <Tooltip
+                        cursor={{ fill: 'rgba(255,255,255,.04)' }}
+                        contentStyle={{ background: '#0f172a', borderColor: 'rgba(255,255,255,.1)', borderRadius: 8 }}
+                        labelStyle={{ color: '#cbd5e1' }}
+                      />
+                      <Bar dataKey={campo} name={titulo} fill={cor} radius={[4, 4, 0, 0]} barSize={16} maxBarSize={16} />
+                      {e?.pedidos_cancelamento?.map((pedido, indice) => pedido.data && (
+                        <ReferenceLine
+                          key={`${pedido.data}-${indice}`}
+                          x={pedido.data.slice(0, 7)}
+                          stroke="#fb7185"
+                          strokeDasharray="3 3"
+                          label={{ value: 'Pedido', fill: '#fda4af', position: 'insideTop', fontSize: 9 }}
+                        />
+                      ))}
+                    </BarChart>
+                  </ResponsiveContainer>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </section>
       )}
 
-      {e && (
-        <section className="grid gap-4 md:grid-cols-2">
-          <Lista titulo="Chamados recentes" itens={e.chamados.slice(0, 8)} vazio="Nenhum chamado."
-                 render={(x) => (
-                   <li key={x.protocolo} className="flex gap-3">
-                     <span className="w-20 shrink-0 text-slate-500">{dataBR(x.data)}</span>
-                     <span className="flex-1">{x.problema} <span className="text-slate-500">· {x.ponto}</span></span>
-                     {x.fora_sla && <span className="text-xs text-red-300">fora do SLA</span>}
-                     {x.repetido && <span className="text-xs text-violet-300">repetido</span>}
-                   </li>
-                 )} />
-          <Lista titulo="Quedas recentes" itens={e.quedas.slice(0, 8)} vazio="Nenhuma queda."
-                 render={(x, i) => (
-                   <li key={i} className="flex gap-3">
-                     <span className="w-20 shrink-0 text-slate-500">{dataBR(x.inicio)}</span>
-                     <span className="flex-1">{x.tipo}</span>
-                     <span className={`text-xs ${x.severidade >= 4 ? 'text-red-300' : 'text-slate-400'}`}>sev. {x.severidade}</span>
-                     <span className="w-16 text-right text-xs text-slate-400">{x.duracao_min ?? '—'} min</span>
-                   </li>
-                 )} />
-          <Lista titulo="Títulos (Omie)" itens={e.titulos.slice(0, 6)} vazio="Nenhum título."
-                 render={(x, i) => (
-                   <li key={i} className="flex gap-3">
-                     <span className="w-20 shrink-0 text-slate-500">{dataBR(x.vencimento + 'T12:00')}</span>
-                     <span className="flex-1">{brl(x.valor)}</span>
-                     <span className={`text-xs ${x.dias_atraso > 5 ? 'text-yellow-300' : 'text-slate-400'}`}>
-                       {x.status}{x.dias_atraso > 0 ? ` · ${x.dias_atraso} dias de atraso` : ''}
-                     </span>
-                   </li>
-                 )} />
-          <Lista titulo="Pedidos de cancelamento" itens={e.pedidos_cancelamento} vazio="Nenhum pedido anterior."
-                 render={(x, i) => (
-                   <li key={i} className="flex gap-3">
-                     <span className="w-20 shrink-0 text-slate-500">{dataBR(x.data)}</span>
-                     <span className="flex-1">{x.tipo} · {x.motivo}</span>
-                     <span className="text-xs text-slate-400">{x.etapa}</span>
-                   </li>
-                 )} />
-        </section>
-      )}
+      {e && <LinhaTempo eventos={e} />}
 
       <section className="cartao p-5">
         <p className="mb-3 text-xs uppercase tracking-wide text-slate-400">Contrato</p>

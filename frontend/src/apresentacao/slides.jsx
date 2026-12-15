@@ -264,7 +264,7 @@ function Demo({ numero }) {
   return (
     <Slide sobretitulo="Demonstração" titulo="O Canudo funcionando">
       <div className="grid flex-1 grid-cols-2 gap-6">
-        <Link to="/" onClick={() => salvarRetorno(numero)}
+        <Link to="/clientes" onClick={() => salvarRetorno(numero)}
               className="flex flex-col justify-center rounded-3xl bg-cyan-500/15 p-8 ring-1 ring-cyan-400/50 hover:bg-cyan-500/25">
           <p className="text-[40px] font-semibold">Abrir o painel →</p>
           <p className="mt-2 text-[22px] text-slate-300">Receita em risco, motivos, times e a lista de clientes</p>

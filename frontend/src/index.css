@@ -5,8 +5,55 @@
   color-scheme: dark;
 }
 
+html, body, #root {
+  min-width: 0;
+}
+
 body {
-  @apply bg-slate-950 text-slate-100 antialiased;
+  @apply overflow-x-hidden bg-slate-950 text-slate-100 antialiased;
+}
+
+/* Scroll interno visível das colunas do Kanban. */
+.kanban-scroll {
+  scrollbar-gutter: stable;
+  scrollbar-width: auto;
+  scrollbar-color: rgb(34 211 238 / 0.75) rgb(15 23 42);
+}
+.kanban-scroll::-webkit-scrollbar {
+  width: 12px;
+}
+.kanban-scroll::-webkit-scrollbar-track {
+  background: rgb(15 23 42);
+  border-left: 1px solid rgb(255 255 255 / 0.08);
+}
+.kanban-scroll::-webkit-scrollbar-thumb {
+  background: rgb(34 211 238 / 0.75);
+  border: 3px solid rgb(15 23 42);
+  border-radius: 999px;
+}
+.kanban-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgb(103 232 249);
+}
+
+/* Rolagem horizontal dos gráficos históricos em celular. */
+.cliente-chart-scroll {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(34 211 238 / 0.75) rgb(15 23 42);
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+}
+.cliente-chart-scroll::-webkit-scrollbar {
+  height: 10px;
+}
+.cliente-chart-scroll::-webkit-scrollbar-track {
+  background: rgb(15 23 42);
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+.cliente-chart-scroll::-webkit-scrollbar-thumb {
+  background: rgb(34 211 238 / 0.75);
+  border: 2px solid rgb(15 23 42);
+  border-radius: 999px;
 }
 
 /* Cartão padrão do painel */

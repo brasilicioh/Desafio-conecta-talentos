@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { MotivoBadge, NivelBadge, PedidoBadge } from '../components/Badges.jsx'
 import { Carregando, Erro } from '../components/Estado.jsx'
 import Kpi from '../components/Kpi.jsx'
@@ -10,18 +9,52 @@ import { useApi } from '../lib/useApi.js'
 const ORDENS = { score: 'Maior risco', perda_esperada: 'Maior perda esperada', receita: 'Maior receita' }
 
 export default function Painel() {
-  const [niveis, setNiveis] = useState(['crítico', 'alto'])
-  const [motivo, setMotivo] = useState('')
-  const [time, setTime] = useState('')
-  const [ordenar, setOrdenar] = useState('score')
-  const [busca, setBusca] = useState('')
+  const [params, setParams] = useSearchParams()
+  const niveisDaUrl = params.getAll('nivel')
+  const niveis = niveisDaUrl.length ? niveisDaUrl : ['crítico', 'alto']
+  const motivo = params.get('motivo') ?? ''
+  const time = params.get('time') ?? ''
+  const ordenar = params.get('ordenar') ?? 'score'
+  const busca = params.get('busca') ?? ''
+  const pedido = params.get('pedido') ?? ''
+
   const resumo = useApi(api.resumo)
   const lista = useApi(
     () => api.clientes({ nivel: niveis, motivo, time, ordenar, busca, limite: 100 }),
     [niveis.join(), motivo, time, ordenar, busca],
   )
   const r = resumo.dados
-  const alternar = (n) => setNiveis((a) => (a.includes(n) ? a.filter((x) => x !== n) : [...a, n]))
+  const dadosLista = lista.dados ? {
+    ...lista.dados,
+    itens: pedido === 'aberto'
+      ? lista.dados.itens.filter((cliente) => cliente.pedido_em_andamento)
+      : lista.dados.itens,
+  } : null
+
+  const definir = (chave, valor) => {
+    setParams((atuais) => {
+      const proximos = new URLSearchParams(atuais)
+      if (valor) proximos.set(chave, valor)
+      else proximos.delete(chave)
+      return proximos
+    })
+  }
+  const alternar = (nivel) => {
+    setParams((atuais) => {
+      const proximos = new URLSearchParams(atuais)
+      const atuaisNiveis = proximos.getAll('nivel').length ? proximos.getAll('nivel') : niveis
+      const novaLista = atuaisNiveis.includes(nivel)
+        ? atuaisNiveis.filter((item) => item !== nivel)
+        : [...atuaisNiveis, nivel]
+      proximos.delete('nivel')
+      novaLista.forEach((item) => proximos.append('nivel', item))
+      return proximos
+    })
+  }
+  const setMotivo = (valor) => definir('motivo', valor)
+  const setTime = (valor) => definir('time', valor)
+  const setBusca = (valor) => definir('busca', valor)
+  const setOrdenar = (valor) => definir('ordenar', valor)
 
   return (
     <div className="space-y-8">
@@ -47,25 +80,33 @@ export default function Painel() {
       {r && (
         <section className="grid gap-4 md:grid-cols-2">
           {[['Por que estão em risco', r.por_motivo, setMotivo, motivo], ['Quem deve agir', r.por_time, setTime, time]].map(
-            ([titulo, grupos, set, atual]) => (
-              <div key={titulo} className="cartao p-5">
-                <p className="mb-3 text-xs uppercase tracking-wide text-slate-400">{titulo} · alto + crítico</p>
-                <div className="space-y-2">
-                  {grupos.map((g) => (
-                    <button key={g.nome} onClick={() => set(atual === g.nome ? '' : g.nome)}
-                            className={`flex w-full items-center gap-3 rounded-lg px-2 py-1 text-left text-sm hover:bg-white/5 ${atual === g.nome ? 'bg-white/10' : ''}`}>
-                      <span className="w-44 truncate">{g.nome}</span>
-                      <span className="h-2 flex-1 rounded bg-white/5">
-                        <span className="block h-2 rounded bg-cyan-400/70"
-                              style={{ width: `${(g.clientes / Math.max(...grupos.map((x) => x.clientes))) * 100}%` }} />
-                      </span>
-                      <span className="w-8 text-right tabular-nums">{g.clientes}</span>
-                      <span className="w-20 text-right text-xs text-slate-400 tabular-nums">{brlCompacto(g.receita_mensal)}/mês</span>
-                    </button>
-                  ))}
+            ([titulo, grupos, set, atual]) => {
+              const maximo = Math.max(...grupos.map((g) => g.clientes), 1)
+              return (
+                <div key={titulo} className="cartao p-4 sm:p-5">
+                  <p className="mb-4 text-xs uppercase tracking-wide text-slate-400">{titulo} · alto + crítico</p>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {grupos.map((g) => (
+                      <button key={g.nome} type="button" onClick={() => set(atual === g.nome ? '' : g.nome)}
+                              title={g.nome}
+                              className={`min-w-0 rounded-lg px-2 py-2 text-left text-sm hover:bg-white/5 ${atual === g.nome ? 'bg-cyan-400/10 ring-1 ring-cyan-400/40' : ''}`}>
+                        <span className="block h-8 text-xs leading-4 text-slate-300">{g.nome}</span>
+                        <span className="mt-2 flex h-24 items-end rounded-md bg-white/5">
+                          <span className="block w-full rounded-t-md bg-cyan-400/75"
+                                style={{ height: `${(g.clientes / maximo) * 100}%` }} />
+                        </span>
+                        <span className="mt-2 flex items-end justify-between gap-1 text-xs tabular-nums">
+                          <strong className="text-base text-slate-100">{g.clientes}</strong>
+                          <span className="max-w-20 text-right text-[10px] leading-tight text-slate-400">
+                            {brlCompacto(g.receita_mensal)}/mês
+                          </span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ),
+              )
+            },
           )}
         </section>
       )}
@@ -79,7 +120,7 @@ export default function Painel() {
             </button>
           ))}
           {(motivo || time) && (
-            <button onClick={() => { setMotivo(''); setTime('') }} className="rounded-full bg-cyan-400/15 px-3 py-1 text-sm text-cyan-300">
+            <button onClick={() => { setMotivo(''); setTime(''); setParams((atuais) => { const proximos = new URLSearchParams(atuais); proximos.delete('pedido'); return proximos }) }} className="rounded-full bg-cyan-400/15 px-3 py-1 text-sm text-cyan-300">
               {[motivo, time].filter(Boolean).join(' · ')} ✕
             </button>
           )}
@@ -93,7 +134,7 @@ export default function Painel() {
 
         {lista.carregando && <Carregando />}
         {lista.erro && <Erro erro={lista.erro} />}
-        {lista.dados && (
+        {dadosLista && (
           <div className="cartao overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="text-xs uppercase text-slate-500">
@@ -107,7 +148,7 @@ export default function Painel() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
-                {lista.dados.itens.map((c) => (
+                {dadosLista.itens.map((c) => (
                   <tr key={c.id} className="hover:bg-white/[0.03]">
                     <td className="px-4 py-3">
                       <Link to={`/clientes/${c.id}`} className="font-medium hover:text-cyan-300">{c.nome}</Link>
@@ -130,7 +171,7 @@ export default function Painel() {
               </tbody>
             </table>
             <p className="border-t border-white/10 px-4 py-2 text-xs text-slate-500">
-              Mostrando {lista.dados.itens.length} de {lista.dados.total}
+              Mostrando {dadosLista.itens.length} de {dadosLista.total}
             </p>
           </div>
         )}
