@@ -21,6 +21,27 @@ async function get(caminho, params) {
   return resp.json()
 }
 
+async function post(caminho, dados) {
+  if (FALTA_URL) {
+    throw new Error('VITE_API_URL não configurada na Vercel (Settings → Environment Variables) — configure e faça Redeploy.')
+  }
+  const chave = (import.meta.env.VITE_WRITE_API_KEY ?? '').trim()
+  const headers = { 'Content-Type': 'application/json' }
+  if (chave) headers['X-API-Key'] = chave
+  const resp = await fetch(`${BASE}/api${caminho}`, { method: 'POST', headers, body: JSON.stringify(dados) })
+  if (!resp.ok) {
+    let detalhe = `Erro ${resp.status} em ${BASE}/api${caminho}`
+    try {
+      const corpo = await resp.json()
+      if (corpo.detail) detalhe = corpo.detail
+    } catch {}
+    const erro = new Error(detalhe)
+    erro.status = resp.status
+    throw erro
+  }
+  return resp.json()
+}
+
 const apiReal = {
   meta: () => get('/meta'),
   resumo: () => get('/resumo'),
@@ -29,6 +50,10 @@ const apiReal = {
   cliente: (id) => get(`/clientes/${id}`),
   historico: (id) => get(`/clientes/${id}/historico`),
   eventos: (id) => get(`/clientes/${id}/eventos`),
+  times: (limitePorTime = 100) => get('/times', { limite_por_time: limitePorTime }),
+  tratativas: (status) => get('/tratativas', status ? { status } : undefined),
+  tratativasCliente: (id) => get(`/clientes/${id}/tratativas`),
+  criarTratativa: (id, dados) => post(`/clientes/${id}/tratativas`, dados),
 }
 
 // Os mocks só são carregados (import dinâmico) quando o modo mock está ligado: não pesam no build normal.

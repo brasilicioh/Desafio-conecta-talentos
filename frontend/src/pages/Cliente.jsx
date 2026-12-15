@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Bar, BarChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { MotivoBadge, NivelBadge, PedidoBadge } from '../components/Badges.jsx'
@@ -53,6 +54,45 @@ export default function Cliente() {
   const { dados: c, erro, carregando } = useApi(() => api.cliente(id), [id])
   const hist = useApi(() => api.historico(id), [id])
   const ev = useApi(() => api.eventos(id), [id])
+  const tratativas = useApi(() => api.tratativasCliente(id), [id])
+  const [modalTratativa, setModalTratativa] = useState(false)
+  const [salvandoTratativa, setSalvandoTratativa] = useState(false)
+  const [erroTratativa, setErroTratativa] = useState('')
+  const [novaTratativa, setNovaTratativa] = useState(null)
+  const [formTratativa, setFormTratativa] = useState({ acao: '', responsavel: '', status: 'aberta', observacao: '' })
+
+  const abrirModalTratativa = () => {
+    setErroTratativa('')
+    setFormTratativa({ acao: c.acao_sugerida, responsavel: c.time_responsavel, status: 'aberta', observacao: '' })
+    setModalTratativa(true)
+  }
+
+  const criarTratativa = async (evento) => {
+    evento.preventDefault()
+    if (!formTratativa.acao.trim() || !formTratativa.responsavel.trim()) {
+      setErroTratativa('Informe a ação e o responsável.')
+      return
+    }
+    setSalvandoTratativa(true)
+    setErroTratativa('')
+    try {
+      const resposta = await api.criarTratativa(id, {
+        acao: formTratativa.acao.trim(),
+        responsavel: formTratativa.responsavel.trim(),
+        status: formTratativa.status,
+        observacao: formTratativa.observacao.trim(),
+      })
+      setNovaTratativa(resposta.tratativa)
+      setModalTratativa(false)
+    } catch (erro) {
+      if (erro.status === 401) setErroTratativa('X-API-Key ausente ou inválida.')
+      else if (erro.status === 503) setErroTratativa('Rotas de escrita indisponíveis. Configure WRITE_API_KEY no backend.')
+      else if (erro.status === 404) setErroTratativa('Cliente não encontrado ou sem nota de risco.')
+      else setErroTratativa(erro.message || 'Não foi possível salvar a tratativa.')
+    } finally {
+      setSalvandoTratativa(false)
+    }
+  }
 
   if (carregando) return <Carregando />
   if (erro) return <Erro erro={erro} />
@@ -95,6 +135,35 @@ export default function Cliente() {
           <p className="text-xs uppercase tracking-wide text-cyan-300">Ação sugerida · {c.time_responsavel}</p>
           <p className="mt-2 font-medium">{c.acao_sugerida}</p>
         </div>
+      </section>
+
+      <section className="cartao p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs uppercase tracking-wide text-slate-400">Tratativas</p>
+            <p className="mt-1 text-sm text-slate-500">Registros efêmeros; reiniciar o backend limpa o histórico.</p>
+          </div>
+          <button type="button" onClick={abrirModalTratativa}
+                  className="rounded-lg bg-cyan-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-300">
+            Registrar tratativa
+          </button>
+        </div>
+        {tratativas.erro && <Erro erro={tratativas.erro} />}
+        {([...(tratativas.dados?.itens ?? []), ...(novaTratativa ? [novaTratativa] : [])]).length ? (
+          <ul className="space-y-2">
+            {[...(tratativas.dados?.itens ?? []), ...(novaTratativa ? [novaTratativa] : [])].map((item) => (
+              <li key={item.id} className="rounded-lg bg-slate-950/50 px-3 py-3 ring-1 ring-white/5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-medium text-slate-200">{item.acao}</p>
+                  <span className="rounded-full bg-cyan-400/10 px-2 py-1 text-xs text-cyan-300 ring-1 ring-cyan-400/30">{item.status}</span>
+                </div>
+                <p className="mt-1 text-xs text-slate-400">Responsável: {item.responsavel}</p>
+                {item.observacao && <p className="mt-1 text-sm text-slate-500">{item.observacao}</p>}
+                {item.criada_em && <p className="mt-1 text-xs text-slate-500">{dataBR(item.criada_em)}</p>}
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-sm text-slate-500">Nenhuma tratativa registrada.</p>}
       </section>
 
       {hist.dados && (
@@ -151,6 +220,44 @@ export default function Cliente() {
       )}
 
       {e && <LinhaTempo eventos={e} />}
+
+      {modalTratativa && (
+        <div className="fixed inset-0 z-40 grid place-items-center bg-slate-950/80 p-4 backdrop-blur-sm">
+          <form onSubmit={criarTratativa} className="w-full max-w-lg rounded-xl bg-slate-900 p-6 ring-1 ring-white/10">
+            <p className="text-xs text-slate-500">Cliente {id}</p>
+            <h2 className="mt-1 text-xl font-semibold">Registrar tratativa</h2>
+            <label className="mt-5 block text-xs text-slate-400">Ação
+              <textarea value={formTratativa.acao} onChange={(evento) => setFormTratativa({ ...formTratativa, acao: evento.target.value })}
+                        className="mt-1 h-20 w-full rounded-lg bg-slate-950 px-3 py-2 text-sm ring-1 ring-white/10" />
+            </label>
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="text-xs text-slate-400">Responsável
+                <input value={formTratativa.responsavel} onChange={(evento) => setFormTratativa({ ...formTratativa, responsavel: evento.target.value })}
+                       className="mt-1 w-full rounded-lg bg-slate-950 px-3 py-2 text-sm ring-1 ring-white/10" />
+              </label>
+              <label className="text-xs text-slate-400">Status
+                <select value={formTratativa.status} onChange={(evento) => setFormTratativa({ ...formTratativa, status: evento.target.value })}
+                        className="mt-1 w-full rounded-lg bg-slate-950 px-3 py-2 text-sm ring-1 ring-white/10">
+                  <option value="aberta">Aberta</option>
+                  <option value="em andamento">Em andamento</option>
+                  <option value="concluída">Concluída</option>
+                </select>
+              </label>
+            </div>
+            <label className="mt-4 block text-xs text-slate-400">Observação
+              <textarea value={formTratativa.observacao} onChange={(evento) => setFormTratativa({ ...formTratativa, observacao: evento.target.value })}
+                        className="mt-1 h-20 w-full rounded-lg bg-slate-950 px-3 py-2 text-sm ring-1 ring-white/10" />
+            </label>
+            {erroTratativa && <p className="mt-4 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300 ring-1 ring-red-500/30">{erroTratativa}</p>}
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" onClick={() => setModalTratativa(false)} className="rounded-lg px-4 py-2 text-sm text-slate-400 hover:bg-white/5">Cancelar</button>
+              <button type="submit" disabled={salvandoTratativa} className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 disabled:opacity-60">
+                {salvandoTratativa ? 'Registrando…' : 'Salvar tratativa'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       <section className="cartao p-5">
         <p className="mb-3 text-xs uppercase tracking-wide text-slate-400">Contrato</p>

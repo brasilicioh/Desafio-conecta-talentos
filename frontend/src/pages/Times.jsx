@@ -18,23 +18,45 @@ export default function Times() {
   const [params, setParams] = useSearchParams()
   const busca = params.get('busca') ?? ''
   const timesSelecionados = params.getAll('time')
-  const filas = useApi(
-    () => Promise.all(TIMES.map((time) => api.clientes({ time, ordenar: 'perda_esperada', limite: 100 }))),
-    [],
-  )
+  const filas = useApi(() => api.times(100), [])
+  const tratativasExistentes = useApi(() => api.tratativas(), [])
   const [selecionado, setSelecionado] = useState(null)
   const [tratativas, setTratativas] = useState({})
-  const [formulario, setFormulario] = useState({ acao: '', responsavel: '', status: 'planejada', observacao: '' })
+  const [salvando, setSalvando] = useState(false)
+  const [erroSalvamento, setErroSalvamento] = useState('')
+  const [formulario, setFormulario] = useState({ acao: '', responsavel: '', status: 'aberta', observacao: '' })
 
   const abrir = (cliente) => {
     setSelecionado(cliente)
-    setFormulario({ acao: cliente.acao_sugerida, responsavel: '', status: 'planejada', observacao: '' })
+    setErroSalvamento('')
+    setFormulario({ acao: cliente.acao_sugerida, responsavel: cliente.time_responsavel, status: 'aberta', observacao: '' })
   }
 
-  const salvarLocal = (evento) => {
+  const salvarTratativa = async (evento) => {
     evento.preventDefault()
-    setTratativas((atuais) => ({ ...atuais, [selecionado.id]: formulario }))
-    setSelecionado(null)
+    if (!formulario.acao.trim() || !formulario.responsavel.trim()) {
+      setErroSalvamento('Informe a ação e o responsável.')
+      return
+    }
+    setSalvando(true)
+    setErroSalvamento('')
+    try {
+      const resposta = await api.criarTratativa(selecionado.id, {
+        acao: formulario.acao.trim(),
+        responsavel: formulario.responsavel.trim(),
+        status: formulario.status,
+        observacao: formulario.observacao.trim(),
+      })
+      setTratativas((atuais) => ({ ...atuais, [selecionado.id]: resposta.tratativa }))
+      setSelecionado(null)
+    } catch (erro) {
+      if (erro.status === 401) setErroSalvamento('X-API-Key ausente ou inválida.')
+      else if (erro.status === 503) setErroSalvamento('Rotas de escrita indisponíveis. Configure WRITE_API_KEY no backend.')
+      else if (erro.status === 404) setErroSalvamento('Cliente não encontrado ou sem nota de risco.')
+      else setErroSalvamento(erro.message || 'Não foi possível salvar a tratativa.')
+    } finally {
+      setSalvando(false)
+    }
   }
 
   const definirBusca = (valor) => {
@@ -73,7 +95,7 @@ export default function Times() {
       <section>
         <p className="text-sm text-cyan-300">Fila operacional</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight">O que cada time deve fazer hoje</h1>
-        <p className="mt-1 text-sm text-slate-400">Até a integração de tratativas existir, os registros ficam apenas nesta sessão.</p>
+        <p className="mt-1 text-sm text-slate-400">Tratativas são efêmeras: reiniciar o backend limpa os registros.</p>
       </section>
 
       <section className="cartao flex flex-wrap items-end gap-3 p-4">
@@ -101,11 +123,12 @@ export default function Times() {
       {filas.erro && <Erro erro={filas.erro} />}
       {filas.dados && (
         <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:h-[calc(100vh-19rem)] xl:min-h-[22rem] xl:grid-cols-4">
-          {TIMES.map((time, indice) => {
+          {TIMES.map((time) => {
             if (timesSelecionados.length && !timesSelecionados.includes(time)) return null
 
+            const dadosTime = filas.dados.find((item) => item.nome === time)
             const termo = normalizar(busca)
-            const clientes = filas.dados[indice].itens
+            const clientes = (dadosTime?.fila ?? [])
               .filter((cliente) => cliente.nivel === 'crítico' || cliente.nivel === 'alto')
               .filter((cliente) => !termo || normalizar(cliente.nome).includes(termo) || String(cliente.id).includes(termo))
             return (
@@ -137,8 +160,8 @@ export default function Times() {
                       <span className="tabular-nums">{brlCompacto(cliente.receita_mensal)}/mês</span>
                     </div>
                     <div className="mt-3 flex items-center justify-between">
-                      {tratativas[cliente.id]
-                        ? <span className="rounded bg-amber-400/15 px-2 py-1 text-xs text-amber-300">não salvo</span>
+                      {(tratativas[cliente.id] || tratativasExistentes.dados?.itens.find((item) => item.cliente_id === cliente.id))
+                        ? <span className="rounded bg-cyan-400/15 px-2 py-1 text-xs text-cyan-300">efêmera</span>
                         : <span className="text-xs text-slate-500">sem tratativa</span>}
                       <button onClick={() => abrir(cliente)} className="rounded bg-cyan-400/15 px-3 py-1.5 text-xs font-medium text-cyan-300 hover:bg-cyan-400/25">Registrar ação</button>
                     </div>
@@ -153,7 +176,7 @@ export default function Times() {
 
       {selecionado && (
         <div className="fixed inset-0 z-30 grid place-items-center bg-slate-950/80 p-4 backdrop-blur-sm">
-          <form onSubmit={salvarLocal} className="w-full max-w-lg rounded-xl bg-slate-900 p-6 ring-1 ring-white/10">
+          <form onSubmit={salvarTratativa} className="w-full max-w-lg rounded-xl bg-slate-900 p-6 ring-1 ring-white/10">
             <p className="text-xs text-slate-500">Cliente {selecionado.id}</p>
             <h2 className="mt-1 text-xl font-semibold">{selecionado.nome}</h2>
             <label className="mt-5 block text-xs text-slate-400">Ação
@@ -168,9 +191,9 @@ export default function Times() {
               <label className="text-xs text-slate-400">Status
                 <select value={formulario.status} onChange={(e) => setFormulario({ ...formulario, status: e.target.value })}
                         className="mt-1 w-full rounded-lg bg-slate-950 px-3 py-2 text-sm ring-1 ring-white/10">
-                  <option value="planejada">Planejada</option>
-                  <option value="em_andamento">Em andamento</option>
-                  <option value="concluida">Concluída</option>
+                  <option value="aberta">Aberta</option>
+                  <option value="em andamento">Em andamento</option>
+                  <option value="concluída">Concluída</option>
                 </select>
               </label>
             </div>
@@ -178,9 +201,10 @@ export default function Times() {
               <textarea value={formulario.observacao} onChange={(e) => setFormulario({ ...formulario, observacao: e.target.value })}
                         className="mt-1 h-20 w-full rounded-lg bg-slate-950 px-3 py-2 text-sm ring-1 ring-white/10" />
             </label>
+            {erroSalvamento && <p className="mt-4 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300 ring-1 ring-red-500/30">{erroSalvamento}</p>}
             <div className="mt-5 flex justify-end gap-2">
               <button type="button" onClick={() => setSelecionado(null)} className="rounded-lg px-4 py-2 text-sm text-slate-400 hover:bg-white/5">Cancelar</button>
-              <button type="submit" className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950">Salvar nesta sessão</button>
+              <button type="submit" disabled={salvando} className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 disabled:cursor-not-allowed disabled:opacity-60">{salvando ? 'Registrando…' : 'Salvar tratativa'}</button>
             </div>
           </form>
         </div>
