@@ -3,6 +3,8 @@
 > Para quem vai apresentar e para quem vai montar os slides. Tudo o que está aqui foi calculado a partir da base
 > fictícia do desafio e dos resultados do nosso modelo (data de corte: **31/08/2026**). Se o modelo for
 > retreinado, confira os números marcados com ⟳ antes de apresentar.
+> Os slides do site leem os números de `frontend/src/apresentacao/dados.js`; para atualizar os dois juntos, siga
+> `frontend/APRESENTACAO_NO_SITE.md`, seção 7. Nada está congelado: tudo pode mudar até a apresentação.
 
 **Sumário**
 1. [O sistema em 30 segundos](#1-o-sistema-em-30-segundos)
@@ -31,6 +33,14 @@
 ---
 
 ## 1. O sistema em 30 segundos
+
+**Nome do produto: Canudo**, da equipe **Canudos**. É uma sigla: **C**ruzamento de **A**tendimento, **N**otas,
+**U**ptime, **D**ébitos e **O**corrências. Cada letra é uma fonte de sinal que o sistema cruza: chamados (Bitrix24),
+faturamento (Bitrix24), quedas de rede (Zabbix), títulos em atraso (Omie) e pedidos de cancelamento (Bitrix24). A
+metáfora: um canudo puxa para um só ponto o que está espalhado. Slogan: *"Os sinais de cancelamento, puxados para
+um só lugar."* Ícone: `</>`, com a barra em ciano dobrada como um canudo.
+
+**A apresentação é feita no próprio site** (`/apresentacao/1`); os slides usam os números deste guia.
 
 > **Hoje o Grupo Interjato só descobre que um cliente quer sair quando o pedido de cancelamento chega. Nossa
 > Central cruza quedas de rede (Zabbix), chamados (Bitrix24) e pagamentos (Omie) de cada cliente e, com um modelo
@@ -409,6 +419,9 @@ ações sem retreinar o modelo.
 
 ## 13. O produto e o roteiro da demo
 
+**Apresentação:** `/apresentacao/1` no site, com 21 slides e a demo integrada (botão "Voltar à apresentação").
+Teclas: setas, F (tela cheia), N (notas), G (visão geral). PDF: `/apresentacao?imprimir=1` → Ctrl+P.
+
 **Telas atuais (tema escuro):**
 - **Painel:** receita em risco, clientes em risco, perda esperada e pedidos abertos; distribuição por motivo e por
   time (clicáveis, viram filtro); lista com score, nível, motivo, explicação, time e receita; filtros, busca e
@@ -622,6 +635,9 @@ até os críticos têm probabilidade abaixo de 50%; o que importa é que eles co
 ---
 
 ## 21. Sugestão de roteiro de slides
+
+> **Já implementado no site** (`/apresentacao/1`, 21 slides). Ordem atual, slides e tarefas de polimento:
+> [`frontend/APRESENTACAO_NO_SITE.md`](frontend/APRESENTACAO_NO_SITE.md), seção 3. A lista abaixo foi o roteiro original.
 
 1. **Capa:** nome do produto, equipe, Grupo Interjato.
 2. **O problema:** "hoje descobrimos tarde demais" (seção 2).

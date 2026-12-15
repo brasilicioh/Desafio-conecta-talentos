@@ -5,7 +5,7 @@
 > sinal** puxa o risco (rede, atendimento, financeiro ou contrato) e sugere **a ação e o time responsável**.
 
 Este documento explica o que mudou do v4 para o v5, **por que** cada decisão foi tomada, os resultados medidos
-e o que ainda dá para melhorar. A versão anterior está congelada em `ia/_arquivo_v4/` para comparação.
+e o que ainda dá para melhorar. A versão anterior está arquivada em `ia/_arquivo_v4/` para comparação.
 
 ---
 

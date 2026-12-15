@@ -1,4 +1,10 @@
-# Desafio Conecta Talentos: Central Inteligente de Experiência do Cliente
+# Canudo: Central Inteligente de Experiência do Cliente
+
+**Equipe Canudos** · Desafio Grupo Interjato · Conecta Talentos. **Canudo** = **C**ruzamento de **A**tendimento,
+**N**otas, **U**ptime, **D**ébitos e **O**corrências.
+
+> Entregas, escopo e cronograma até a apresentação: **[ENTREGAS.md](ENTREGAS.md)**. A apresentação é feita no
+> próprio site, em `/apresentacao/1`.
 
 Antecipar cancelamentos de clientes do Grupo Interjato cruzando quedas (Zabbix), chamados (Bitrix24),
 pagamentos (Omie) e cancelamentos. Dados 100% fictícios.
@@ -47,4 +53,5 @@ Passo a passo: **[DEPLOY.md](DEPLOY.md)**.
 
 ## Apresentação
 
-Tudo o que o grupo precisa saber para apresentar: **[APRESENTACAO.md](APRESENTACAO.md)**.
+Tudo o que o grupo precisa saber para apresentar: **[APRESENTACAO.md](APRESENTACAO.md)**. Os slides ficam no site
+(`frontend/src/apresentacao/`), com a especificação em [`frontend/APRESENTACAO_NO_SITE.md`](frontend/APRESENTACAO_NO_SITE.md).

@@ -20,7 +20,7 @@ python ia/scripts/avaliar_backtest.py                # opcional: teste no passad
 - `dados/brutos/`: planilhas originais (Bitrix24, Omie, Zabbix) e dicionário de dados.
 - `dados/processados/`: base de treino e previsões geradas.
 - `saidas/treino_v5/`: métricas, importâncias, backtest e o modelo atual.
-- `_arquivo_v4/`: modelo anterior, congelado só para comparação (**pode ser apagado**, ver o LEIA-ME de lá).
+- `_arquivo_v4/`: modelo anterior, arquivado só para comparação (**pode ser apagado**, ver o LEIA-ME de lá).
 - `scripts/treinamento/`, `saidas/treino_v2/`, `saidas/risco/`, `modelos/pytorch/`, `scripts/treinar_risco_cancelamento.py`,
   `dados/processados/previsoes_pytorch.csv`: experimentos antigos, fora do pipeline.
 - `app_flask_legado/`: primeiro dashboard em Flask (substituído por `backend/` + `frontend/`).

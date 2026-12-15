@@ -1,4 +1,4 @@
-"""[ARQUIVO v4: cópia congelada para comparação; só os caminhos foram ajustados]
+"""[ARQUIVO v4: cópia arquivada para comparação; só os caminhos foram ajustados]
 Treina o modelo de risco de cancelamento e gera previsoes_atuais.csv (lido por servidor.py).
 
 Executar pela raiz do repositório:

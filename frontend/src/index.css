@@ -13,3 +13,22 @@ body {
 @utility cartao {
   @apply rounded-2xl bg-slate-900/70 ring-1 ring-white/10;
 }
+
+/* Impressão da apresentação (/apresentacao?imprimir=1 → Ctrl+P → Salvar como PDF): uma página 16:9 por slide */
+@media print {
+  @page {
+    size: 1600px 900px;
+    margin: 0;
+  }
+  html, body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    background: #020617;
+  }
+}
+.pagina-slide {
+  width: 1600px;
+  height: 900px;
+  overflow: hidden;
+  break-after: page;
+}

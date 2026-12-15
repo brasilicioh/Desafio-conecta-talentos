@@ -1,4 +1,4 @@
-# ARQUIVO v4 (cópia congelada para comparação). Só os caminhos foram ajustados para rodar a partir de ia/_arquivo_v4/.
+# ARQUIVO v4 (cópia arquivada para comparação). Só os caminhos foram ajustados para rodar a partir de ia/_arquivo_v4/.
 from pathlib import Path
 import re
 import unicodedata

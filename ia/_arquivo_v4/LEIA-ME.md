@@ -1,6 +1,6 @@
 # Arquivo v4 (pode ser apagado)
 
-Cópia congelada do modelo v4, guardada **só para comparar** com o v5 (`ia/scripts/avaliar_backtest.py`).
+Cópia arquivada do modelo v4, guardada **só para comparar** com o v5 (`ia/scripts/avaliar_backtest.py`).
 Nada do pipeline atual depende desta pasta.
 
 | Arquivo | O que é |

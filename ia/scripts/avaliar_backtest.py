@@ -11,7 +11,7 @@ Para cada data de corte C (uma a cada 30 dias, de 2025-08-28 a 2026-05-25):
 Clientes que uma configuração não pontua (o v4 ignora quem já cancelou pontos) ficam no fim da fila.
 
 Configurações (cada linha acrescenta UMA mudança à anterior, para ver o efeito de cada uma):
-  A  v4 original ............ base e código congelados em ia/_arquivo_v4/ (alvo 30 dias, ~55 variáveis)
+  A  v4 original ............ base e código arquivados em ia/_arquivo_v4/ (alvo 30 dias, ~55 variáveis)
   B  + horizonte 90 dias .... mesmas variáveis do v4, alvo cancelou_90d_qualquer_motivo
   C  + sem "Encerramento" ... alvo cancelou_90d (linhas só com encerramento saem do treino)
   D  v5 (FINAL) ............. + 5 variáveis novas (chamados repetidos, % títulos atrasados, vigência,

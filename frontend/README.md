@@ -1,4 +1,10 @@
-# Frontend (React + Vite + Tailwind v4)
+# Frontend (React + Vite + Tailwind v4): Canudo
+
+**Canudo** (Cruzamento de Atendimento, Notas, Uptime, Débitos e Ocorrências) é o nome do produto da equipe
+**Canudos**. Identidade em `src/lib/marca.js` e `src/components/Logo.jsx`.
+
+Rotas: `/` painel · `/clientes/:id` cliente 360 · **`/apresentacao/1`** apresentação (ver
+[`APRESENTACAO_NO_SITE.md`](APRESENTACAO_NO_SITE.md)) · `/apresentacao?imprimir=1` versão para PDF.
 
 Painel da Central de Experiência do Cliente. É um projeto independente: só conversa com o backend por HTTP e tem
 um **modo mock** para funcionar sem ele.

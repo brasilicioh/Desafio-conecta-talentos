@@ -1,5 +1,11 @@
 # Frontend: próximos passos
 
+> **Atualização de 15/12, 14h — prazo final às 5h.** A prioridade agora é a **apresentação no site**:
+> siga [`APRESENTACAO_NO_SITE.md`](APRESENTACAO_NO_SITE.md) e as prioridades em [`../ENTREGAS.md`](../ENTREGAS.md).
+> Nada está congelado: qualquer tarefa abaixo pode entrar no intensivão depois que a apresentação estiver de pé.
+> Já feito desde a versão anterior deste arquivo: identidade **Canudo** (nome, ícone `</>`, favicon), área
+> `/apresentacao` com 21 slides, demo integrada com botão de volta e exportação para PDF.
+
 Lista para o dev do frontend. As tarefas estão em ordem de prioridade.
 
 - **P0:** sem isso, a demo não fica de pé.
