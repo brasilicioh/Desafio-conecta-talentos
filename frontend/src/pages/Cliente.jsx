@@ -59,13 +59,36 @@ export default function Cliente() {
   const [modalTratativa, setModalTratativa] = useState(false)
   const [salvandoTratativa, setSalvandoTratativa] = useState(false)
   const [erroTratativa, setErroTratativa] = useState('')
-  const [novaTratativa, setNovaTratativa] = useState(null)
+  const [novas, setNovas] = useState([])
+  const [ajustes, setAjustes] = useState({}) // id → tratativa editada, ou null se apagada
+  const [editando, setEditando] = useState(null)
   const [formTratativa, setFormTratativa] = useState({ acao: '', responsavel: '', status: 'aberta', observacao: '' })
+  const listaTratativas = [...(tratativas.dados?.itens ?? []), ...novas]
+    .map((t) => (t.id in ajustes ? ajustes[t.id] : t))
+    .filter(Boolean)
 
   const abrirModalTratativa = () => {
     setErroTratativa('')
+    setEditando(null)
     setFormTratativa({ acao: c.acao_sugerida, responsavel: c.time_responsavel, status: 'aberta', observacao: '' })
     setModalTratativa(true)
+  }
+
+  const abrirEdicao = (tratativa) => {
+    setErroTratativa('')
+    setEditando(tratativa)
+    setFormTratativa({ acao: tratativa.acao, responsavel: tratativa.responsavel, status: tratativa.status, observacao: tratativa.observacao ?? '' })
+    setModalTratativa(true)
+  }
+
+  const apagar = async (tratativa) => {
+    if (!window.confirm('Apagar esta tratativa? Não dá para desfazer.')) return
+    try {
+      await api.apagarTratativa(tratativa)
+      setAjustes((atuais) => ({ ...atuais, [tratativa.id]: null }))
+    } catch {
+      window.alert('Não foi possível apagar a tratativa agora. Tente de novo em instantes.')
+    }
   }
 
   const criarTratativa = async (evento) => {
@@ -77,13 +100,19 @@ export default function Cliente() {
     setSalvandoTratativa(true)
     setErroTratativa('')
     try {
-      const resposta = await api.criarTratativa(id, {
+      const dados = {
         acao: formTratativa.acao.trim(),
         responsavel: formTratativa.responsavel.trim(),
         status: formTratativa.status,
         observacao: formTratativa.observacao.trim(),
-      })
-      setNovaTratativa(resposta.tratativa)
+      }
+      if (editando) {
+        const editada = await api.editarTratativa(editando, dados)
+        setAjustes((atuais) => ({ ...atuais, [editada.id]: editada }))
+      } else {
+        const resposta = await api.criarTratativa(id, dados)
+        setNovas((atuais) => [...atuais, resposta.tratativa])
+      }
       setModalTratativa(false)
     } catch (erro) {
       if (erro.status === 401 || erro.status === 503) setErroTratativa('O registro de tratativas não está habilitado neste ambiente.')
@@ -151,9 +180,9 @@ export default function Cliente() {
           </button>
         </div>
         {tratativas.erro && <Erro erro={tratativas.erro} />}
-        {([...(tratativas.dados?.itens ?? []), ...(novaTratativa ? [novaTratativa] : [])]).length ? (
+        {listaTratativas.length ? (
           <ul className="space-y-2">
-            {[...(tratativas.dados?.itens ?? []), ...(novaTratativa ? [novaTratativa] : [])].map((item) => (
+            {listaTratativas.map((item) => (
               <li key={item.id} className="rounded-lg bg-slate-950/50 px-3 py-3 ring-1 ring-white/5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-medium text-slate-200">{item.acao}</p>
@@ -161,7 +190,18 @@ export default function Cliente() {
                 </div>
                 <p className="mt-1 text-xs text-slate-400">Responsável: {item.responsavel}</p>
                 {item.observacao && <p className="mt-1 text-sm text-slate-500">{item.observacao}</p>}
-                {item.criada_em && <p className="mt-1 text-xs text-slate-500">{dataBR(item.criada_em)}</p>}
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs text-slate-500">
+                    {item.criada_em && dataBR(item.criada_em)}
+                    {item.atualizada_em && ` · editada em ${dataBR(item.atualizada_em)}`}
+                  </p>
+                  <div className="flex gap-1">
+                    <button type="button" onClick={() => abrirEdicao(item)}
+                            className="rounded px-2 py-1 text-xs text-slate-400 hover:bg-white/5 hover:text-slate-200">Editar</button>
+                    <button type="button" onClick={() => apagar(item)}
+                            className="rounded px-2 py-1 text-xs text-slate-400 hover:bg-red-500/10 hover:text-red-300">Apagar</button>
+                  </div>
+                </div>
               </li>
             ))}
           </ul>
@@ -228,7 +268,7 @@ export default function Cliente() {
         <div className="fixed inset-0 z-40 grid place-items-center bg-slate-950/80 p-4 backdrop-blur-sm">
           <form onSubmit={criarTratativa} className="w-full max-w-lg rounded-xl bg-slate-900 p-6 ring-1 ring-white/10">
             <p className="text-xs text-slate-500">Cliente {id}</p>
-            <h2 className="mt-1 text-xl font-semibold">Registrar tratativa</h2>
+            <h2 className="mt-1 text-xl font-semibold">{editando ? 'Editar tratativa' : 'Registrar tratativa'}</h2>
             <label className="mt-5 block text-xs text-slate-400">Ação
               <textarea value={formTratativa.acao} onChange={(evento) => setFormTratativa({ ...formTratativa, acao: evento.target.value })}
                         className="mt-1 h-20 w-full rounded-lg bg-slate-950 px-3 py-2 text-sm ring-1 ring-white/10" />
@@ -255,7 +295,7 @@ export default function Cliente() {
             <div className="mt-5 flex justify-end gap-2">
               <button type="button" onClick={() => setModalTratativa(false)} className="rounded-lg px-4 py-2 text-sm text-slate-400 hover:bg-white/5">Cancelar</button>
               <button type="submit" disabled={salvandoTratativa} className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 disabled:opacity-60">
-                {salvandoTratativa ? 'Registrando…' : 'Salvar tratativa'}
+                {salvandoTratativa ? 'Salvando…' : editando ? 'Salvar alterações' : 'Salvar tratativa'}
               </button>
             </div>
           </form>

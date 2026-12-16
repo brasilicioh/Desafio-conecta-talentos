@@ -478,8 +478,12 @@ Teclas: setas, F (tela cheia), N (notas), G (visão geral). PDF: `/apresentacao?
   tracejada no mês de cada **pedido de cancelamento**, linha do tempo unificada (Bitrix24, Zabbix, Omie, pedidos) e
   dados do contrato.
 - **Times:** uma coluna por time (Suporte / NOC, Suporte, Financeiro + Comercial, Comercial) com os clientes em alto
-  ou crítico, **do maior para o menor em receita mensal**, e o botão **"Registrar ação"**. Depois de registrar, o
-  cartão mostra "Tratativa: Aberta / Em andamento / Concluída".
+  ou crítico e o botão **"Registrar ação"**. Por padrão, **pendentes primeiro** (sem tratativa) e, dentro de cada
+  grupo, do maior para o menor em receita mensal: ao registrar a ação do cartão do topo, ele desce para o fim. Cada
+  coluna tem um seletor ("Pendentes primeiro" ou "Com tratativa primeiro") e mostra quantos ainda estão pendentes.
+  Depois de registrar, o cartão mostra "Tratativa: Aberta / Em andamento / Concluída".
+- **Tratativas na página do cliente:** registrar, **editar** (mudar status, responsável, ação, observação) e
+  **apagar** (com confirmação).
 - **Como funciona:** o caminho do sinal à ação, a validação v4 → v5 → v6 (com o que é "top 10%" e AUC em palavras
   simples), os limites e a LGPD.
 
@@ -495,8 +499,8 @@ Vercel descarta de tempos em tempos. Em produção, a tratativa viraria uma tare
    ponto), o faturamento caindo, a ação para o NOC. Clicar em **"Registrar tratativa"** e salvar.
 4. **"← Voltar aos clientes"**: o filtro continua lá. Abrir o **4706**: "ele já pediu cancelamento, pelo motivo que
    o sistema apontou".
-5. **Times:** "cada time abre o dia com a sua fila, do cliente que mais fatura para o que menos fatura". Mostrar o
-   cartão do 1282 com "Tratativa: Aberta".
+5. **Times:** "cada time abre o dia com a sua fila: primeiro quem ainda não foi atendido, do que mais fatura para o
+   que menos fatura". Registrar a ação do cartão do topo e mostrar que ele desce para o fim.
 6. Voltar à apresentação pelo botão.
 
 **Plano B:** versão com dados de exemplo (`VITE_USE_MOCK=true`) aberta numa aba, caso a internet ou a API falhem.

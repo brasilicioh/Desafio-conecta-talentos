@@ -3,7 +3,7 @@
 import dados from './dados.json'
 
 const atraso = (v) => new Promise((ok) => setTimeout(() => ok(structuredClone(v)), 150))
-const naoAchou = () => Promise.reject(new Error('Erro 404 (mock): cliente fora da amostra'))
+const naoAchou = () => Promise.reject(Object.assign(new Error('Erro 404 (mock): não encontrado'), { status: 404 }))
 const tratativasMock = []
 
 export const apiMock = {
@@ -57,5 +57,17 @@ export const apiMock = {
     }
     tratativasMock.push(tratativa)
     return atraso({ persistente: false, tratativa })
+  },
+  editarTratativa: (tid, dadosNovo) => {
+    const tratativa = tratativasMock.find((item) => item.id === tid)
+    if (!tratativa) return naoAchou()
+    Object.assign(tratativa, dadosNovo, { atualizada_em: new Date().toISOString() })
+    return atraso({ persistente: false, tratativa: { ...tratativa } })
+  },
+  apagarTratativa: (tid) => {
+    const posicao = tratativasMock.findIndex((item) => item.id === tid)
+    if (posicao < 0) return naoAchou()
+    tratativasMock.splice(posicao, 1)
+    return atraso(null)
   },
 }

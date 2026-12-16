@@ -141,6 +141,14 @@ def test_repositorio_redis_rest():
             return httpx.Response(200, json={"result": len(lista)})
         if cmd[0] == "LRANGE":
             return httpx.Response(200, json={"result": list(lista)})
+        if cmd[0] == "LSET":
+            lista[cmd[2]] = cmd[3]
+            return httpx.Response(200, json={"result": "OK"})
+        if cmd[0] == "LREM":
+            if cmd[3] in lista:
+                lista.remove(cmd[3])
+                return httpx.Response(200, json={"result": 1})
+            return httpx.Response(200, json={"result": 0})
         return httpx.Response(400, json={"error": "comando"})
 
     repo = RepositorioTratativasRedis("https://exemplo.upstash.io/", "segredo",
@@ -150,3 +158,36 @@ def test_repositorio_redis_rest():
     assert repo.persistente is True
     assert [t["id"] for t in repo.por_cliente(1282)] == ["a"]
     assert [t["id"] for t in repo.listar("concluída")] == ["b"]
+    assert repo.atualizar("a", {"status": "concluída"})["status"] == "concluída"
+    assert [t["id"] for t in repo.listar("concluída")] == ["a", "b"]
+    assert repo.remover("b") is True and repo.remover("b") is False
+    assert repo.atualizar("zzz", {"status": "aberta"}) is None
+    assert [t["id"] for t in repo.listar()] == ["a"]
+
+
+def test_editar_e_apagar_tratativa(monkeypatch):
+    import app.routers.fluxos as fluxos
+    import app.seguranca as seguranca
+
+    monkeypatch.setattr(fluxos, "repositorio_tratativas", RepositorioTratativasMemoria())
+    monkeypatch.setattr(seguranca, "WRITE_API_KEY", "demo-secret")
+    chave = {"X-API-Key": "demo-secret"}
+    corpo = {"acao": "Ligar", "responsavel": "Suporte", "status": "aberta", "observacao": ""}
+    tid = client.post("/api/clientes/1282/tratativas", json=corpo, headers=chave).json()["tratativa"]["id"]
+
+    assert client.put(f"/api/tratativas/{tid}", json={**corpo, "status": "concluída"}).status_code == 401
+    editada = client.put(f"/api/tratativas/{tid}", json={**corpo, "status": "concluída"}, headers=chave)
+    assert editada.status_code == 200 and editada.json()["tratativa"]["status"] == "concluída"
+    assert editada.json()["tratativa"]["cliente_id"] == 1282 and "atualizada_em" in editada.json()["tratativa"]
+    assert client.delete(f"/api/tratativas/{tid}").status_code == 401
+    assert client.delete(f"/api/tratativas/{tid}", headers=chave).status_code == 204
+    assert client.delete(f"/api/tratativas/{tid}", headers=chave).status_code == 404
+    assert client.put(f"/api/tratativas/{tid}", json=corpo, headers=chave).status_code == 404
+    assert client.get("/api/clientes/1282/tratativas").json()["itens"] == []
+
+
+def test_cors_libera_put_e_delete(monkeypatch):
+    r = client.options("/api/tratativas/x", headers={
+        "Origin": "http://localhost:5173", "Access-Control-Request-Method": "DELETE",
+        "Access-Control-Request-Headers": "x-api-key"})
+    assert r.status_code == 200 and "DELETE" in r.headers.get("access-control-allow-methods", "")

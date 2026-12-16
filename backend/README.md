@@ -68,13 +68,16 @@ ausência opcional como falha. As rotas `POST` não são chamadas para evitar de
 | GET | `/api/alertas` | clientes que entraram em risco, subiram de nível, tornaram-se críticos ou trocaram de motivo |
 | GET | `/api/clientes.csv` | exportação CSV com os mesmos filtros e ordenação de `/api/clientes` |
 | GET | `/api/mapa` | clientes alto/crítico agrupados por município e código IBGE |
-| GET | `/api/tratativas?status=...` | tratativas registradas em memória |
+| GET | `/api/tratativas?status=...` | tratativas registradas (Redis, se configurado; senão memória) |
 | GET | `/api/clientes/{id}/tratativas` | tratativas do cliente |
 | POST | `/api/clientes/{id}/tratativas` | registra ação; exige `X-API-Key` |
+| PUT | `/api/tratativas/{tratativa_id}` | edita ação, responsável, status e observação; exige `X-API-Key` |
+| DELETE | `/api/tratativas/{tratativa_id}` | apaga a tratativa (204; 404 se não existir); exige `X-API-Key` |
 | POST | `/api/clientes/{id}/tarefa-bitrix` | simula payload `tasks.task.add`; não envia; exige `X-API-Key` |
 
-As tratativas residem apenas na memória do processo (`persistente: false`) e podem sumir em cold start ou em
-outra instância da Vercel. Configure uma chave secreta `WRITE_API_KEY` para habilitar as rotas POST. O campo
+Sem Redis, as tratativas ficam só na memória do processo (`persistente: false`) e podem sumir em cold start ou em
+outra instância da Vercel; com Redis (`KV_REST_API_*`), ficam guardadas (`persistente: true`). Configure uma chave
+secreta `WRITE_API_KEY` para habilitar as rotas de escrita. O campo
 `RESPONSIBLE_ID` da tarefa simulada contém o time e precisa ser mapeado para um ID de usuário Bitrix antes de
 qualquer envio real. `/api/alertas` responde `503` até `risco_anterior.json` existir; essa previsão é fornecida pelo
 dev da IA via `--previsoes-anteriores`.
@@ -128,7 +131,7 @@ com dados fictícios, a API já nasce com minimização de dados.
 | `ALLOWED_ORIGIN_REGEX` | — | regex opcional de origens; restrinja-a ao domínio exato do frontend |
 | `FONTE_DADOS` | `local` | `local` ou `integracoes` (a fonte integrada ainda não está conectada aos clientes HTTP) |
 | `DATA_DIR` | `app/data` | pasta dos JSON |
-| `WRITE_API_KEY` | — | necessária para todas as rotas POST; nunca faça commit do valor |
+| `WRITE_API_KEY` | — | necessária para as rotas de escrita (POST, PUT, DELETE); nunca faça commit do valor |
 | `KV_REST_API_URL` e `KV_REST_API_TOKEN` (ou `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN`) | — | Redis (Upstash) para guardar as tratativas de verdade. Sem elas, ficam só na memória da função e somem. Criadas sozinhas ao ligar um banco *Upstash for Redis* ao projeto na Vercel (ver `../DEPLOY.md`) |
 | `BITRIX_WEBHOOK_URL`, `OMIE_APP_KEY`, `OMIE_APP_SECRET`, `ZABBIX_URL`, `ZABBIX_TOKEN` | — | credenciais opcionais dos clientes HTTP de integração. Nunca faça commit dos valores |
 

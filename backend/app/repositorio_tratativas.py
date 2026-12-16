@@ -22,6 +22,10 @@ class RepositorioTratativas(Protocol):
 
     def listar(self, status: str | None = None) -> list[dict]: ...
 
+    def atualizar(self, tratativa_id: str, dados: dict) -> dict | None: ...
+
+    def remover(self, tratativa_id: str) -> bool: ...
+
 
 class RepositorioTratativasMemoria:
     persistente = False
@@ -45,6 +49,20 @@ class RepositorioTratativasMemoria:
         if status:
             itens = [item for item in itens if item["status"] == status]
         return itens
+
+    def atualizar(self, tratativa_id: str, dados: dict) -> dict | None:
+        with self._lock:
+            for item in self._itens:
+                if item["id"] == tratativa_id:
+                    item.update(dados)
+                    return item.copy()
+        return None
+
+    def remover(self, tratativa_id: str) -> bool:
+        with self._lock:
+            antes = len(self._itens)
+            self._itens = [item for item in self._itens if item["id"] != tratativa_id]
+            return len(self._itens) < antes
 
 
 class RepositorioTratativasRedis:
@@ -75,6 +93,27 @@ class RepositorioTratativasRedis:
 
     def por_cliente(self, cliente_id: int) -> list[dict]:
         return [item for item in self.listar() if item["cliente_id"] == cliente_id]
+
+    def _achar(self, tratativa_id: str) -> tuple[int, str] | None:
+        for posicao, bruto in enumerate(self._comando("LRANGE", self.CHAVE, 0, -1) or []):
+            if json.loads(bruto)["id"] == tratativa_id:
+                return posicao, bruto
+        return None
+
+    def atualizar(self, tratativa_id: str, dados: dict) -> dict | None:
+        achado = self._achar(tratativa_id)
+        if achado is None:
+            return None
+        posicao, bruto = achado
+        tratativa = {**json.loads(bruto), **dados}
+        self._comando("LSET", self.CHAVE, posicao, json.dumps(tratativa, ensure_ascii=False))
+        return tratativa
+
+    def remover(self, tratativa_id: str) -> bool:
+        achado = self._achar(tratativa_id)
+        if achado is None:
+            return False
+        return bool(self._comando("LREM", self.CHAVE, 1, achado[1]))
 
 
 def criar_repositorio() -> RepositorioTratativas:

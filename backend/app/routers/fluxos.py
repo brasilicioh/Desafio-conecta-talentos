@@ -76,6 +76,25 @@ def criar_tratativa(cliente_id: int, dados: NovaTratativa):
     return {"persistente": repositorio_tratativas.persistente, "tratativa": tratativa}
 
 
+@router.put("/tratativas/{tratativa_id}", dependencies=[Depends(exigir_chave_api)], summary="Edita uma tratativa")
+def editar_tratativa(tratativa_id: str, dados: NovaTratativa):
+    tratativa = repositorio_tratativas.atualizar(tratativa_id, {
+        **dados.model_dump(),
+        "atualizada_em": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    })
+    if tratativa is None:
+        raise HTTPException(404, "Tratativa não encontrada.")
+    return {"persistente": repositorio_tratativas.persistente, "tratativa": tratativa}
+
+
+@router.delete("/tratativas/{tratativa_id}", dependencies=[Depends(exigir_chave_api)], status_code=204,
+               summary="Apaga uma tratativa")
+def apagar_tratativa(tratativa_id: str):
+    if not repositorio_tratativas.remover(tratativa_id):
+        raise HTTPException(404, "Tratativa não encontrada.")
+    return Response(status_code=204)
+
+
 @router.get("/clientes.csv", summary="Exporta clientes com os mesmos filtros da lista")
 def exportar_clientes(
     nivel: list[servico.Nivel] | None = Query(None),

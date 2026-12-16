@@ -21,14 +21,14 @@ async function get(caminho, params) {
   return resp.json()
 }
 
-async function post(caminho, dados) {
+async function enviar(metodo, caminho, dados) {
   if (FALTA_URL) {
     throw new Error('VITE_API_URL não configurada na Vercel (Settings → Environment Variables) — configure e faça Redeploy.')
   }
   const chave = (import.meta.env.VITE_WRITE_API_KEY ?? '').trim()
-  const headers = { 'Content-Type': 'application/json' }
+  const headers = dados === undefined ? {} : { 'Content-Type': 'application/json' }
   if (chave) headers['X-API-Key'] = chave
-  const resp = await fetch(`${BASE}/api${caminho}`, { method: 'POST', headers, body: JSON.stringify(dados) })
+  const resp = await fetch(`${BASE}/api${caminho}`, { method: metodo, headers, body: dados === undefined ? undefined : JSON.stringify(dados) })
   if (!resp.ok) {
     let detalhe = `Erro ${resp.status} em ${BASE}/api${caminho}`
     try {
@@ -39,7 +39,7 @@ async function post(caminho, dados) {
     erro.status = resp.status
     throw erro
   }
-  return resp.json()
+  return resp.status === 204 ? null : resp.json()
 }
 
 const apiReal = {
@@ -53,7 +53,9 @@ const apiReal = {
   times: (limitePorTime = 100) => get('/times', { limite_por_time: limitePorTime }),
   tratativas: (status) => get('/tratativas', status ? { status } : undefined),
   tratativasCliente: (id) => get(`/clientes/${id}/tratativas`),
-  criarTratativa: (id, dados) => post(`/clientes/${id}/tratativas`, dados),
+  criarTratativa: (id, dados) => enviar('POST', `/clientes/${id}/tratativas`, dados),
+  editarTratativa: (tid, dados) => enviar('PUT', `/tratativas/${tid}`, dados),
+  apagarTratativa: (tid) => enviar('DELETE', `/tratativas/${tid}`),
 }
 
 // Os mocks só são carregados (import dinâmico) quando o modo mock está ligado: não pesam no build normal.
@@ -72,6 +74,9 @@ const lerLocais = () => {
 }
 const guardarLocal = (tratativa) => {
   try { localStorage.setItem(CHAVE_LOCAL, JSON.stringify([...lerLocais().filter((t) => t.id !== tratativa.id), tratativa])) } catch { /* sem armazenamento */ }
+}
+const removerLocal = (tid) => {
+  try { localStorage.setItem(CHAVE_LOCAL, JSON.stringify(lerLocais().filter((t) => t.id !== tid))) } catch { /* sem armazenamento */ }
 }
 const juntar = (resposta, locais) => {
   const ids = new Set((resposta.itens ?? []).map((t) => t.id))
@@ -93,5 +98,26 @@ export const api = {
     const resposta = await base.criarTratativa(id, dados)
     guardarLocal(resposta.tratativa)
     return resposta
+  },
+  // Editar e apagar valem também para a cópia deste navegador. Se a API não tiver a tratativa (404: ela foi
+  // guardada só na memória de uma instância que já foi descartada), a mudança vale só aqui, sem erro.
+  editarTratativa: async (tratativa, dados) => {
+    const agora = new Date().toISOString().slice(0, 19) + '+00:00'
+    let editada = { ...tratativa, ...dados, atualizada_em: agora }
+    try {
+      editada = (await base.editarTratativa(tratativa.id, dados)).tratativa
+    } catch (erro) {
+      if (erro.status !== 404) throw erro
+    }
+    guardarLocal(editada)
+    return editada
+  },
+  apagarTratativa: async (tratativa) => {
+    try {
+      await base.apagarTratativa(tratativa.id)
+    } catch (erro) {
+      if (erro.status !== 404) throw erro
+    }
+    removerLocal(tratativa.id)
   },
 }

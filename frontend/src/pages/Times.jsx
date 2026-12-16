@@ -25,6 +25,10 @@ export default function Times() {
   const [salvando, setSalvando] = useState(false)
   const [erroSalvamento, setErroSalvamento] = useState('')
   const [formulario, setFormulario] = useState({ acao: '', responsavel: '', status: 'aberta', observacao: '' })
+  // Ordem de cada coluna: pendentes (sem tratativa) primeiro, por padrão. Dentro de cada grupo, maior receita primeiro.
+  const [ordem, setOrdem] = useState({})
+  const tratativaDe = (clienteId) => tratativas[clienteId]
+    ?? tratativasExistentes.dados?.itens.findLast((item) => item.cliente_id === clienteId)
 
   const abrir = (cliente) => {
     setSelecionado(cliente)
@@ -94,7 +98,7 @@ export default function Times() {
       <section>
         <p className="text-sm text-cyan-300">Fila operacional</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight">O que cada time deve fazer hoje</h1>
-        <p className="mt-1 text-sm text-slate-400">Clientes em risco alto ou crítico de cada time, do maior para o menor em receita mensal.</p>
+        <p className="mt-1 text-sm text-slate-400">Clientes em risco alto ou crítico de cada time. Pendentes primeiro e, dentro de cada grupo, do maior para o menor em receita mensal.</p>
       </section>
 
       <section className="cartao flex flex-wrap items-end gap-3 p-4">
@@ -127,16 +131,30 @@ export default function Times() {
 
             const dadosTime = filas.dados.find((item) => item.nome === time)
             const termo = normalizar(busca)
+            const ordemTime = ordem[time] ?? 'pendentes'
             const clientes = (dadosTime?.fila ?? [])
               .filter((cliente) => cliente.nivel === 'crítico' || cliente.nivel === 'alto')
               .filter((cliente) => !termo || normalizar(cliente.nome).includes(termo) || String(cliente.id).includes(termo))
+              .sort((a, b) => {  // sort estável: mantém a ordem por receita dentro de cada grupo
+                const diferenca = Number(Boolean(tratativaDe(a.id))) - Number(Boolean(tratativaDe(b.id)))
+                return ordemTime === 'pendentes' ? diferenca : -diferenca
+              })
+            const pendentes = clientes.filter((cliente) => !tratativaDe(cliente.id)).length
             return (
             <div key={time} className="flex min-h-96 flex-col rounded-xl bg-slate-900/40 ring-1 ring-white/10 xl:min-h-0 xl:self-stretch">
               <div className="border-b border-white/10 px-4 py-3">
                 <p className="font-medium">{time}</p>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  {clientes.length} {clientes.length === 1 ? 'cliente priorizado' : 'clientes priorizados'}
-                </p>
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs text-slate-500">
+                    {clientes.length} {clientes.length === 1 ? 'cliente' : 'clientes'} · {pendentes} {pendentes === 1 ? 'pendente' : 'pendentes'}
+                  </p>
+                  <select value={ordemTime} onChange={(e) => setOrdem((atuais) => ({ ...atuais, [time]: e.target.value }))}
+                          aria-label={`Ordem da coluna ${time}`}
+                          className="rounded-md bg-slate-950 px-2 py-1 text-xs text-slate-300 ring-1 ring-white/10">
+                    <option value="pendentes">Pendentes primeiro</option>
+                    <option value="tratados">Com tratativa primeiro</option>
+                  </select>
+                </div>
               </div>
               <div className="kanban-scroll space-y-3 overflow-y-scroll p-3 xl:min-h-0 xl:flex-1">
                 {clientes.length === 0 && (
@@ -160,8 +178,7 @@ export default function Times() {
                     </div>
                     <div className="mt-3 flex items-center justify-between">
                       {(() => {
-                        const registrada = tratativas[cliente.id]
-                          ?? tratativasExistentes.dados?.itens.findLast((item) => item.cliente_id === cliente.id)
+                        const registrada = tratativaDe(cliente.id)
                         return registrada
                           ? <span className="rounded bg-cyan-400/15 px-2 py-1 text-xs text-cyan-300">Tratativa: {capitalizar(registrada.status)}</span>
                           : <span className="text-xs text-slate-500">Sem tratativa</span>
