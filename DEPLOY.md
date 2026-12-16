@@ -60,7 +60,22 @@ protegida por login da Vercel (*Deployment Protection*) e responder 401.
    - em *Times*, "Registrar ação" salva (só com a chave configurada);
    - `/apresentacao/1` abre os slides (setas para navegar, **F** para tela cheia).
 
-### Reserva para o dia da apresentação (recomendado)
+## 3. Tratativas guardadas de verdade (opcional, ~3 minutos)
+
+Sem banco, o back guarda as tratativas na memória da função, e a Vercel descarta essa memória de tempos em tempos
+(o site ainda guarda uma cópia no navegador de quem registrou). Para guardar para todo mundo:
+
+1. No projeto do **back** na Vercel: aba **Storage** → **Create Database** (ou *Browse Marketplace*) →
+   **Upstash for Redis** → plano gratuito → crie e **conecte ao projeto do back**.
+2. A Vercel cria sozinha as variáveis `KV_REST_API_URL` e `KV_REST_API_TOKEN` (o back também aceita
+   `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN`). Não precisa copiar nada.
+3. **Redeploy do back.**
+4. **Teste:** `https://<back>/api/tratativas` deve responder com `"persistente": true`.
+
+Para limpar as tratativas de teste antes da apresentação: no painel do Upstash (Data Browser), apague a chave
+`canudo:tratativas`. Sem Redis, basta um Redeploy do back (e, no navegador, limpar os dados do site).
+
+## 4. Reserva para o dia da apresentação (recomendado)
 
 Um **terceiro projeto**, igual ao do front (ex.: `canudo-demo`), com `VITE_USE_MOCK=true` no lugar de
 `VITE_API_URL`. Ele usa os dados de exemplo embutidos e funciona mesmo se a API cair. Deixe aberto numa aba.
@@ -82,7 +97,7 @@ npm install && npm run build && npm run preview      # http://localhost:4173/apr
 | Front mostra "Não foi possível falar com a API" e o console (F12) fala em **CORS** | `ALLOWED_ORIGINS` sem a URL exata do front (atenção a `https://` e à barra no final) | Corrigir e fazer **Redeploy** do back |
 | "Registrar ação" responde **503** | `WRITE_API_KEY` ausente no back | Configurar e fazer Redeploy do back |
 | "Registrar ação" responde **401** | chave do front diferente da do back, ou ausente | Igualar `VITE_WRITE_API_KEY` e `WRITE_API_KEY`; Redeploy dos dois |
-| Tratativa registrada some depois de um tempo | o back guarda tratativas só em memória; cada instância da Vercel tem a sua | Esperado no protótipo (ver `backend/README.md`) |
+| Tratativa registrada some em outro navegador | back sem banco: guarda só na memória da função | Ligar o Redis (seção 3) |
 | API responde **401** ou abre login da Vercel | *Deployment Protection* na URL usada | Usar a URL de produção, ou desligar em *Settings → Deployment Protection* |
 | Build do back falha procurando o app | Root Directory errado | Conferir que é `backend` |
 | Build do front falha por versão do Node | Node antigo | *Settings → General → Node.js Version*: 22.x |

@@ -61,4 +61,37 @@ const apiMockPreguicoso = Object.fromEntries(
   Object.keys(apiReal).map((nome) => [nome, async (...args) => (await import('../mocks/apiMock.js')).apiMock[nome](...args)]),
 )
 
-export const api = USANDO_MOCK ? apiMockPreguicoso : apiReal
+const base = USANDO_MOCK ? apiMockPreguicoso : apiReal
+
+// Tratativas: além da API, cada tratativa salva fica guardada neste navegador. Assim ela não some ao recarregar
+// a página, mesmo quando a API não tem banco configurado (na Vercel, a memória da função é descartada).
+// Com o Redis ligado no backend, a API já devolve tudo e as cópias locais só são somadas sem repetir (mesmo id).
+const CHAVE_LOCAL = 'canudo:tratativas'
+const lerLocais = () => {
+  try { return JSON.parse(localStorage.getItem(CHAVE_LOCAL) ?? '[]') } catch { return [] }
+}
+const guardarLocal = (tratativa) => {
+  try { localStorage.setItem(CHAVE_LOCAL, JSON.stringify([...lerLocais().filter((t) => t.id !== tratativa.id), tratativa])) } catch { /* sem armazenamento */ }
+}
+const juntar = (resposta, locais) => {
+  const ids = new Set((resposta.itens ?? []).map((t) => t.id))
+  return { ...resposta, itens: [...(resposta.itens ?? []), ...locais.filter((t) => !ids.has(t.id))] }
+}
+const semApi = { itens: [] }
+
+export const api = {
+  ...base,
+  tratativas: async (status) => juntar(
+    await base.tratativas(status).catch(() => semApi),
+    lerLocais().filter((t) => !status || t.status === status),
+  ),
+  tratativasCliente: async (id) => juntar(
+    await base.tratativasCliente(id).catch(() => semApi),
+    lerLocais().filter((t) => t.cliente_id === Number(id)),
+  ),
+  criarTratativa: async (id, dados) => {
+    const resposta = await base.criarTratativa(id, dados)
+    guardarLocal(resposta.tratativa)
+    return resposta
+  },
+}

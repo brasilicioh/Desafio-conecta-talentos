@@ -31,6 +31,11 @@ function Capa() {
         </div>
       </div>
       <p className="relative mt-14 max-w-[1200px] text-[40px] leading-tight text-cyan-300">{MARCA.slogan}</p>
+      <p className="relative mt-6 text-[26px] text-slate-400">
+        {MARCA.letras.map(([l, resto], i) => (
+          <span key={l}><b className="text-cyan-400">{l}</b>{resto}{i < MARCA.letras.length - 2 ? ', ' : i === MARCA.letras.length - 2 ? ' e ' : ''}</span>
+        ))}
+      </p>
       </div>
       <div className="relative mb-[64px] flex items-end justify-between text-[24px] text-slate-400">
         <span>
@@ -90,7 +95,7 @@ function Ideia() {
     ['Quem faz?', 'Time responsável: Suporte/NOC, Suporte, Financeiro ou Comercial.'],
   ]
   return (
-    <Slide sobretitulo="Nossa ideia" titulo="De reativo para preventivo: olhar todo cliente, todo mês, 90 dias à frente">
+    <Slide sobretitulo="Nossa solução" titulo="De reativo para preventivo: olhar todo cliente, todo mês, 90 dias à frente">
       <div className="grid grid-cols-4 items-start gap-6">
         {itens.map(([t, x], i) => <Cartao key={t} titulo={t} destaque={i === 0}>{x}</Cartao>)}
       </div>
@@ -99,25 +104,9 @@ function Ideia() {
   )
 }
 
-function Nome() {
-  return (
-    <Slide sobretitulo="Por que Canudo?" titulo="Um canudo puxa para um só ponto o que está espalhado. E cada letra é um sinal que cruzamos.">
-      <div className="grid flex-1 grid-cols-6 gap-5">
-        {MARCA.letras.map(([l, resto, fonte]) => (
-          <div key={l} className="flex flex-col rounded-3xl bg-slate-900/80 p-6 ring-1 ring-white/10">
-            <p className="text-[110px] font-semibold leading-none text-cyan-400">{l}</p>
-            <p className="mt-2 text-[28px] font-semibold">{l}{resto}</p>
-            <p className="mt-3 text-[20px] leading-snug text-slate-400">{fonte}</p>
-          </div>
-        ))}
-      </div>
-    </Slide>
-  )
-}
-
 function Dados() {
   return (
-    <Slide sobretitulo="Os dados" titulo={`3 sistemas, 8 tabelas, ${D.BASE.registros} registros, 2 anos de histórico`}>
+    <Slide sobretitulo="Os dados" titulo={`Três sistemas (Bitrix24, Omie e Zabbix): 8 tabelas e ${D.BASE.registros} registros em 2 anos`}>
       <div className="grid flex-1 grid-cols-[1.3fr_1fr] gap-12">
         <Tabela tamanho="text-[22px]" colunas={['Tabela', 'Sistema', 'Linhas']}
                 linhas={D.BASE.tabelas.map((t) => [t.arquivo, t.sistema, <span className="tabular-nums">{t.linhas}</span>])} />
@@ -164,14 +153,14 @@ function ComoFunciona() {
         { titulo: 'Fotografias', texto: `${D.MODELO.datas} datas · ${D.MODELO.linhasTreino} linhas · só o que se sabia em cada dia` },
         { titulo: 'Sinais', texto: `${D.MODELO.variaveis} variáveis em 5 famílias: rede, atendimento, financeiro, contrato, perfil` },
         { titulo: 'Modelo', texto: `Ensemble ${D.MODELO.algoritmos.join(' + ')}: média dos rankings, calibrada` },
-        { titulo: 'Explicação', texto: 'SHAP por família → motivo, frases, ação e time' },
+        { titulo: 'Explicação', texto: 'Quanto cada grupo de sinais pesou na nota do cliente (SHAP) → motivo, frases, ação e time' },
       ]} />
       <div className="mt-10 grid flex-1 grid-cols-[1fr_1fr] gap-12">
         <div>
           <p className="mb-5 text-[22px] uppercase tracking-wider text-slate-400">Peso de cada família no modelo</p>
           <Barras itens={D.MODELO.familias.map((f) => ({ rotulo: f.rotulo, valor: f.valor, texto: `${f.valor}%` }))} largura="w-[300px]" />
         </div>
-        <Cartao titulo="Por que florestas?">Só {D.MODELO.clientesComPedido} clientes pediram cancelamento. O boosting corrige caso a caso e decora esses poucos exemplos; a floresta tira a média de centenas de árvores independentes (bagging) e erra menos. Rede neural também decorou: ficou entre os piores.</Cartao>
+        <Cartao titulo="Por que florestas?">Só {D.MODELO.clientesComPedido} clientes pediram cancelamento. Com tão poucos casos, a média de centenas de árvores independentes erra menos que o boosting e a rede neural, que decoram os exemplos.</Cartao>
       </div>
     </Slide>
   )
@@ -180,29 +169,40 @@ function ComoFunciona() {
 function Mapa() {
   const m = D.MAPA
   return (
-    <Slide sobretitulo="Como a IA funciona" titulo="Como escolhemos o algoritmo: o mapa do scikit-learn, etapa por etapa">
-      <div className="grid flex-1 grid-cols-[1.5fr_1fr] gap-12">
-        <Tabela tamanho="text-[24px]" colunas={['Etapa do mapa', 'Acertos no top 10%', 'Resultado']}
+    <Slide sobretitulo="Como a IA funciona" titulo="Como escolhemos o algoritmo: o mapa oficial do scikit-learn, etapa por etapa">
+      <div className="grid flex-1 grid-cols-[1.25fr_1fr] gap-10">
+        <div className="flex flex-col">
+          <div className="rounded-2xl bg-white p-3">
+            <img src="/mapa-scikit-learn.svg" alt="Trecho de classificação do mapa Choosing the right estimator, do scikit-learn" className="w-full" />
+          </div>
+          <p className="mt-3 text-[18px] text-slate-400">
+            Trecho de classificação do mapa "Choosing the right estimator" (scikit-learn, licença BSD):{' '}
+            <a href="https://scikit-learn.org/stable/machine_learning_map.html" target="_blank" rel="noreferrer"
+               className="text-cyan-300 underline decoration-cyan-300/40 underline-offset-4 hover:decoration-cyan-300">
+              scikit-learn.org/stable/machine_learning_map.html
+            </a>
+          </p>
+          <p className="mt-4 text-[22px] leading-snug text-slate-300">
+            Escolha feita em 6 datas do passado; as 4 últimas ficaram guardadas para conferir no fim: <b className="text-cyan-300">{D.RESULTADOS.confirmacao.v6}</b> acertos contra {D.RESULTADOS.confirmacao.v5} do v5.
+          </p>
+        </div>
+        <Tabela tamanho="text-[21px]" colunas={['Testamos cada etapa', 'Acertos*', '']}
                 linhas={m.etapas.map((e) => [
                   e.destaque ? <b className="text-cyan-300">{e.etapa}</b> : e.etapa,
                   e.destaque ? <b className="text-cyan-300">{e.acertos}</b> : e.acertos,
                   e.destaque ? <b className="text-cyan-300">{e.veredito}</b> : <span className="text-slate-400">{e.veredito}</span>,
                 ])} />
-        <div className="space-y-6">
-          <Cartao destaque titulo="Método, não moda">Seguimos o guia oficial "Choosing the right estimator" e medimos um modelo de cada etapa no mesmo teste no passado. Referência: v5 com <b>{m.referenciaV5}</b> acertos.</Cartao>
-          <Cartao titulo="Sem olhar a prova">{D.MODELO.configuracoes} configurações comparadas em 6 datas; as 4 últimas ficaram guardadas para confirmar no fim: <b>{D.RESULTADOS.confirmacao.v6}</b> acertos contra {D.RESULTADOS.confirmacao.v5} do v5.</Cartao>
-        </div>
       </div>
+      <p className="mt-2 text-right text-[16px] text-slate-500">* pedidos no top 10% da lista, período de escolha. Referência: modelo anterior (v5) com {m.referenciaV5}.</p>
     </Slide>
   )
 }
-
 function Acoes() {
   return (
     <Slide sobretitulo="Do risco à ação" titulo="Cada motivo vira uma ação e um time responsável">
       <Tabela tamanho="text-[25px]" colunas={['Motivo', 'Time', 'Ação sugerida']}
               linhas={D.ACOES.map((a) => [<b>{a.motivo}</b>, <span className="text-cyan-300">{a.time}</span>, a.acao])} />
-      <p className="mt-8 text-[24px] text-slate-400">O texto cita o número do próprio cliente só quando ele está ao menos 50% pior que a mediana. Ex.: "{D.EXEMPLO_FRASE}".</p>
+      <p className="mt-8 text-[24px] text-slate-400">A ação é uma regra do negócio por motivo (editável sem retreinar o modelo) e um ponto de partida: o time ajusta e registra o que fez. O que muda por cliente são os números citados, ex.: "{D.EXEMPLO_FRASE}".</p>
     </Slide>
   )
 }
@@ -240,23 +240,6 @@ function Resultados() {
   )
 }
 
-function Exemplo() {
-  return (
-    <Slide sobretitulo="Funciona?" titulo='"Se tivéssemos rodado em 25/05/2026"'>
-      <div className="grid flex-1 grid-cols-[1.4fr_1fr] gap-12">
-        <Tabela tamanho="text-[23px]" colunas={['Cliente', 'O que aconteceu depois', 'v4', 'v5', 'v6']}
-                linhas={D.RESULTADOS.exemplo.map((e) => [e.cliente, e.fato, <span className="text-slate-500">{e.v4}</span>, <span className="text-slate-400">{e.v5}</span>, <b className="text-cyan-300">{e.v6}</b>])} />
-        <Cartao destaque titulo="Validação na data de corte">
-          Os <b>{D.VALIDACAO.pedidosAbertos} clientes</b> que já tinham pedido aberto em 31/08 estão em <b>alto ou crítico</b>. E o motivo bate com o declarado:
-          {D.VALIDACAO.casos.map((c) => (
-            <span key={c.cliente} className="mt-3 block text-[24px] text-slate-300">{c.cliente} · sistema: {c.sistema} · cliente: {c.cliente_disse}</span>
-          ))}
-        </Cartao>
-      </div>
-    </Slide>
-  )
-}
-
 function Hoje() {
   const { dados } = useApi(api.resumo)
   const r = dados ?? D.HOJE // ao vivo da API; HOJE (dados.js) só se a API falhar
@@ -275,6 +258,10 @@ function Hoje() {
           <p className="mb-6 text-[22px] uppercase tracking-wider text-slate-400">Por que estão em risco (clientes · receita/mês)</p>
           <Barras itens={r.por_motivo.map((m) => ({ rotulo: m.nome, valor: m.clientes, texto: `${m.clientes} · ${brlCompacto(m.receita_mensal)}` }))} largura="w-[340px]" larguraTexto="w-[250px]" />
           <p className="mt-8 text-[24px] text-slate-300">Suporte e NOC (atendimento + rede) têm nas mãos <b className="text-cyan-300">{pct(receitaSuporte / r.receita_em_risco)}</b> da receita em risco.</p>
+          <Cartao destaque titulo="Prova na data de corte" className="mt-6 !p-6 [&>div]:!text-[22px]">
+            Os <b>{D.VALIDACAO.pedidosAbertos} clientes</b> que já tinham pedido cancelamento em 31/08 estão em alto ou crítico, e o motivo bate:{' '}
+            {D.VALIDACAO.casos.map((c) => `${c.cliente} (sistema: ${c.sistema}; cliente: ${c.cliente_disse})`).join(' · ')}.
+          </Cartao>
         </div>
       </div>
     </Slide>
@@ -394,63 +381,49 @@ function Obrigado() {
           {MARCA.integrantes.map((i) => `${i.nome} (${i.papel})`).join(' · ')}
         </p>
       )}
-      <p className="relative mt-3 text-[22px] text-slate-500">github.com/brasilicioh/Desafio-conecta-talentos</p>
+      <p className="relative mt-8 text-[30px] text-cyan-300">{MARCA.site}</p>
+      <p className="relative mt-2 text-[22px] text-slate-500">{MARCA.repositorio}</p>
     </div>
   )
 }
 
-function Mudancas() {
-  return (
-    <Slide sobretitulo="Apêndice · Modelo" titulo="O que gerou a melhora (cada mudança testada sozinha)">
-      <Tabela tamanho="text-[26px]" colunas={['Mudança', 'Efeito no teste no passado']}
-              linhas={D.RESULTADOS.mudancas.map((m) => [m.mudanca, <span className="text-cyan-300">{m.efeito}</span>])} />
-      <p className="mt-8 text-[24px] text-slate-400">Hipóteses rejeitadas: reduzir para 19 variáveis nos boostings; 14 variáveis novas (tendência de 30 dias, quedas concentradas num ponto, horas fora do ar); peso maior para datas recentes. Nenhuma melhorou o ranking.</p>
-    </Slide>
-  )
-}
-
+// Roteiro para ~10 minutos (tempos nas notas). Versão curta (~6 min): pule 3, 7, 14, 15 e 16.
 export const SLIDES = [
   { id: 'capa', titulo: 'Capa', secao: '1', Conteudo: Capa,
-    notas: 'Apresentar a equipe Canudos e o produto Canudo. Uma frase: cruzamos os sinais espalhados para antecipar o cancelamento.' },
+    notas: '(20 s) Somos a equipe Canudos e este é o Canudo. Cada letra é uma fonte de sinal que cruzamos.' },
   { id: 'problema', titulo: 'O problema', secao: '2', Conteudo: Problema,
-    notas: 'Contar a dor com as palavras do desafio: hoje o grupo é reativo. Citar os três sistemas.' },
+    notas: '(40 s) Hoje o grupo só descobre que o cliente quer sair quando o pedido chega. Os sinais existem antes, mas estão espalhados em três sistemas e ninguém cruza a tempo.' },
   { id: 'custo', titulo: 'O custo', secao: '5 (Cancelamentos)', Conteudo: Custo,
-    notas: 'R$ 926,6 mil/mês somados nos pedidos, R$ 11,1 mi/ano. Instabilidade é o motivo evitável que mais custa. B2B perde 3x mais contratos.' },
-  { id: 'ideia', titulo: 'Nossa ideia', secao: '3', Conteudo: Ideia,
-    notas: 'Quatro perguntas: quem, por quê, o que fazer, quem faz. 90 dias é o horizonte que o desafio pede.' },
-  { id: 'nome', titulo: 'Por que Canudo?', secao: '—', Conteudo: Nome,
-    notas: 'O nome vem da equipe e é uma sigla: cada letra é uma fonte de sinal que cruzamos.' },
+    notas: '(30 s) R$ 11,1 mi por ano em receita perdida nos pedidos. Instabilidade é o motivo evitável que mais custa.' },
+  { id: 'ideia', titulo: 'Nossa solução', secao: '3', Conteudo: Ideia,
+    notas: '(30 s) Todo mês, para cada cliente: quem está em risco nos próximos 90 dias, por quê, o que fazer e qual time faz.' },
   { id: 'dados', titulo: 'Os dados', secao: '4', Conteudo: Dados,
-    notas: 'Base fictícia no formato real. Destacar as armadilhas: mostram que a integração foi pensada.' },
+    notas: '(30 s) Bitrix24 (CRM: clientes, pontos, chamados, faturamento, pedidos), Omie (financeiro: títulos) e Zabbix (monitoramento: quedas). Tratamos as armadilhas: datas em 3 formatos, pares do Zabbix, ligação pelo CNPJ.' },
   { id: 'sinais', titulo: 'Sinais por motivo', secao: '6.1', Conteudo: Sinais,
-    notas: 'Ler a linha da instabilidade (3x quedas, 6x fora do SLA, 8x repetidos) e a de preço (76% com atraso).' },
+    notas: '(30 s) Cada motivo deixa um rastro diferente. Instabilidade: quedas e chamados fora do SLA. Preço: atraso no pagamento.' },
   { id: 'achados', titulo: 'Três achados', secao: '6.2 a 6.4', Conteudo: Achados,
-    notas: 'Um terço é imprevisível, e dizemos isso abertamente. Pedido parcial é alarme. B2B 3x.' },
+    notas: '(30 s) Um terço dos pedidos é encerramento de unidade, sem sinal: dizemos isso abertamente. Quem já cancelou um ponto tem 8x mais chance de pedir de novo.' },
   { id: 'como-funciona', titulo: 'Como a IA funciona', secao: '7 e 8', Conteudo: ComoFunciona,
-    notas: 'Fotografias mensais sem olhar o futuro; Random Forest + Extra Trees + regressão logística; SHAP para explicar. Por que florestas: poucos casos, a média de muitas árvores decora menos.' },
+    notas: '(45 s) Uma fotografia de cada cliente por mês, só com o que se sabia naquele dia. O modelo aprende com o que aconteceu depois. Três modelos votam juntos. Para cada cliente, medimos quanto cada grupo de sinais pesou: isso vira o motivo.' },
   { id: 'mapa', titulo: 'Como escolhemos o algoritmo', secao: '8', Conteudo: Mapa,
-    notas: 'Ponto de skill, sem aprofundar: seguimos o mapa oficial do scikit-learn e medimos cada etapa. Ensembles venceram. Escolha feita em 6 datas e confirmada nas 4 guardadas.' },
-  { id: 'acoes', titulo: 'Do risco à ação', secao: '12', Conteudo: Acoes,
-    notas: 'Mostrar que cada time sabe o que fazer. As regras são editáveis pelo negócio, sem retreinar.' },
+    notas: '(30 s) Não escolhemos por moda: seguimos o mapa oficial do scikit-learn e testamos cada etapa no mesmo teste. As florestas venceram. E a escolha foi confirmada num período que ficou guardado.' },
   { id: 'resultados', titulo: 'Resultados', secao: '9', Conteudo: Resultados,
-    notas: '40% → 49% → 62% no top 10%. +15 pedidos sobre o v5, IC95% +1 a +27. Lift ~6x, 60% da receita perdida no topo. Falar dos ~4 em 10 que escapam antes que perguntem.' },
-  { id: 'exemplo', titulo: 'Exemplo 25/05', secao: '9 (exemplo)', Conteudo: Exemplo,
-    notas: '4658 era invisível no v4 e ficou em 2º no v6; 2480 e 6366 subiram muito. Nenhuma versão vence caso a caso: o ganho aparece na soma das 10 datas. Os 4 pedidos abertos estão em alto ou crítico, e o motivo bate.' },
+    notas: '(45 s) Testamos no passado: dos pedidos que aconteceram, 62% estavam nos 10% do topo da nossa lista (a primeira versão pegava 40%). +15 pedidos sobre a versão anterior, com intervalo de confiança. 60% da receita perdida estava no topo. E 4 em 10 ainda escapam: parte não deixa sinal.' },
   { id: 'hoje', titulo: 'Hoje (31/08/2026)', secao: '10', Conteudo: Hoje,
-    notas: 'Números ao vivo da API (ou do fallback). 92 clientes, R$ 1,02 mi/mês. Suporte e NOC têm 2/3 da receita em risco.' },
+    notas: '(30 s) Números ao vivo da API. R$ 1 mi por mês em 92 clientes. Suporte e NOC têm dois terços da receita em risco. Os 4 clientes que já pediram cancelamento estão em alto ou crítico, e o motivo bate.' },
+  { id: 'acoes', titulo: 'Do risco à ação', secao: '12', Conteudo: Acoes,
+    notas: '(20 s) Cada motivo vira uma ação e um time. A ação é um ponto de partida; o time decide e registra o que fez.' },
   { id: 'demo', titulo: 'Demonstração', secao: '11 e 13', Conteudo: Demo,
-    notas: 'Painel → filtrar por rede → cliente 1282 (gráfico, ponto cancelado em maio) → 4706 (pedido aberto). Voltar pelo botão "Voltar à apresentação".' },
+    notas: '(2–3 min) Painel → filtrar por rede → cliente 1282 (gráfico, pedido de cancelamento de um ponto em maio) → Registrar tratativa → Times (fila por receita). Voltar pelo botão "Voltar à apresentação".' },
   { id: 'arquitetura', titulo: 'Arquitetura e integração', secao: '14 e 15', Conteudo: Arquitetura,
-    notas: 'Três projetos independentes. A camada de fontes da API troca as planilhas pelas APIs reais sem mudar telas.' },
+    notas: '(30 s) Três projetos independentes. Hoje lê as planilhas; a API já tem a camada para trocar pelas APIs reais do Bitrix24, Omie e Zabbix sem mudar as telas.' },
   { id: 'etica', titulo: 'LGPD, ética e limites', secao: '16', Conteudo: Etica,
-    notas: 'Minimização de dados, decisão humana, cuidado com viés, limites do modelo.' },
+    notas: '(20 s) Dados fictícios, sem CNPJ nem contatos na API. O sistema sugere; quem decide é a pessoa do time.' },
   { id: 'processo', titulo: 'Processo criativo', secao: '17', Conteudo: Processo,
-    notas: 'Exigido no regulamento. Duas viradas: primeiro a formulação (v5), depois o algoritmo escolhido com método (v6).' },
+    notas: '(30 s) Exigido no regulamento. Duas viradas: primeiro a pergunta certa (90 dias, rótulo limpo), depois o algoritmo escolhido com método.' },
   { id: 'impacto', titulo: 'Impacto e próximos passos', secao: '19', Conteudo: Impacto,
-    notas: 'Estimativa, não promessa: deixar a premissa explícita. Fechar o ciclo medindo a retenção.' },
+    notas: '(20 s) Estimativa, não promessa. Próximo passo: medir a retenção de quem recebeu ação.' },
   { id: 'referencias', titulo: 'Benchmarks e referências', secao: '18', Conteudo: Referencias,
-    notas: 'Exigido no regulamento. Diferencial em relação ao health score tradicional: aprendido dos dados e com ação.' },
-  { id: 'obrigado', titulo: 'Obrigado', secao: '—', Conteudo: Obrigado, notas: 'Abrir para perguntas. Usar o apêndice e o guia (seção 20) para respostas.' },
-  { id: 'mudancas', titulo: 'Apêndice: o que mudou no modelo', secao: '9', Conteudo: Mudancas, apendice: true,
-    notas: 'Usar se perguntarem o que mudou entre as versões ou se houve teste de hipóteses.' },
+    notas: '(15 s) Exigido no regulamento. Diferença para o health score tradicional: aprendido dos dados e com motivo e ação.' },
+  { id: 'obrigado', titulo: 'Obrigado', secao: '—', Conteudo: Obrigado, notas: 'Abrir para perguntas. Respostas prontas no APRESENTACAO.md, seção 20.' },
 ]

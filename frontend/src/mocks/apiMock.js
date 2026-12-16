@@ -16,7 +16,8 @@ export const apiMock = {
       .filter((c) => !motivo || c.motivo === motivo)
       .filter((c) => !time || c.time_responsavel === time)
       .filter((c) => !segmento || c.segmento === segmento)
-      .filter((c) => !busca || c.nome.toLowerCase().includes(busca.toLowerCase()))
+      .filter((c) => !busca || c.nome.toLowerCase().includes(busca.trim().toLowerCase())
+        || (c.municipio ?? '').toLowerCase().includes(busca.trim().toLowerCase()) || String(c.id).startsWith(busca.trim()))
       .sort((a, b) => b[chave] - a[chave])
     return atraso({ total: itens.length, itens: itens.slice(offset, offset + limite) })
   },
@@ -28,7 +29,7 @@ export const apiMock = {
       const itens = dados.clientes
         .filter((cliente) => cliente.time_responsavel === time)
         .filter((cliente) => cliente.nivel === 'crítico' || cliente.nivel === 'alto')
-        .sort((a, b) => b.perda_esperada_anual - a.perda_esperada_anual)
+        .sort((a, b) => b.receita_mensal - a.receita_mensal)
       return {
         nome: time,
         clientes: itens.length,

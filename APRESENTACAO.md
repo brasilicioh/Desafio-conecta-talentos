@@ -455,32 +455,49 @@ R$ 1,02 mi por mês).
 As regras ficam num arquivo de configuração (`ia/scripts/explicacoes.py`): o time de negócio pode mudar textos e
 ações sem retreinar o modelo.
 
+A ação é um **ponto de partida**, não uma ordem: o formulário de tratativa já vem com ela preenchida e a pessoa do
+time ajusta antes de salvar. Ela é a mesma para todos os clientes do mesmo motivo; o que muda por cliente são as
+frases com os números dele. Evolução natural: ações por sinal específico (ex.: muitas horas fora do ar → visita
+técnica; muitas quedas curtas → troca de equipamento) e medir qual ação retém mais.
+
 ---
 
 ## 13. O produto e o roteiro da demo
 
-**Apresentação:** `/apresentacao/1` no site, com 22 slides (21 + 1 de apêndice) e a demo integrada (botão "Voltar à apresentação").
+**Apresentação:** `https://canudo-rho.vercel.app/apresentacao/1`, com 19 slides (~10 minutos) e a demo integrada (botão "Voltar à apresentação").
 Teclas: setas, F (tela cheia), N (notas), G (visão geral). PDF: `/apresentacao?imprimir=1` → Ctrl+P.
 
-**Telas atuais (tema escuro):**
-- **Painel:** receita em risco, clientes em risco, perda esperada e pedidos abertos; distribuição por motivo e por
-  time (clicáveis, viram filtro); lista com score, nível, motivo, explicação, time e receita; filtros, busca e
-  ordenação por risco, perda esperada ou receita.
-- **Cliente 360:** score e probabilidade, motivo e fatores, ação + time, gráficos mensais (quedas, chamados, fora do
-  SLA, títulos atrasados), chamados, quedas, títulos e pedidos recentes, e dados do contrato.
-- **Visão geral** (página inicial): os números de abertura e onde agir.
-- **Times:** fila de cada time (Suporte/NOC, Suporte, Financeiro + Comercial, Comercial) com o botão
-  **"Registrar ação"**, que grava uma tratativa (ação, responsável, status). No protótipo as tratativas ficam só na
-  memória da API.
-- **Como funciona:** o caminho do sinal à ação, a validação v4 → v5 → v6, os limites e a LGPD.
+**Telas atuais (tema escuro), em `https://canudo-rho.vercel.app`:**
+- **Visão geral** (página inicial): receita em risco, clientes em risco, perda esperada, pedidos já abertos, motivos,
+  times e os 5 clientes com maior perda esperada.
+- **Clientes:** os mesmos números, gráficos por motivo e por time (clicáveis, viram filtro), filtros por nível, busca
+  por **nome, município ou ID**, ordenação (risco, perda esperada ou receita) e **paginação de 50 em 50**. Os filtros
+  ficam no endereço: abrir um cliente e clicar em "← Voltar aos clientes" traz a lista exatamente como estava.
+- **Cliente 360:** nota e probabilidade, motivo e frases com os números do cliente, ação + time, **tratativas**
+  (registrar o que foi feito), gráficos de 24 meses (quedas, chamados fora do SLA, títulos atrasados) com uma linha
+  tracejada no mês de cada **pedido de cancelamento**, linha do tempo unificada (Bitrix24, Zabbix, Omie, pedidos) e
+  dados do contrato.
+- **Times:** uma coluna por time (Suporte / NOC, Suporte, Financeiro + Comercial, Comercial) com os clientes em alto
+  ou crítico, **do maior para o menor em receita mensal**, e o botão **"Registrar ação"**. Depois de registrar, o
+  cartão mostra "Tratativa: Aberta / Em andamento / Concluída".
+- **Como funciona:** o caminho do sinal à ação, a validação v4 → v5 → v6 (com o que é "top 10%" e AUC em palavras
+  simples), os limites e a LGPD.
 
-**Roteiro sugerido (3–4 minutos de demo):**
-1. **Painel:** "R$ 1 milhão por mês está em risco. São 92 clientes, e já sabemos por quê e quem deve agir."
+**Tratativas, onde ficam guardadas:** cada tratativa vai para a API e também fica salva no navegador de quem
+registrou, então não some ao recarregar. Para ficarem guardadas para todo mundo (qualquer navegador), basta ligar um
+banco Redis gratuito ao back na Vercel (passo a passo em `DEPLOY.md`); sem ele, a API guarda só na memória, que a
+Vercel descarta de tempos em tempos. Em produção, a tratativa viraria uma tarefa no Bitrix24 (`tasks.task.add`).
+
+**Roteiro sugerido (2–3 minutos de demo):**
+1. **Clientes:** "R$ 1 milhão por mês está em risco. São 92 clientes, e já sabemos por quê e quem deve agir."
 2. Clicar em **"Qualidade da rede"** → a lista filtra.
-3. Abrir o **cliente 1282**: as quedas subindo no gráfico, o ponto cancelado em maio, o faturamento caindo, a ação
-   para o NOC.
-4. Voltar e abrir o **4706**: "ele já pediu cancelamento na semana passada, pelo motivo que o sistema apontou".
-5. Fechar com o **teste no passado**: "teríamos visto 62% dos pedidos com antecedência".
+3. Abrir o **cliente 1282**: as quedas no gráfico, a linha de "pedido de cancelamento" em maio (ele já cancelou um
+   ponto), o faturamento caindo, a ação para o NOC. Clicar em **"Registrar tratativa"** e salvar.
+4. **"← Voltar aos clientes"**: o filtro continua lá. Abrir o **4706**: "ele já pediu cancelamento, pelo motivo que
+   o sistema apontou".
+5. **Times:** "cada time abre o dia com a sua fila, do cliente que mais fatura para o que menos fatura". Mostrar o
+   cartão do 1282 com "Tratativa: Aberta".
+6. Voltar à apresentação pelo botão.
 
 **Plano B:** versão com dados de exemplo (`VITE_USE_MOCK=true`) aberta numa aba, caso a internet ou a API falhem.
 
@@ -691,6 +708,33 @@ crítico.
 É o horizonte pedido no desafio e dá tempo de agir. Prever 30 dias capturava menos pedidos (40% contra 51% no
 teste isolado).
 
+**"O que é o 'top 10%' e o AUC 0,84?"**
+Top 10%: ordenamos os clientes pela nota e pegamos os 10% de cima (a lista de ação, ~92 clientes). Num teste no
+passado, 62 de cada 100 pedidos de cancelamento que aconteceram estavam nessa lista. AUC: sorteando um cliente que
+pediu cancelamento e um que ficou, é a chance de o modelo dar nota maior para o que pediu. 0,5 é chute; 1,0 seria
+perfeito; 0,84 é bom para um problema em que um terço dos casos não deixa sinal.
+
+**"As ações sugeridas são fixas?"**
+Há uma ação padrão por motivo (rede, atendimento, financeiro, contrato), escrita como regra de negócio em
+`ia/scripts/explicacoes.py`: o time muda o texto sem retreinar o modelo. O que muda por cliente são o motivo e as
+frases com os números dele. Não é uma ordem: é um ponto de partida. A pessoa do time ajusta a ação ao registrar a
+tratativa (o formulário já vem preenchido e é editável). Próximo passo natural: ações mais específicas por sinal
+(ex.: rede com muitas horas fora do ar → visita técnica; rede com muitas quedas curtas → troca de equipamento) e
+medir qual ação retém mais.
+
+**"Quem valida o motivo e a ação?"**
+O time do Grupo Interjato que atende o cliente: Suporte, NOC, Financeiro ou Comercial. O sistema sugere; a decisão é
+humana.
+
+**"O que é SHAP?"**
+Um método que, para cada cliente, mede quanto cada sinal empurrou a nota dele para cima ou para baixo (Lundberg e
+Lee, 2017). Somamos esses pesos por grupo de sinais (rede, atendimento, financeiro, contrato, perfil); o grupo que
+mais pesou vira o motivo.
+
+**"A tratativa registrada fica guardada?"**
+Sim: vai para a API e fica salva no navegador. Com o banco Redis ligado no back (gratuito na Vercel), fica guardada
+para todos. Em produção, viraria uma tarefa no Bitrix24.
+
 **"O score é a probabilidade?"**
 Não. O score é a **posição no ranking** (0–100), e a probabilidade é mostrada à parte. Como a taxa base é ~1,4%,
 quase todos os críticos têm probabilidade abaixo de 50% (o top 10% tem média de ~7%, e o nº 1 chega a ~59%); o que
@@ -700,16 +744,35 @@ importa é que eles concentram o risco. A probabilidade é calibrada: a média p
 
 ## 21. Sugestão de roteiro de slides
 
-Ordem atual no site (`/apresentacao/<número>`; tecla **G** mostra todos, **N** mostra as notas de fala):
+A apresentação é do **protótipo** (não é um pitch de investimento): mostrar o problema, como o Canudo resolve, a
+prova de que funciona e o produto rodando. **19 slides, ~10 minutos.** Tempos e falas estão nas notas de cada slide
+(tecla **N**); tecla **G** mostra todos.
 
-1. **Capa** · 2. **O problema** · 3. **O custo** (R$ 11,1 mi/ano) · 4. **Nossa ideia** · 5. **Por que Canudo?**
-6. **Os dados** · 7. **Sinais por motivo** · 8. **Três achados**
-9. **Como a IA funciona** (fotografias, famílias, florestas + logística, por que florestas)
-10. **Como escolhemos o algoritmo** (mapa do scikit-learn, etapa por etapa; seção 8)
-11. **Do risco à ação** · 12. **Resultados** (v4 → v5 → v6, +15 com IC, lift e receita) · 13. **Exemplo 25/05**
-14. **Hoje** (ao vivo da API) · 15. **Demonstração** · 16. **Arquitetura e integração** · 17. **LGPD, ética e limites**
-18. **Processo criativo** · 19. **Impacto e próximos passos** · 20. **Benchmarks e referências** · 21. **Obrigado**
-22. *Apêndice:* o que mudou no modelo, cada mudança testada sozinha
+| # | Slide | Tempo | Ideia central |
+|---|---|---|---|
+| 1 | Capa | 20 s | Canudo: cada letra é uma fonte de sinal (Cruzamento de Atendimento, Notas, Uptime, Débitos e Ocorrências) |
+| 2 | O problema | 40 s | O pedido chega quando a decisão já foi tomada; os sinais estão espalhados |
+| 3 | O custo | 30 s | R$ 11,1 mi/ano perdidos; instabilidade é o motivo evitável que mais custa |
+| 4 | Nossa solução | 30 s | Quem, por quê, o que fazer, quem faz; 90 dias à frente |
+| 5 | Os dados | 30 s | Bitrix24, Omie e Zabbix; 8 tabelas; armadilhas tratadas |
+| 6 | Sinais por motivo | 30 s | Cada motivo deixa um rastro diferente antes do pedido |
+| 7 | Três achados | 30 s | 1/3 imprevisível; pedido parcial vira total (8x); B2B cancela 3x mais |
+| 8 | Como a IA funciona | 45 s | Fotografias mensais, 3 modelos votando, motivo por grupo de sinais |
+| 9 | Como escolhemos o algoritmo | 30 s | Mapa do scikit-learn (imagem e link), cada etapa testada; florestas venceram |
+| 10 | Resultados | 45 s | 40% → 49% → 62% dos pedidos no top 10%; +15 com IC; 60% da receita perdida |
+| 11 | Hoje | 30 s | R$ 1 mi/mês, 92 clientes; os 4 pedidos abertos estão em alto/crítico |
+| 12 | Do risco à ação | 20 s | Cada motivo vira ação e time; o time ajusta e registra |
+| 13 | Demonstração | 2–3 min | Ver o roteiro da seção 13 |
+| 14 | Arquitetura e integração | 30 s | Três projetos; pronto para trocar planilhas por APIs reais |
+| 15 | LGPD, ética e limites | 20 s | Dados fictícios, decisão humana |
+| 16 | Processo criativo | 30 s | Primeiro a pergunta certa, depois o algoritmo certo (exigido) |
+| 17 | Impacto e próximos passos | 20 s | Estimativa com premissa explícita; medir retenção |
+| 18 | Benchmarks e referências | 15 s | Health score tradicional × o nosso (exigido) |
+| 19 | Obrigado | — | Site e repositório na tela; abrir para perguntas |
+
+**Se o tempo apertar (~6 min):** pule 3, 7, 14, 15 e 16 (o processo criativo continua no PDF entregue). Saíram da
+versão anterior: "Por que Canudo?" (a sigla foi para a capa), "Exemplo 25/05" (a prova dos pedidos abertos foi para
+o slide "Hoje"; o exemplo completo segue na seção 9) e o apêndice "o que mudou no modelo" (seção 9).
 
 Pelo regulamento, os slides precisam mostrar **processo criativo, benchmarks e referências**: seções 17 e 18.
 

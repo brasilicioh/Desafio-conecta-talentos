@@ -129,6 +129,7 @@ com dados fictícios, a API já nasce com minimização de dados.
 | `FONTE_DADOS` | `local` | `local` ou `integracoes` (a fonte integrada ainda não está conectada aos clientes HTTP) |
 | `DATA_DIR` | `app/data` | pasta dos JSON |
 | `WRITE_API_KEY` | — | necessária para todas as rotas POST; nunca faça commit do valor |
+| `KV_REST_API_URL` e `KV_REST_API_TOKEN` (ou `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN`) | — | Redis (Upstash) para guardar as tratativas de verdade. Sem elas, ficam só na memória da função e somem. Criadas sozinhas ao ligar um banco *Upstash for Redis* ao projeto na Vercel (ver `../DEPLOY.md`) |
 | `BITRIX_WEBHOOK_URL`, `OMIE_APP_KEY`, `OMIE_APP_SECRET`, `ZABBIX_URL`, `ZABBIX_TOKEN` | — | credenciais opcionais dos clientes HTTP de integração. Nunca faça commit dos valores |
 
 ## Deploy na Vercel

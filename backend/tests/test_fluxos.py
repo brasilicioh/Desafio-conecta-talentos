@@ -1,3 +1,4 @@
+import json
 import csv
 import io
 
@@ -116,3 +117,36 @@ def test_alertas_identificam_a_subida_de_nivel_e_novos_criticos(monkeypatch):
     assert por_id[1] == ["entrou_em_risco", "subiu_de_nivel", "trocou_motivo"]
     assert por_id[2] == ["subiu_de_nivel", "novo_critico"]
     assert por_id[3] == ["entrou_em_risco", "novo_critico"]
+
+
+def test_busca_por_id_e_fila_por_receita():
+    r = client.get("/api/clientes", params={"busca": "1282", "nivel": ["crítico", "alto", "médio", "baixo"]}).json()
+    assert [c["id"] for c in r["itens"]] == [1282]
+    for time in client.get("/api/times", params={"limite_por_time": 100}).json():
+        receitas = [c["receita_mensal"] for c in time["fila"]]
+        assert receitas == sorted(receitas, reverse=True)
+
+
+def test_repositorio_redis_rest():
+    import httpx
+    from app.repositorio_tratativas import RepositorioTratativasRedis
+
+    lista = []
+
+    def responder(request):
+        assert request.headers["Authorization"] == "Bearer segredo"
+        cmd = json.loads(request.content)
+        if cmd[0] == "RPUSH":
+            lista.append(cmd[2])
+            return httpx.Response(200, json={"result": len(lista)})
+        if cmd[0] == "LRANGE":
+            return httpx.Response(200, json={"result": list(lista)})
+        return httpx.Response(400, json={"error": "comando"})
+
+    repo = RepositorioTratativasRedis("https://exemplo.upstash.io/", "segredo",
+                                     cliente=httpx.Client(transport=httpx.MockTransport(responder)))
+    repo.criar({"id": "a", "cliente_id": 1282, "status": "aberta", "acao": "Ligar"})
+    repo.criar({"id": "b", "cliente_id": 4706, "status": "concluída", "acao": "Visita"})
+    assert repo.persistente is True
+    assert [t["id"] for t in repo.por_cliente(1282)] == ["a"]
+    assert [t["id"] for t in repo.listar("concluída")] == ["b"]

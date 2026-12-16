@@ -37,19 +37,27 @@ export default function ComoFunciona() {
               </div>
             ))}
           </div>
-          <p className="mt-5 text-sm text-slate-300">
+          <p className="mt-5 text-sm leading-6 text-slate-300">
+            <b>Pedidos no top 10%:</b> pegamos os 10% de clientes com nota mais alta e conferimos quantos dos pedidos de
+            cancelamento dos 90 dias seguintes estavam nessa lista. No v6, 62 de cada 100 pedidos estavam lá.
+          </p>
+          <p className="mt-2 text-sm leading-6 text-slate-300">
+            <b>AUC:</b> a chance de o modelo dar nota maior para um cliente que pediu cancelamento do que para um que
+            ficou, sorteando um de cada. 0,5 é um palpite ao acaso; 1,0 seria perfeito. O v6 tem 0,84.
+          </p>
+          <p className="mt-2 text-sm leading-6 text-slate-400">
             Teste no passado em 10 datas: o modelo treina só com o que se sabia em cada data e é conferido nos 90 dias
-            seguintes. O v6 (Random Forest + Extra Trees + regressão logística) capturou 15 pedidos a mais que o v5
-            (IC95% de +1 a +27) e concentrou no top 10% 60% da receita que de fato foi perdida.
+            seguintes. O v6 (Random Forest + Extra Trees + regressão logística) capturou 15 pedidos a mais que o v5 e
+            concentrou no top 10% 60% da receita que de fato foi perdida.
           </p>
         </div>
 
         <div className="cartao p-5">
           <p className="text-xs uppercase tracking-wide text-slate-400">Como nasce o motivo</p>
           <p className="mt-3 text-sm leading-7 text-slate-300">
-            O modelo calcula quanto cada variável empurrou o risco e soma as contribuições em cinco famílias: rede,
-            atendimento, financeiro, contrato e perfil. A família acionável com maior contribuição vira o motivo;
-            perfil nunca vira motivo.
+            Para cada cliente, calculamos quanto cada sinal empurrou a nota para cima (método SHAP) e somamos esses
+            pesos em cinco grupos: rede, atendimento, financeiro, contrato e perfil. O grupo que mais pesou vira o
+            motivo. Perfil (ex.: ser B2B) nunca vira motivo, porque não há ação para ele.
           </p>
           <div className="mt-3 flex flex-wrap gap-2 text-xs">
             {['Qualidade da rede', 'Atendimento', 'Financeiro', 'Contrato'].map((familia) => (
@@ -64,7 +72,7 @@ export default function ComoFunciona() {
           <p className="text-xs uppercase tracking-wide text-slate-400">Limites</p>
           <ul className="mt-3 space-y-2 text-sm text-slate-300">
             <li>• Probabilidades são baixas por natureza; o score representa posição no ranking.</li>
-            <li>• Motivo e campo de cancelamento são sugestões; precisam ser validados pelo time.</li>
+            <li>• O motivo e a ação são sugestões: quem decide é o time do Grupo Interjato que atende o cliente (Suporte, NOC, Financeiro ou Comercial).</li>
             <li>• Encerramento da unidade não deixa sinais operacionais consistentes.</li>
             <li>• Variações pequenas no backtest podem ser ruído.</li>
           </ul>

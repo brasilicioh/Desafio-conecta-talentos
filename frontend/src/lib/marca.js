@@ -19,4 +19,6 @@ export const MARCA = {
   // Ex.: [{ nome: 'Maria Silva', papel: 'IA e dados' }, ...]
   integrantes: [],
   evento: 'Conecta Talentos · Desafio Grupo Interjato',
+  site: 'canudo-rho.vercel.app',
+  repositorio: 'github.com/brasilicioh/Desafio-conecta-talentos',
 }

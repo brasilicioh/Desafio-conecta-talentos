@@ -62,6 +62,9 @@ por motivo ficam em `src/lib/formato.js`: use sempre essas constantes.
 Formato das respostas: `/api/docs` do backend (ou `backend/app/schemas.py`). As rotas usadas estão em
 `src/lib/api.js`: `meta`, `resumo`, `clientes(filtros)`, `cliente(id)`, `historico(id)`, `eventos(id)`, `times`,
 `tratativas`, `tratativasCliente(id)` e `criarTratativa(id, dados)` (POST com `X-API-Key`, ver `../DEPLOY.md`).
+As tratativas salvas também ficam no `localStorage` do navegador (chave `canudo:tratativas`) e são somadas às da API
+sem repetir; assim não somem ao recarregar, mesmo com o back sem banco. Os filtros da lista ficam no endereço
+(`?motivo=...&pagina=2`) e o "Voltar" da página do cliente os recupera (`sessionStorage`).
 
 ## Deploy na Vercel
 

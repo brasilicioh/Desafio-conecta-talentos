@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { CHAVE_FILTROS } from '../lib/filtros.js'
 import { Bar, BarChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { MotivoBadge, NivelBadge, PedidoBadge } from '../components/Badges.jsx'
 import { Carregando, Erro } from '../components/Estado.jsx'
 import { api } from '../lib/api.js'
-import { brl, COR_TEXTO_NIVEL, dataBR, pct } from '../lib/formato.js'
+import { brl, capitalizar, COR_TEXTO_NIVEL, dataBR, pct } from '../lib/formato.js'
 import { useApi } from '../lib/useApi.js'
 
 function Info({ rotulo, valor }) {
@@ -21,7 +22,7 @@ function LinhaTempo({ eventos }) {
     ...eventos.chamados.map((item) => ({ data: item.data, origem: 'Bitrix24', titulo: item.problema, detalhe: item.ponto, foraSla: item.fora_sla })),
     ...eventos.quedas.map((item) => ({ data: item.inicio, origem: 'Zabbix', titulo: item.tipo, detalhe: `${item.duracao_min ?? '—'} min`, severidade: item.severidade })),
     ...eventos.titulos.map((item) => ({ data: item.vencimento, origem: 'Omie', titulo: brl(item.valor), detalhe: `${item.status}${item.dias_atraso > 0 ? ` · ${item.dias_atraso} dias de atraso` : ''}` })),
-    ...eventos.pedidos_cancelamento.map((item) => ({ data: item.data, origem: 'Pedido', titulo: item.tipo, detalhe: `${item.motivo ?? 'Sem motivo'} · ${item.etapa ?? ''}` })),
+    ...eventos.pedidos_cancelamento.map((item) => ({ data: item.data, origem: 'Pedido', titulo: `Pedido de cancelamento: ${item.tipo}`, detalhe: `${item.motivo ?? 'Sem motivo'} · ${item.etapa ?? ''}` })),
   ].filter((item) => item.data).sort((a, b) => b.data.localeCompare(a.data))
 
   const estiloOrigem = {
@@ -85,10 +86,9 @@ export default function Cliente() {
       setNovaTratativa(resposta.tratativa)
       setModalTratativa(false)
     } catch (erro) {
-      if (erro.status === 401) setErroTratativa('X-API-Key ausente ou inválida.')
-      else if (erro.status === 503) setErroTratativa('Rotas de escrita indisponíveis. Configure WRITE_API_KEY no backend.')
+      if (erro.status === 401 || erro.status === 503) setErroTratativa('O registro de tratativas não está habilitado neste ambiente.')
       else if (erro.status === 404) setErroTratativa('Cliente não encontrado ou sem nota de risco.')
-      else setErroTratativa(erro.message || 'Não foi possível salvar a tratativa.')
+      else setErroTratativa('Não foi possível salvar a tratativa agora. Tente de novo em instantes.')
     } finally {
       setSalvandoTratativa(false)
     }
@@ -97,10 +97,12 @@ export default function Cliente() {
   if (carregando) return <Carregando />
   if (erro) return <Erro erro={erro} />
   const e = ev.dados
+  let filtrosDaLista = ''
+  try { filtrosDaLista = sessionStorage.getItem(CHAVE_FILTROS) ?? '' } catch { /* sem armazenamento */ }
 
   return (
     <div className="space-y-6">
-      <Link to="/clientes" className="text-sm text-slate-400 hover:text-slate-200">← voltar aos clientes</Link>
+      <Link to={`/clientes${filtrosDaLista}`} className="text-sm text-slate-400 hover:text-slate-200">← Voltar aos clientes</Link>
 
       <section className="flex flex-wrap items-start gap-6">
         <div className="flex-1">
@@ -141,7 +143,7 @@ export default function Cliente() {
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs uppercase tracking-wide text-slate-400">Tratativas</p>
-            <p className="mt-1 text-sm text-slate-500">Registros efêmeros; reiniciar o backend limpa o histórico.</p>
+            <p className="mt-1 text-sm text-slate-500">O que o time já fez com este cliente.</p>
           </div>
           <button type="button" onClick={abrirModalTratativa}
                   className="rounded-lg bg-cyan-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-300">
@@ -155,7 +157,7 @@ export default function Cliente() {
               <li key={item.id} className="rounded-lg bg-slate-950/50 px-3 py-3 ring-1 ring-white/5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-medium text-slate-200">{item.acao}</p>
-                  <span className="rounded-full bg-cyan-400/10 px-2 py-1 text-xs text-cyan-300 ring-1 ring-cyan-400/30">{item.status}</span>
+                  <span className="rounded-full bg-cyan-400/10 px-2 py-1 text-xs text-cyan-300 ring-1 ring-cyan-400/30">{capitalizar(item.status)}</span>
                 </div>
                 <p className="mt-1 text-xs text-slate-400">Responsável: {item.responsavel}</p>
                 {item.observacao && <p className="mt-1 text-sm text-slate-500">{item.observacao}</p>}
@@ -177,6 +179,7 @@ export default function Cliente() {
               <span><i className="mr-1 inline-block h-2 w-2 rounded-sm bg-sky-400" />Quedas</span>
               <span><i className="mr-1 inline-block h-2 w-2 rounded-sm bg-violet-400" />Fora do SLA</span>
               <span><i className="mr-1 inline-block h-2 w-2 rounded-sm bg-yellow-400" />Títulos atrasados</span>
+              <span><i className="mr-1 inline-block h-3 w-0 border-l border-dashed border-rose-400 align-middle" /> Pedido de cancelamento</span>
             </div>
           </div>
           <div className="grid grid-cols-1 gap-4">
@@ -206,7 +209,7 @@ export default function Cliente() {
                           x={pedido.data.slice(0, 7)}
                           stroke="#fb7185"
                           strokeDasharray="3 3"
-                          label={{ value: 'Pedido', fill: '#fda4af', position: 'insideTop', fontSize: 9 }}
+                          label={{ value: 'Pedido de cancelamento', fill: '#fda4af', position: 'insideTopLeft', fontSize: 9 }}
                         />
                       ))}
                     </BarChart>

@@ -28,3 +28,6 @@ export const CORES_MOTIVO = {
   Financeiro: 'bg-yellow-500/15 text-yellow-200 ring-yellow-500/30',
   Contrato: 'bg-pink-500/15 text-pink-300 ring-pink-500/30',
 }
+
+// "em andamento" → "Em andamento"
+export const capitalizar = (texto) => (texto ? texto.charAt(0).toUpperCase() + texto.slice(1) : texto)

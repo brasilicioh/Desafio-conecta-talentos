@@ -49,16 +49,16 @@ def mapa():
     return {"fonte_codigo_ibge": "Bitrix24: Código IBGE Município", "itens": servico.mapa()}
 
 
-@router.get("/tratativas", summary="Lista tratativas registradas (memória do processo)")
+@router.get("/tratativas", summary="Lista tratativas registradas")
 def listar_tratativas(status: StatusTratativa | None = None):
-    return {"persistente": False, "itens": repositorio_tratativas.listar(status)}
+    return {"persistente": repositorio_tratativas.persistente, "itens": repositorio_tratativas.listar(status)}
 
 
 @router.get("/clientes/{cliente_id}/tratativas", summary="Tratativas de um cliente")
 def tratativas_cliente(cliente_id: int):
     if servico.buscar(cliente_id) is None:
         raise HTTPException(404, "Cliente não encontrado ou sem nota de risco.")
-    return {"persistente": False, "itens": repositorio_tratativas.por_cliente(cliente_id)}
+    return {"persistente": repositorio_tratativas.persistente, "itens": repositorio_tratativas.por_cliente(cliente_id)}
 
 
 @router.post("/clientes/{cliente_id}/tratativas", dependencies=[Depends(exigir_chave_api)], status_code=201)
@@ -73,7 +73,7 @@ def criar_tratativa(cliente_id: int, dados: NovaTratativa):
         "criada_em": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     repositorio_tratativas.criar(tratativa)
-    return {"persistente": False, "tratativa": tratativa}
+    return {"persistente": repositorio_tratativas.persistente, "tratativa": tratativa}
 
 
 @router.get("/clientes.csv", summary="Exporta clientes com os mesmos filtros da lista")

@@ -49,8 +49,9 @@ def filtrar(nivel=None, segmento=None, motivo=None, time=None, busca=None, orden
     if time:
         itens = [c for c in itens if c.get("time_responsavel") == time]
     if busca:
-        b = busca.lower()
-        itens = [c for c in itens if b in c["nome"].lower() or b in (c.get("municipio") or "").lower()]
+        b = busca.strip().lower()
+        itens = [c for c in itens if b in c["nome"].lower() or b in (c.get("municipio") or "").lower()
+                 or str(c["id"]).startswith(b)]  # busca pelo ID do cliente (início do número)
     chave = {"score": "score", "receita": "receita_mensal", "perda_esperada": "perda_esperada_anual"}[ordenar]
     return sorted(itens, key=lambda c: c[chave], reverse=True)
 
@@ -103,7 +104,7 @@ def filas_por_time(limite: int) -> list[dict]:
             "nome": time,
             "clientes": len(itens),
             "receita_mensal": round(sum(c["receita_mensal"] for c in itens), 2),
-            "fila": sorted(itens, key=lambda c: c["perda_esperada_anual"], reverse=True)[:limite],
+            "fila": sorted(itens, key=lambda c: c["receita_mensal"], reverse=True)[:limite],  # maior receita primeiro
         }
         for time, itens in sorted(filas.items())
     ]

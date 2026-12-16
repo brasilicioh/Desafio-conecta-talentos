@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { Erro } from '../components/Estado.jsx'
 import { NivelBadge } from '../components/Badges.jsx'
 import { api } from '../lib/api.js'
-import { brlCompacto } from '../lib/formato.js'
+import { brlCompacto, capitalizar } from '../lib/formato.js'
 import { useApi } from '../lib/useApi.js'
 
 const TIMES = ['Suporte / NOC', 'Suporte', 'Financeiro + Comercial', 'Comercial']
@@ -50,10 +50,9 @@ export default function Times() {
       setTratativas((atuais) => ({ ...atuais, [selecionado.id]: resposta.tratativa }))
       setSelecionado(null)
     } catch (erro) {
-      if (erro.status === 401) setErroSalvamento('X-API-Key ausente ou inválida.')
-      else if (erro.status === 503) setErroSalvamento('Rotas de escrita indisponíveis. Configure WRITE_API_KEY no backend.')
+      if (erro.status === 401 || erro.status === 503) setErroSalvamento('O registro de tratativas não está habilitado neste ambiente.')
       else if (erro.status === 404) setErroSalvamento('Cliente não encontrado ou sem nota de risco.')
-      else setErroSalvamento(erro.message || 'Não foi possível salvar a tratativa.')
+      else setErroSalvamento('Não foi possível salvar a tratativa agora. Tente de novo em instantes.')
     } finally {
       setSalvando(false)
     }
@@ -95,7 +94,7 @@ export default function Times() {
       <section>
         <p className="text-sm text-cyan-300">Fila operacional</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight">O que cada time deve fazer hoje</h1>
-        <p className="mt-1 text-sm text-slate-400">Tratativas são efêmeras: reiniciar o backend limpa os registros.</p>
+        <p className="mt-1 text-sm text-slate-400">Clientes em risco alto ou crítico de cada time, do maior para o menor em receita mensal.</p>
       </section>
 
       <section className="cartao flex flex-wrap items-end gap-3 p-4">
@@ -160,9 +159,13 @@ export default function Times() {
                       <span className="tabular-nums">{brlCompacto(cliente.receita_mensal)}/mês</span>
                     </div>
                     <div className="mt-3 flex items-center justify-between">
-                      {(tratativas[cliente.id] || tratativasExistentes.dados?.itens.find((item) => item.cliente_id === cliente.id))
-                        ? <span className="rounded bg-cyan-400/15 px-2 py-1 text-xs text-cyan-300">efêmera</span>
-                        : <span className="text-xs text-slate-500">sem tratativa</span>}
+                      {(() => {
+                        const registrada = tratativas[cliente.id]
+                          ?? tratativasExistentes.dados?.itens.findLast((item) => item.cliente_id === cliente.id)
+                        return registrada
+                          ? <span className="rounded bg-cyan-400/15 px-2 py-1 text-xs text-cyan-300">Tratativa: {capitalizar(registrada.status)}</span>
+                          : <span className="text-xs text-slate-500">Sem tratativa</span>
+                      })()}
                       <button onClick={() => abrir(cliente)} className="rounded bg-cyan-400/15 px-3 py-1.5 text-xs font-medium text-cyan-300 hover:bg-cyan-400/25">Registrar ação</button>
                     </div>
                   </article>

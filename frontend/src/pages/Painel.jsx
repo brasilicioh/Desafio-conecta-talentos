@@ -1,12 +1,16 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { MotivoBadge, NivelBadge, PedidoBadge } from '../components/Badges.jsx'
 import { Carregando, Erro } from '../components/Estado.jsx'
 import Kpi from '../components/Kpi.jsx'
 import { api } from '../lib/api.js'
 import { brl, brlCompacto, NIVEIS, pct, COR_TEXTO_NIVEL } from '../lib/formato.js'
+import { CHAVE_FILTROS } from '../lib/filtros.js'
 import { useApi } from '../lib/useApi.js'
 
 const ORDENS = { score: 'Maior risco', perda_esperada: 'Maior perda esperada', receita: 'Maior receita' }
+const POR_PAGINA = 50
+
 
 export default function Painel() {
   const [params, setParams] = useSearchParams()
@@ -17,11 +21,19 @@ export default function Painel() {
   const ordenar = params.get('ordenar') ?? 'score'
   const busca = params.get('busca') ?? ''
   const pedido = params.get('pedido') ?? ''
+  const pagina = Math.max(1, Number(params.get('pagina')) || 1)
+  const { search } = useLocation()
+  useEffect(() => {
+    try { sessionStorage.setItem(CHAVE_FILTROS, search) } catch { /* sem armazenamento */ }
+  }, [search])
 
   const resumo = useApi(api.resumo)
+  // "Pedido aberto" é filtrado aqui no front: nesse caso busca a lista inteira de uma vez (são poucos clientes).
   const lista = useApi(
-    () => api.clientes({ nivel: niveis, motivo, time, ordenar, busca, limite: 100 }),
-    [niveis.join(), motivo, time, ordenar, busca],
+    () => api.clientes(pedido === 'aberto'
+      ? { nivel: niveis, motivo, time, ordenar, busca, limite: 1000 }
+      : { nivel: niveis, motivo, time, ordenar, busca, limite: POR_PAGINA, offset: (pagina - 1) * POR_PAGINA }),
+    [niveis.join(), motivo, time, ordenar, busca, pedido, pagina],
   )
   const r = resumo.dados
   const dadosLista = lista.dados ? {
@@ -31,13 +43,19 @@ export default function Painel() {
       : lista.dados.itens,
   } : null
 
-  const definir = (chave, valor) => {
+  // Mudar qualquer filtro volta para a página 1. A busca troca o endereço sem empilhar o histórico a cada letra.
+  const definir = (chave, valor, opcoes) => {
     setParams((atuais) => {
       const proximos = new URLSearchParams(atuais)
       if (valor) proximos.set(chave, valor)
       else proximos.delete(chave)
+      if (chave !== 'pagina') proximos.delete('pagina')
       return proximos
-    })
+    }, opcoes)
+  }
+  const irPara = (numero) => {
+    definir('pagina', numero > 1 ? String(numero) : '')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   const alternar = (nivel) => {
     setParams((atuais) => {
@@ -47,13 +65,14 @@ export default function Painel() {
         ? atuaisNiveis.filter((item) => item !== nivel)
         : [...atuaisNiveis, nivel]
       proximos.delete('nivel')
+      proximos.delete('pagina')
       novaLista.forEach((item) => proximos.append('nivel', item))
       return proximos
     })
   }
   const setMotivo = (valor) => definir('motivo', valor)
   const setTime = (valor) => definir('time', valor)
-  const setBusca = (valor) => definir('busca', valor)
+  const setBusca = (valor) => definir('busca', valor, { replace: true })
   const setOrdenar = (valor) => definir('ordenar', valor)
 
   return (
@@ -124,7 +143,7 @@ export default function Painel() {
               {[motivo, time].filter(Boolean).join(' · ')} ✕
             </button>
           )}
-          <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar cliente ou município"
+          <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nome, município ou ID"
                  className="ml-auto w-64 rounded-lg bg-slate-900 px-3 py-1.5 text-sm ring-1 ring-white/10 placeholder:text-slate-500 focus:outline-none focus:ring-cyan-400/50" />
           <select value={ordenar} onChange={(e) => setOrdenar(e.target.value)}
                   className="rounded-lg bg-slate-900 px-3 py-1.5 text-sm ring-1 ring-white/10">
@@ -170,12 +189,34 @@ export default function Painel() {
                 ))}
               </tbody>
             </table>
-            <p className="border-t border-white/10 px-4 py-2 text-xs text-slate-500">
-              Mostrando {dadosLista.itens.length} de {dadosLista.total}
-            </p>
+            {pedido === 'aberto' ? (
+              <p className="border-t border-white/10 px-4 py-2 text-xs text-slate-500">
+                {dadosLista.itens.length} {dadosLista.itens.length === 1 ? 'cliente' : 'clientes'} com pedido aberto
+              </p>
+            ) : (
+              <Paginacao pagina={pagina} total={dadosLista.total} visiveis={dadosLista.itens.length} irPara={irPara} />
+            )}
           </div>
         )}
       </section>
+    </div>
+  )
+}
+
+function Paginacao({ pagina, total, visiveis, irPara }) {
+  const paginas = Math.max(1, Math.ceil(total / POR_PAGINA))
+  const inicio = total ? (pagina - 1) * POR_PAGINA + 1 : 0
+  const botao = 'rounded-lg px-3 py-1.5 ring-1 ring-white/10 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40'
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-4 py-3 text-xs text-slate-400">
+      <span className="tabular-nums">Mostrando {inicio}–{inicio + visiveis - 1 < inicio ? inicio : inicio + visiveis - 1} de {total}</span>
+      {paginas > 1 && (
+        <div className="flex items-center gap-2">
+          <button type="button" className={botao} disabled={pagina <= 1} onClick={() => irPara(pagina - 1)}>← Anterior</button>
+          <span className="tabular-nums">Página {pagina} de {paginas}</span>
+          <button type="button" className={botao} disabled={pagina >= paginas} onClick={() => irPara(pagina + 1)}>Próxima →</button>
+        </div>
+      )}
     </div>
   )
 }
