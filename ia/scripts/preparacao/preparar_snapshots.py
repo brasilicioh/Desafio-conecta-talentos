@@ -7,7 +7,7 @@ import pandas as pd
 # Monta a base de treino: uma linha por (cliente, data de referência), com variáveis dos
 # 90 dias anteriores e o rótulo "pediu cancelamento nos 90 dias seguintes".
 # Versão v5. Diferenças para o v4 estão marcadas com "v5" e explicadas em ia/MODELO.md.
-# A versão anterior está em ia/_arquivo_v4/ (pode ser apagada quando não precisar mais comparar).
+# A versão v4 foi removida na organização final (está no histórico do git).
 # -----------------------------------------------------------------------------
 RAIZ = Path(__file__).resolve().parents[2]
 PASTA = RAIZ / "dados" / "brutos" / "datasets_pacote_alunos_v1" / "dados"

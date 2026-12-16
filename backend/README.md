@@ -13,7 +13,7 @@ planilhas Bitrix/Omie/Zabbix ─┘         (hoje)                              
 APIs Bitrix24/Omie/Zabbix ─────────► app/fontes/integracoes.py (futuro) ───────────────┘
 ```
 
-Próximas tarefas: **[PROXIMOS_PASSOS.md](PROXIMOS_PASSOS.md)**.
+Para publicar na Vercel e configurar as variáveis: [`../DEPLOY.md`](../DEPLOY.md).
 
 ## Rodar local
 
@@ -112,7 +112,7 @@ tests/                  pytest
 |---|---|---|
 | `risco.json` | ia/ (`previsoes_atuais.csv`) | `meta` + uma entrada por cliente ativo: score, nível, probabilidade, motivo, fatores, ação, time, pedido em andamento |
 | `risco_anterior.json` | ia/ (opcional, `--previsoes-anteriores`) | previsão anterior que habilita `/api/alertas` |
-| `modelo.json` | ia/ (`saidas/treino_v5/`) | comparação v4/v5, importância por família e exemplo do backtest |
+| `modelo.json` | ia/ (`saidas/treino_v6/`) | comparação v4/v5/v6, importância por família e exemplo do backtest |
 | `clientes.json` | Bitrix24 (empresas, pontos, faturamento) | cadastro dos 1.000 clientes |
 | `historico.json` | Zabbix, Bitrix24, Omie | séries mensais por cliente, em formato colunar |
 | `eventos.json` | Zabbix, Bitrix24, Omie | eventos recentes por cliente (~8 MB) |
@@ -138,9 +138,11 @@ Passo a passo completo em [`../DEPLOY.md`](../DEPLOY.md). Resumo:
 1. New Project → importar o repositório → **Root Directory: `backend`**. A Vercel detecta FastAPI pelo
    `pyproject.toml` (`[tool.vercel] entrypoint = "app.main:app"`). Não precisa de `vercel.json`.
 2. Deploy inicial. Depois de publicar o frontend, configure `ALLOWED_ORIGINS` com a URL exata de produção dele
-   (por exemplo `https://interjato-central.vercel.app`) no projeto do backend. Evite liberar todos os domínios
+   (por exemplo `https://canudo.vercel.app`) no projeto do backend. Evite liberar todos os domínios
    `*.vercel.app`; configure `ALLOWED_ORIGIN_REGEX` apenas se precisar liberar previews e restrinja-o ao projeto.
-3. Configure `WRITE_API_KEY` com um segredo forte no projeto do backend antes de usar rotas POST.
+3. Configure `WRITE_API_KEY` no projeto do backend antes de usar rotas POST. No protótipo, o front envia a mesma
+   chave por `VITE_WRITE_API_KEY` (visível no navegador; aceitável só porque as tratativas são efêmeras e os dados
+   fictícios). Em produção, a escrita deve passar por login e por um backend intermediário.
 4. Faça Redeploy e teste em `https://<url-do-back>.vercel.app/api/health` e `/api/docs`.
 
 Leitura dos dados no cold start: ~0,4 s. Dependências de produção: `fastapi`, `pydantic` e `httpx` (em

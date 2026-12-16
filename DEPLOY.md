@@ -1,103 +1,98 @@
 # Deploy na Vercel
 
-O repositório vira **dois projetos na Vercel**, um para o backend e um para o frontend, cada um apontando para
-uma pasta. Faça o **backend primeiro**, porque o front precisa da URL dele.
+O repositório vira **dois projetos na Vercel**, cada um apontando para uma pasta: `backend/` (API FastAPI) e
+`frontend/` (site React). A Vercel publica direto do GitHub: cada `git push` na branch principal republica os dois.
 
-Tempo estimado: 15 minutos.
+## Variáveis de ambiente (resumo)
 
-## 0. Antes de tudo: commit e push
+| Projeto | Variável | Valor | Obrigatória? |
+|---|---|---|---|
+| backend | `ALLOWED_ORIGINS` | URL exata do front, sem barra no final (ex.: `https://canudo.vercel.app`). Várias: separe por vírgula | **Sim**: sem ela o navegador bloqueia o front (CORS) |
+| backend | `WRITE_API_KEY` | um texto aleatório (ex.: gerado com `python -c "import secrets;print(secrets.token_urlsafe(24))"`) | Só para registrar tratativas ("Registrar ação") |
+| frontend | `VITE_API_URL` | URL de produção do back, sem barra no final (ex.: `https://canudo-api.vercel.app`) | **Sim** |
+| frontend | `VITE_WRITE_API_KEY` | o mesmo valor de `WRITE_API_KEY` | Só para registrar tratativas |
+| frontend (projeto de reserva) | `VITE_USE_MOCK` | `true` (no lugar de `VITE_API_URL`) | Só no projeto de reserva |
 
-```bash
-git add -A            # -A registra também as pastas movidas e os arquivos apagados
-git commit -m "Estrutura ia/ backend/ frontend/ + modelo v5 + deploy Vercel"
-git push
-```
+> **Sobre a chave de escrita.** Variáveis `VITE_*` vão para o código que o navegador baixa, então quem abrir o site
+> consegue ler a chave. No protótipo isso é aceitável: ela só permite criar tratativas em memória, sobre dados
+> fictícios, e o back não guarda nada em disco. Em produção, a escrita passaria por login e por um backend
+> intermediário (ver `backend/README.md`).
 
-A Vercel publica direto do GitHub. Precisa de uma conta Vercel ligada ao GitHub de quem tem acesso ao
-repositório (Hobby, gratuito, serve).
+Variáveis só valem no **próximo deploy**: depois de mudar, vá em *Deployments* → ⋯ → **Redeploy**. Para o front
+isso é obrigatório, porque `VITE_*` é embutida no build.
 
 ---
 
 ## 1. Backend (FastAPI)
 
+Se o projeto do back já existe na Vercel, pule para o passo 5.
+
 1. Em <https://vercel.com/new>, clique em **Import** no repositório `Desafio-conecta-talentos`.
-2. **Project Name:** por exemplo `interjato-api`. Esse nome vira a URL: `https://interjato-api.vercel.app`.
-3. **Root Directory:** clique em **Edit** e escolha `backend`.
-4. **Framework Preset:** deve aparecer **FastAPI** sozinho, porque a Vercel detecta pelo `pyproject.toml`. Se
-   aparecer "Other", tudo bem: o `pyproject.toml` já diz onde está o app (`app.main:app`). Não preencha Build nem
-   Output Command.
-5. **Environment Variables:** não é necessária nenhuma variável para publicar inicialmente as rotas de leitura.
-   Não configure um regex CORS abrangente antes de publicar o frontend. Depois, configure `ALLOWED_ORIGINS` com a
-   URL de produção exata dele e faça Redeploy do backend.
-6. Clique em **Deploy** e espere ~1 minuto.
+2. **Project Name:** por exemplo `canudo-api` (vira `https://canudo-api.vercel.app`).
+3. **Root Directory:** **Edit** → `backend`.
+4. **Framework Preset:** **FastAPI** (detectado pelo `pyproject.toml`). Não preencha Build nem Output Command.
+5. **Environment Variables** (*Settings → Environment Variables*): `ALLOWED_ORIGINS` e, se quiserem a
+   tratativa funcionando, `WRITE_API_KEY` (tabela acima). Se o front ainda não existe, crie-o primeiro (seção 2)
+   e volte aqui com a URL dele.
+6. **Deploy** (ou **Redeploy**, se só mudou variável).
 7. **Teste:**
-   - `https://<seu-back>.vercel.app/api/health` deve responder `{"status":"ok"}`;
-   - `https://<seu-back>.vercel.app/` abre a documentação interativa (`/api/docs`);
-   - `https://<seu-back>.vercel.app/api/resumo` deve trazer `total_clientes: 920`.
-8. **Copie a URL de produção** do back (em *Domains*, algo como `https://interjato-api.vercel.app`). Use a de
-   produção, não a URL longa de um deploy específico.
-9. Em *Settings → Environment Variables*, configure `WRITE_API_KEY` com um segredo forte para habilitar as rotas
-   POST. O segredo não deve ser enviado no bundle do frontend.
+   - `https://<back>/api/health` → `{"status":"ok"}`;
+   - `https://<back>/` abre a documentação interativa (`/api/docs`);
+   - `https://<back>/api/resumo` → `total_clientes: 920`, `receita_em_risco` ≈ 1.016.844;
+   - `https://<back>/api/modelo` → comparação com `v4`, `v5` e `v6`.
+
+Use sempre a URL de **produção** (em *Domains*), não a URL longa de um deploy específico: essa pode estar
+protegida por login da Vercel (*Deployment Protection*) e responder 401.
 
 ## 2. Frontend (React + Vite)
 
-1. Em <https://vercel.com/new>, importe **o mesmo repositório** de novo.
-2. **Project Name:** por exemplo `interjato-central`.
+1. Em <https://vercel.com/new>, importe **o mesmo repositório**.
+2. **Project Name:** o nome define o domínio: `canudo` vira `https://canudo.vercel.app`. Se estiver ocupado, a
+   Vercel avisa; dá para trocar depois em *Settings → Domains*.
 3. **Root Directory:** **Edit** → `frontend`.
 4. **Framework Preset:** **Vite** (detectado). Build `npm run build` e Output `dist` já vêm certos.
-5. **Environment Variables:**
-
-   | Nome | Valor |
-   |---|---|
-   | `VITE_API_URL` | a URL do back do passo 1.8, ex.: `https://interjato-api.vercel.app` |
-
+5. **Environment Variables:** `VITE_API_URL` e, opcionalmente, `VITE_WRITE_API_KEY` (tabela acima).
 6. **Deploy.**
-7. Configure `ALLOWED_ORIGINS` no backend com a URL exata do frontend (por exemplo,
-   `https://interjato-central.vercel.app`) e faça Redeploy do backend.
-8. **Teste:** abra a URL do front. O painel deve mostrar "R$ 1,0 mi" de receita em risco e 92 clientes em risco
-   (modelo v6, depois de rodar o importador do backend; ver `ATUALIZACAO_V6.md`).
-   Clique num cliente, recarregue a página (F5) e confira que ela continua abrindo.
+7. Volte ao back e coloque a URL do front em `ALLOWED_ORIGINS`; **Redeploy do back**.
+8. **Teste numa aba anônima:**
+   - a Visão geral mostra **R$ 1 mi** de receita em risco e **92** clientes em risco;
+   - abra o cliente 1282, recarregue com F5 e confira que a página continua abrindo;
+   - em *Times*, "Registrar ação" salva (só com a chave configurada);
+   - `/apresentacao/1` abre os slides (setas para navegar, **F** para tela cheia).
 
-### Plano B para o dia da apresentação (recomendado)
+### Reserva para o dia da apresentação (recomendado)
 
-Crie um **terceiro projeto** igual ao do front (ex.: `interjato-central-demo`) com a variável
-`VITE_USE_MOCK=true` em vez de `VITE_API_URL`. Ele usa os dados de exemplo embutidos e funciona mesmo se a API
-cair. Deixe aberto numa aba.
+Um **terceiro projeto**, igual ao do front (ex.: `canudo-demo`), com `VITE_USE_MOCK=true` no lugar de
+`VITE_API_URL`. Ele usa os dados de exemplo embutidos e funciona mesmo se a API cair. Deixe aberto numa aba.
+
+Sem internet, no notebook:
+```bash
+cd frontend
+# crie frontend/.env.local com a linha: VITE_USE_MOCK=true
+npm install && npm run build && npm run preview      # http://localhost:4173/apresentacao/1
+```
 
 ---
-
-## 3. Depois do primeiro deploy
-
-- **Cada `git push` na branch principal republica os dois projetos.** Previews de outras branches também são
-  gerados.
-- **Mudou uma variável de ambiente?** Ela só vale no próximo deploy: aba *Deployments* → ⋯ → **Redeploy**.
-  Isso vale sobretudo para `VITE_API_URL`, que é embutida no build.
-- **CORS do backend:** defina `ALLOWED_ORIGINS` como a URL exata do frontend publicado. Se for necessário atender
-  previews, configure um `ALLOWED_ORIGIN_REGEX` específico ao nome do projeto, nunca `https://.*\\.vercel\\.app`.
-- **Rotas POST:** as tratativas e a tarefa simulada exigem `X-API-Key`; configure `WRITE_API_KEY` no backend. Como
-  o frontend é público, não embuta essa chave em `VITE_*`; chamadas autenticadas devem passar por um backend/BFF.
-- **Atualizar os dados da API:** `cd backend && python scripts/importar_dados.py`, depois commit e push.
 
 ## Problemas comuns
 
 | Sintoma | Causa provável | Solução |
 |---|---|---|
-| Front mostra "VITE_API_URL não configurada" | variável ausente no projeto do front | Adicionar a variável e fazer **Redeploy** |
-| Front mostra "Não foi possível falar com a API" e o console tem erro de **CORS** | `ALLOWED_ORIGINS` não contém a URL do front | Configurar a URL de produção exata e fazer Redeploy do back |
-| POST responde **503** | `WRITE_API_KEY` ausente no backend | Definir o segredo como variável de ambiente e fazer Redeploy |
-| API responde **401** ou abre uma tela de login da Vercel | *Deployment Protection* ativa na URL usada | Usar a URL de **produção** do back, ou desligar em *Settings → Deployment Protection* |
-| Build do back falha procurando o app | Root Directory errado | Conferir que é `backend` (onde está o `pyproject.toml`) |
-| Build do front falha por versão do Node | Node antigo no projeto | *Settings → General → Node.js Version*: 22.x ou mais nova (o `package.json` pede ≥ 22.12) |
-| Página do cliente dá 404 ao recarregar | `frontend/vercel.json` não foi para o repositório | Confirmar que o arquivo está commitado |
+| Front mostra "VITE_API_URL não configurada" | variável ausente no projeto do front | Adicionar e fazer **Redeploy** do front |
+| Front mostra "Não foi possível falar com a API" e o console (F12) fala em **CORS** | `ALLOWED_ORIGINS` sem a URL exata do front (atenção a `https://` e à barra no final) | Corrigir e fazer **Redeploy** do back |
+| "Registrar ação" responde **503** | `WRITE_API_KEY` ausente no back | Configurar e fazer Redeploy do back |
+| "Registrar ação" responde **401** | chave do front diferente da do back, ou ausente | Igualar `VITE_WRITE_API_KEY` e `WRITE_API_KEY`; Redeploy dos dois |
+| Tratativa registrada some depois de um tempo | o back guarda tratativas só em memória; cada instância da Vercel tem a sua | Esperado no protótipo (ver `backend/README.md`) |
+| API responde **401** ou abre login da Vercel | *Deployment Protection* na URL usada | Usar a URL de produção, ou desligar em *Settings → Deployment Protection* |
+| Build do back falha procurando o app | Root Directory errado | Conferir que é `backend` |
+| Build do front falha por versão do Node | Node antigo | *Settings → General → Node.js Version*: 22.x |
+| Página do cliente dá 404 ao recarregar | `frontend/vercel.json` fora do repositório | Confirmar que o arquivo está commitado |
 
-## O que foi preparado no código para o deploy
+## Atualizar os dados
 
-- `backend/pyproject.toml`: dependências de produção (`fastapi`, `pydantic` e `httpx`) e o entrypoint `app.main:app`,
-  que é a forma atual recomendada pela Vercel para FastAPI. O antigo `api/index.py` com rewrite foi removido para
-  não conflitar com a detecção automática.
-- `backend/.vercelignore`: tira `scripts/` e `tests/` do pacote publicado.
-- CORS com lista exata de origens; para produção configure `ALLOWED_ORIGINS` com o domínio do frontend.
-- A URL raiz do back redireciona para `/api/docs`.
-- Front: tolera barra no final da `VITE_API_URL`; mostra erro claro se ela faltar; `vercel.json` faz o React
-  Router funcionar ao recarregar a página; `engines` fixa Node ≥ 22.12 (o Vite 8 aceita 20.19+ ou 22.12+; ficamos com a linha mais nova).
-- O middleware CORS aceita origens exatas configuradas e preflight para os métodos `GET` e `POST`.
+```bash
+python ia/scripts/treinar_e_gerar_previsoes.py   # opcional: as previsões atuais já estão commitadas
+cd backend && python scripts/importar_dados.py && pytest
+cd ../frontend && npm run mocks                  # com a API local rodando: atualiza os dados de exemplo
+```
+Depois, commit e push: a Vercel republica sozinha.

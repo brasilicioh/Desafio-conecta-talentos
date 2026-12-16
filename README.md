@@ -3,11 +3,18 @@
 **Equipe Canudos** · Desafio Grupo Interjato · Conecta Talentos. **Canudo** = **C**ruzamento de **A**tendimento,
 **N**otas, **U**ptime, **D**ébitos e **O**corrências.
 
-> Entregas, escopo e cronograma até a apresentação: **[ENTREGAS.md](ENTREGAS.md)**. A apresentação é feita no
-> próprio site, em `/apresentacao/1`.
-
 Antecipar cancelamentos de clientes do Grupo Interjato cruzando quedas (Zabbix), chamados (Bitrix24),
 pagamentos (Omie) e cancelamentos. Dados 100% fictícios.
+
+**Para cada cliente ativo:** nota de risco de pedir cancelamento em 90 dias, motivo provável em linguagem de
+negócio, ação sugerida e time responsável. A apresentação é feita no próprio site, em `/apresentacao/1`.
+
+| Entregável do desafio | Onde está |
+|---|---|
+| Protótipo navegável: nota de risco por cliente, painel de clientes em risco, ação sugerida | o site (`frontend/`), servido pela API (`backend/`) |
+| Slide deck com processo criativo, benchmarks e referências | `/apresentacao/1` no site (exporta PDF em `/apresentacao?imprimir=1`) |
+| Modelo e validação | [`ia/MODELO.md`](ia/MODELO.md): v6 captura 62% dos pedidos no top 10% em teste no passado (AUC 0,84) |
+| Pesquisa completa e guia de quem apresenta | [`APRESENTACAO.md`](APRESENTACAO.md) |
 
 ## Três projetos independentes
 
@@ -23,8 +30,8 @@ ia/  ──previsoes_atuais.csv──►  backend/  ──API /api/...──► 
 | Pasta | O que é | Comece por |
 |---|---|---|
 | `ia/` | Ciência de dados: snapshots, treino, backtest, previsões | [`ia/MODELO.md`](ia/MODELO.md) |
-| `backend/` | API FastAPI (Vercel) | [`backend/README.md`](backend/README.md) · [próximos passos](backend/PROXIMOS_PASSOS.md) |
-| `frontend/` | Painel React + Vite + Tailwind, tema escuro (Vercel) | [`frontend/README.md`](frontend/README.md) · [próximos passos](frontend/PROXIMOS_PASSOS.md) |
+| `backend/` | API FastAPI (Vercel) | [`backend/README.md`](backend/README.md) |
+| `frontend/` | Site React + Vite + Tailwind, tema escuro, com a apresentação (Vercel) | [`frontend/README.md`](frontend/README.md) |
 
 ## Fluxo completo (local)
 
@@ -46,12 +53,12 @@ cd frontend && npm install && npm run dev      # http://localhost:5173
 
 Passo a passo: **[DEPLOY.md](DEPLOY.md)**.
 
-| Projeto | Root Directory | Variável de ambiente |
+| Projeto | Root Directory | Variáveis de ambiente |
 |---|---|---|
-| back | `backend` | `ALLOWED_ORIGIN_REGEX=https://.*\.vercel\.app` |
-| front | `frontend` | `VITE_API_URL=https://<back>.vercel.app` |
+| back | `backend` | `ALLOWED_ORIGINS=https://<front>.vercel.app` · `WRITE_API_KEY` (opcional) |
+| front | `frontend` | `VITE_API_URL=https://<back>.vercel.app` · `VITE_WRITE_API_KEY` (opcional, igual à do back) |
 
 ## Apresentação
 
 Tudo o que o grupo precisa saber para apresentar: **[APRESENTACAO.md](APRESENTACAO.md)**. Os slides ficam no site
-(`frontend/src/apresentacao/`), com a especificação em [`frontend/APRESENTACAO_NO_SITE.md`](frontend/APRESENTACAO_NO_SITE.md).
+(`frontend/src/apresentacao/`); todos os números deles estão em `frontend/src/apresentacao/dados.js`.

@@ -17,3 +17,4 @@ dist/
 
 # IA: cache da bancada de experimentos (regenerável com ia/scripts/rodar_experimentos.py)
 ia/saidas/experimentos/cache/
+ia/saidas/treino_v6/sem_v4/

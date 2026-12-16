@@ -10,7 +10,7 @@ export default function ComoFunciona() {
         {[
           ['1', 'Sistemas', 'Bitrix24, Omie e Zabbix'],
           ['2', 'Cruza por cliente', 'Fotografias mensais das famílias de sinal'],
-          ['3', 'Modelo', 'Ensemble estima risco de pedido em 90 dias'],
+          ['3', 'Modelo', 'Random Forest + Extra Trees + regressão logística estimam o risco de pedido em 90 dias'],
           ['4', 'Direciona a ação', 'Motivo + ação + time responsável'],
         ].map(([numero, titulo, texto]) => (
           <div key={numero} className="cartao p-5">
@@ -24,19 +24,24 @@ export default function ComoFunciona() {
       <section className="grid gap-4 md:grid-cols-2">
         <div className="cartao p-5">
           <p className="text-xs uppercase tracking-wide text-slate-400">Validação temporal</p>
-          <div className="mt-4 grid grid-cols-2 gap-4">
-            <div>
-              <p className="text-base font-semibold text-slate-300">v4</p>
-              <p className="mt-1 text-4xl font-semibold tabular-nums text-slate-300">40%</p>
-              <p className="mt-2 text-sm leading-snug text-slate-400">Recall no top 10% · AUC 0,68</p>
-            </div>
-            <div>
-              <p className="text-base font-semibold text-cyan-300">v5</p>
-              <p className="mt-1 text-4xl font-semibold tabular-nums text-cyan-300">49%</p>
-              <p className="mt-2 text-sm leading-snug text-slate-400">Recall no top 10% · AUC 0,78</p>
-            </div>
+          <div className="mt-4 grid grid-cols-3 gap-4">
+            {[
+              ['v4', '40%', 'AUC 0,68', false],
+              ['v5', '49%', 'AUC 0,78', false],
+              ['v6 (atual)', '62%', 'AUC 0,84', true],
+            ].map(([versao, recall, auc, atual]) => (
+              <div key={versao}>
+                <p className={`text-base font-semibold ${atual ? 'text-cyan-300' : 'text-slate-300'}`}>{versao}</p>
+                <p className={`mt-1 text-4xl font-semibold tabular-nums ${atual ? 'text-cyan-300' : 'text-slate-300'}`}>{recall}</p>
+                <p className="mt-2 text-sm leading-snug text-slate-400">Pedidos no top 10% · {auc}</p>
+              </div>
+            ))}
           </div>
-          <p className="mt-5 text-sm text-slate-300">Em 25/05/2026, o v5 colocou o cliente 4658 na 3ª posição e o 4561 na 4ª, ambos pedidos reais nos 90 dias seguintes.</p>
+          <p className="mt-5 text-sm text-slate-300">
+            Teste no passado em 10 datas: o modelo treina só com o que se sabia em cada data e é conferido nos 90 dias
+            seguintes. O v6 (Random Forest + Extra Trees + regressão logística) capturou 15 pedidos a mais que o v5
+            (IC95% de +1 a +27) e concentrou no top 10% 60% da receita que de fato foi perdida.
+          </p>
         </div>
 
         <div className="cartao p-5">

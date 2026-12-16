@@ -3,13 +3,15 @@
 **Canudo** (Cruzamento de Atendimento, Notas, Uptime, Débitos e Ocorrências) é o nome do produto da equipe
 **Canudos**. Identidade em `src/lib/marca.js` e `src/components/Logo.jsx`.
 
-Rotas: `/` painel · `/clientes/:id` cliente 360 · **`/apresentacao/1`** apresentação (ver
-[`APRESENTACAO_NO_SITE.md`](APRESENTACAO_NO_SITE.md)) · `/apresentacao?imprimir=1` versão para PDF.
+Rotas: `/` visão geral · `/clientes` lista com filtros · `/clientes/:id` cliente 360 (com tratativas) · `/times`
+fila de ação por time · `/como-funciona` · **`/apresentacao/1`** apresentação (setas, **F** tela cheia, **G** visão
+geral, **N** notas) · `/apresentacao?imprimir=1` versão para PDF (Ctrl+P, sem margens, com gráficos de fundo).
+
+Os números dos slides ficam todos em `src/apresentacao/dados.js` (cada um diz de qual arquivo de `ia/` veio); o
+slide "Hoje" busca os seus ao vivo em `/api/resumo`. Fonte de verdade dos textos: `APRESENTACAO.md`, na raiz.
 
 Painel da Central de Experiência do Cliente. É um projeto independente: só conversa com o backend por HTTP e tem
 um **modo mock** para funcionar sem ele.
-
-Próximas tarefas e diretrizes visuais: **[PROXIMOS_PASSOS.md](PROXIMOS_PASSOS.md)**.
 
 ## Rodar
 
@@ -58,13 +60,14 @@ por motivo ficam em `src/lib/formato.js`: use sempre essas constantes.
 ## Contrato com o backend
 
 Formato das respostas: `/api/docs` do backend (ou `backend/app/schemas.py`). As rotas usadas estão em
-`src/lib/api.js`: `meta`, `resumo`, `clientes(filtros)`, `cliente(id)`, `historico(id)`, `eventos(id)`.
+`src/lib/api.js`: `meta`, `resumo`, `clientes(filtros)`, `cliente(id)`, `historico(id)`, `eventos(id)`, `times`,
+`tratativas`, `tratativasCliente(id)` e `criarTratativa(id, dados)` (POST com `X-API-Key`, ver `../DEPLOY.md`).
 
 ## Deploy na Vercel
 
 Passo a passo completo em [`../DEPLOY.md`](../DEPLOY.md). Resumo:
 
 1. New Project → mesmo repositório → **Root Directory: `frontend`** (Framework: Vite).
-2. Variável: `VITE_API_URL=https://<url-do-back>.vercel.app`. Para publicar uma versão só com mocks:
-   `VITE_USE_MOCK=true`.
+2. Variáveis: `VITE_API_URL=https://<url-do-back>.vercel.app` e, para registrar tratativas,
+   `VITE_WRITE_API_KEY` (igual à `WRITE_API_KEY` do back). Para publicar uma versão só com mocks: `VITE_USE_MOCK=true`.
 3. Deploy. O `vercel.json` faz as rotas do React Router funcionarem ao recarregar a página.

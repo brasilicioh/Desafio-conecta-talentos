@@ -1,6 +1,6 @@
 // TODOS os números exibidos nos slides vêm deste arquivo: slides.jsx não tem números escritos à mão.
-// Se os dados ou o modelo mudarem, atualize aqui seguindo frontend/APRESENTACAO_NO_SITE.md, seção 7, que diz
-// de onde vem cada valor e como recalcular. Depois, atualize os mesmos números em APRESENTACAO.md (raiz).
+// Se os dados ou o modelo mudarem, atualize aqui (os comentários dizem de qual arquivo de ia/saidas/ vem cada valor)
+// e os mesmos números em APRESENTACAO.md (raiz), que é a fonte de verdade dos textos.
 // Marcados com ⟳: mudam quando o modelo é retreinado. O slide "Hoje" busca os seus ao vivo na API (/api/resumo)
 // e usa HOJE só como reserva.
 
@@ -81,45 +81,67 @@ export const SINAIS = {
 }
 
 export const MODELO = {
-  algoritmos: ['HistGradientBoosting', 'LightGBM', 'XGBoost'],
-  variaveis: 60,
+  algoritmos: ['Random Forest', 'Extra Trees', 'Regressão logística'], // v6: média dos rankings, calibrada
+  variaveis: 56, variaveisLogistica: 19,
   linhasTreino: '17.114', positivos: 235, clientesComPedido: 74, datas: 19,
-  familias: [ // peso no modelo ⟳
-    { rotulo: 'Contrato', valor: 27 }, { rotulo: 'Qualidade da rede', valor: 22 },
-    { rotulo: 'Perfil (cadastro)', valor: 19 }, { rotulo: 'Financeiro', valor: 17 }, { rotulo: 'Atendimento', valor: 16 },
+  configuracoes: '70+', // configurações testadas na bancada (ia/saidas/experimentos/resultados.csv)
+  familias: [ // peso no modelo ⟳ (ia/saidas/treino_v6/importancia_por_familia.csv)
+    { rotulo: 'Qualidade da rede', valor: 26 }, { rotulo: 'Atendimento', valor: 23 },
+    { rotulo: 'Contrato', valor: 22 }, { rotulo: 'Financeiro', valor: 17 }, { rotulo: 'Perfil (cadastro)', valor: 13 },
+  ],
+}
+
+// Slide "Como escolhemos o algoritmo": caminho do mapa "Choosing the right estimator" do scikit-learn.
+// Acertos no top 10% nas 6 datas de desenvolvimento (v5 = 36). Fonte: ia/MODELO.md, seção 3 (fase B).
+export const MAPA = {
+  referenciaV5: 36,
+  etapas: [
+    { etapa: 'Linear SVC / regressão logística', acertos: '37–39', veredito: 'empate' },
+    { etapa: 'Naive Bayes', acertos: '39', veredito: 'empate, mas lista imprecisa' },
+    { etapa: 'kNN', acertos: '28–29', veredito: 'pior' },
+    { etapa: 'SVC (kernel RBF)', acertos: '28', veredito: 'pior' },
+    { etapa: 'Ensembles: Random Forest / Extra Trees', acertos: '42 / 39', veredito: 'melhores', destaque: true },
+    { etapa: 'Fora do mapa: boosting, CatBoost, rede neural', acertos: '36 / 33 / 27', veredito: 'não superaram' },
   ],
 }
 
 export const RESULTADOS = {
   v4: { auc: '0,68', recall: 40, top50: 32, acertos: 44 },
   v5: { auc: '0,78', recall: 49, top50: 48, acertos: 54 },
-  total: 111, pedidosDistintos: 'cerca de 40', ganho: '+10', ic: '+4 a +18', lift: '~5x', datas: 10,
-  logistica: '+11 acertos', // regressão logística (config F) − v5 (config D) no backtest
+  v6: { auc: '0,84', recall: 62, top50: 56, acertos: 69 }, // ⟳ ia/saidas/treino_v6/backtest_resumo.csv (config G)
+  total: 111, pedidosDistintos: 'cerca de 40', datas: 10,
+  ganho: '+15', ic: '+1 a +27',        // ⟳ v6 − v5 (ia/saidas/treino_v6/backtest_intervalos.csv)
+  ganhoV4: '+25', icV4: '+9 a +44',    // ⟳ v6 − v4
+  lift: '~6x',                         // ⟳ precisão no top 10% (7,5%) / taxa base (1,2%)
+  receitaTop10: { v5: '39%', v6: '60%' }, // ⟳ receita perdida em pedidos que estava no top 10%
+  confirmacao: { v5: 18, v6: 25 },     // ⟳ acertos nas 4 datas reservadas (nunca usadas para escolher)
   mudancas: [
     { mudanca: 'Prever 90 dias (era 30)', efeito: 'AUC 0,68 → 0,79 · recall 40% → 51%' },
     { mudanca: 'Tirar "Encerramento da unidade" do treino', efeito: 'AP 0,14 → 0,18 · top 50: 39 → 47' },
     { mudanca: 'Manter quem cancelou só alguns pontos', efeito: '+39 clientes ativos com nota' },
     { mudanca: 'Contar pedidos ainda em andamento', efeito: 'rótulo correto (ex.: cliente 4658)' },
+    { mudanca: 'v6: florestas + logística, sem variáveis de cadastro', efeito: 'recall 49% → 62% · AUC 0,78 → 0,84' },
   ],
-  exemplo: [ // se tivéssemos rodado em 25/05/2026
-    { cliente: '4658', fato: 'pediu o contrato inteiro em 29/07 (preço)', v4: 'sem nota', v5: '3º' },
-    { cliente: '4561', fato: 'pediu cancelamento (instabilidade)', v4: '244º', v5: '4º' },
-    { cliente: '2480', fato: 'pediu cancelamento (instabilidade)', v4: '11º', v5: '12º' },
-    { cliente: '3629', fato: 'pediu cancelamento (preço)', v4: '7º', v5: '15º' },
+  exemplo: [ // se tivéssemos rodado em 25/05/2026 ⟳ (ia/saidas/treino_v6/backtest_2026-05-25_exemplo.csv)
+    { cliente: '4658', fato: 'pediu o contrato inteiro em 29/07 (preço)', v4: 'sem nota', v5: '3º', v6: '2º' },
+    { cliente: '2480', fato: 'pediu cancelamento (instabilidade)', v4: '11º', v5: '12º', v6: '4º' },
+    { cliente: '4561', fato: 'pediu cancelamento (instabilidade)', v4: '244º', v5: '4º', v6: '18º' },
+    { cliente: '6366', fato: 'pediu cancelamento (preço)', v4: '52º', v5: '160º', v6: '28º' },
+    { cliente: '3629', fato: 'pediu cancelamento (preço)', v4: '7º', v5: '15º', v6: '61º' },
   ],
 }
 
 // Situação em 31/08/2026 ⟳ (fallback caso a API não responda)
 export const HOJE = {
-  receita_em_risco: 882700, receita_mensal_total: 10680000, perda_esperada_anual: 2900000,
-  por_nivel: { 'crítico': 28, alto: 65, 'médio': 184, baixo: 643 },
+  receita_em_risco: 1016844, receita_mensal_total: 10678883, perda_esperada_anual: 1531470,
+  por_nivel: { 'crítico': 28, alto: 64, 'médio': 185, baixo: 643 },
   pedidos_em_andamento: 4,
   por_motivo: [
-    { nome: 'Atendimento', clientes: 41, receita_mensal: 384000 },
-    { nome: 'Financeiro', clientes: 20, receita_mensal: 172000 },
-    { nome: 'Contrato', clientes: 15, receita_mensal: 136000 },
-    { nome: 'Qualidade da rede', clientes: 14, receita_mensal: 170000 },
-    { nome: 'Sem sinal operacional forte', clientes: 3, receita_mensal: 21000 },
+    { nome: 'Atendimento', clientes: 35, receita_mensal: 429177 },
+    { nome: 'Qualidade da rede', clientes: 22, receita_mensal: 252045 },
+    { nome: 'Financeiro', clientes: 21, receita_mensal: 196128 },
+    { nome: 'Contrato', clientes: 13, receita_mensal: 129127 },
+    { nome: 'Sem sinal operacional forte', clientes: 1, receita_mensal: 10366 },
   ],
 }
 
@@ -138,7 +160,7 @@ export const ACOES = [
 ]
 
 export const STACK = [
-  { camada: 'IA', itens: ['Python', 'pandas', 'scikit-learn', 'LightGBM', 'XGBoost'] },
+  { camada: 'IA', itens: ['Python', 'pandas', 'scikit-learn', 'LightGBM (SHAP)'] },
   { camada: 'API', itens: ['FastAPI', 'Pydantic', 'pytest', 'OpenAPI'] },
   { camada: 'Interface', itens: ['React 19', 'Vite 8', 'Tailwind CSS 4', 'React Router'] },
   { camada: 'Nuvem', itens: ['Vercel', 'GitHub'] },
@@ -151,11 +173,11 @@ export const INTEGRACAO = [
 ]
 
 export const PROCESSO = [
-  { etapa: 'Entender', texto: 'Desafio, dicionário de dados e armadilhas da base' },
-  { etapa: 'Explorar', texto: 'Cruzar 8 tabelas por cliente e comparar quem saiu com quem ficou' },
+  { etapa: 'Entender e explorar', texto: 'Desafio, dicionário e armadilhas da base; cruzar 8 tabelas e comparar quem saiu com quem ficou' },
   { etapa: 'v1–v4', texto: 'Regressão logística, random forest, PyTorch e uma bateria de boostings: pouca diferença entre eles' },
   { etapa: 'Insight', texto: 'O problema era a formulação (30 dias, rótulo com ruído), não o algoritmo' },
   { etapa: 'v5', texto: '90 dias, rótulo limpo, sinais novos, explicação por família; cada mudança medida sozinha' },
+  { etapa: 'v6', texto: 'Com a pergunta certa, o mapa do scikit-learn etapa por etapa: florestas venceram (49% → 62%)' },
   { etapa: 'Produto', texto: 'Quem · por quê · o que fazer · quem faz' },
 ]
 
@@ -163,8 +185,9 @@ export const REFERENCIAS = [
   'Reichheld & Sasser. Zero Defections: Quality Comes to Services. Harvard Business Review, 1990.',
   'Reichheld. The Loyalty Effect. Harvard Business School Press, 1996.',
   'Gainsight. Customer Health Score Explained (gainsight.com/guides/customer-health-scores).',
-  'Ke et al. LightGBM: A Highly Efficient Gradient Boosting Decision Tree. NeurIPS, 2017.',
-  'Chen & Guestrin. XGBoost: A Scalable Tree Boosting System. KDD, 2016.',
+  'scikit-learn. Choosing the right estimator (mapa de estimadores). scikit-learn.org, 2026.',
+  'Breiman. Random Forests. Machine Learning, 2001.',
+  'Geurts, Ernst & Wehenkel. Extremely Randomized Trees. Machine Learning, 2006.',
   'Lundberg & Lee. A Unified Approach to Interpreting Model Predictions (SHAP). NeurIPS, 2017.',
   'Pedregosa et al. Scikit-learn: Machine Learning in Python. JMLR, 2011.',
   'López de Prado. Advances in Financial Machine Learning (purga e embargo). Wiley, 2018.',

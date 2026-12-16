@@ -1,4 +1,4 @@
-// Gráfico de barras mínimo, sem biblioteca. Provisório: ver PROXIMOS_PASSOS.md (trocar por Recharts).
+// Gráfico de barras mínimo, sem biblioteca.
 export default function BarrasMensais({ meses, campo, titulo, cor = 'bg-cyan-400', ultimos = 12 }) {
   const dados = meses.slice(-ultimos)
   const max = Math.max(1, ...dados.map((m) => m[campo]))

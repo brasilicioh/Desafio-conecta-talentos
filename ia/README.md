@@ -24,16 +24,15 @@ python ia/scripts/rodar_experimentos.py A B C C2 D   # opcional: refaz a bancada
   treino completo, que o regrava.
 - **Saída para os outros projetos:** `dados/processados/previsoes_atuais.csv` (colunas em `MODELO.md`, seção 4).
   O backend importa esse arquivo por conta própria (`backend/scripts/importar_dados.py`); a IA não escreve em
-  outras pastas. O passo a passo para levar o v6 ao site está em `../ATUALIZACAO_V6.md`.
+  outras pastas. Para levar previsões novas ao site, ver "Atualizar os dados" em `../DEPLOY.md`.
 - `scripts/modelo_v6.py`: o modelo (membros, variáveis, hiperparâmetros). Usado pelo treino e pelo backtest.
 - `scripts/explicacoes.py`: regras de negócio (famílias de sinal, textos, ações, times). Para mudar só isso:
   `python ia/scripts/treinar_e_gerar_previsoes.py --so-prever`.
 - `scripts/experimentos.py`, `modelos_candidatos.py`, `rodar_experimentos.py`: bancada de experimentos.
 - `dados/brutos/`: planilhas originais (Bitrix24, Omie, Zabbix) e dicionário de dados.
 - `dados/processados/`: base de treino e previsões geradas.
-- `saidas/treino_v6/`: métricas, importâncias, backtest e o modelo atual. `saidas/treino_v5/`: versão anterior
-  (o backtest usa a lista de variáveis de lá).
+- `saidas/treino_v6/`: métricas, importâncias, backtest e o modelo atual. `saidas/treino_v5/metricas.json`: só a
+  lista de variáveis do v5, que o backtest e a bancada usam para comparar.
 - `saidas/experimentos/`: resultados da bancada (`resultados.csv`, `comparacoes.csv`).
-- `_arquivo_v4/` e `_arquivo_experimentos_antigos/`: versões e tentativas antigas, só para consulta (**podem ser
-  apagadas**; ver o LEIA-ME de cada uma).
-- `app_flask_legado/`: primeiro dashboard em Flask (substituído por `backend/` + `frontend/`).
+- Versões e tentativas antigas (v1–v4, PyTorch, primeiro painel em Flask) foram removidas na organização final;
+  estão no histórico do git (commit `2436ea0` e anteriores). Os números delas seguem em `saidas/treino_v6/backtest_*.csv`.

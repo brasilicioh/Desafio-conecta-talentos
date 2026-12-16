@@ -3,10 +3,8 @@
 > Para quem vai apresentar e para quem vai montar os slides. Tudo o que está aqui foi calculado a partir da base
 > fictícia do desafio e dos resultados do nosso modelo (data de corte: **31/08/2026**). Se o modelo for
 > retreinado, confira os números marcados com ⟳ antes de apresentar.
-> Os slides do site leem os números de `frontend/src/apresentacao/dados.js`; para atualizar os dois juntos, siga
-> `frontend/APRESENTACAO_NO_SITE.md`, seção 7. Nada está congelado: tudo pode mudar até a apresentação.
-> **Atualizado para o modelo v6 (15/12, tarde).** Os slides do site só mostram os números do v6 depois que o
-> `dados.js` for atualizado: passo a passo em [`ATUALIZACAO_V6.md`](ATUALIZACAO_V6.md).
+> Os slides do site leem os números de `frontend/src/apresentacao/dados.js`: se algum número mudar aqui, mude lá
+> também. Números do modelo **v6** (Random Forest + Extra Trees + regressão logística).
 
 **Sumário**
 1. [O sistema em 30 segundos](#1-o-sistema-em-30-segundos)
@@ -461,7 +459,7 @@ ações sem retreinar o modelo.
 
 ## 13. O produto e o roteiro da demo
 
-**Apresentação:** `/apresentacao/1` no site, com 21 slides e a demo integrada (botão "Voltar à apresentação").
+**Apresentação:** `/apresentacao/1` no site, com 22 slides (21 + 1 de apêndice) e a demo integrada (botão "Voltar à apresentação").
 Teclas: setas, F (tela cheia), N (notas), G (visão geral). PDF: `/apresentacao?imprimir=1` → Ctrl+P.
 
 **Telas atuais (tema escuro):**
@@ -470,8 +468,11 @@ Teclas: setas, F (tela cheia), N (notas), G (visão geral). PDF: `/apresentacao?
   ordenação por risco, perda esperada ou receita.
 - **Cliente 360:** score e probabilidade, motivo e fatores, ação + time, gráficos mensais (quedas, chamados, fora do
   SLA, títulos atrasados), chamados, quedas, títulos e pedidos recentes, e dados do contrato.
-- Telas planejadas: visão geral de abertura, fila por time (kanban), "Como funciona" (ver
-  `frontend/PROXIMOS_PASSOS.md`).
+- **Visão geral** (página inicial): os números de abertura e onde agir.
+- **Times:** fila de cada time (Suporte/NOC, Suporte, Financeiro + Comercial, Comercial) com o botão
+  **"Registrar ação"**, que grava uma tratativa (ação, responsável, status). No protótipo as tratativas ficam só na
+  memória da API.
+- **Como funciona:** o caminho do sinal à ação, a validação v4 → v5 → v6, os limites e a LGPD.
 
 **Roteiro sugerido (3–4 minutos de demo):**
 1. **Painel:** "R$ 1 milhão por mês está em risco. São 92 clientes, e já sabemos por quê e quem deve agir."
@@ -699,22 +700,16 @@ importa é que eles concentram o risco. A probabilidade é calibrada: a média p
 
 ## 21. Sugestão de roteiro de slides
 
-> **Já implementado no site** (`/apresentacao/1`, 21 slides). Ordem atual, slides e tarefas de polimento:
-> [`frontend/APRESENTACAO_NO_SITE.md`](frontend/APRESENTACAO_NO_SITE.md), seção 3. A lista abaixo foi o roteiro original.
+Ordem atual no site (`/apresentacao/<número>`; tecla **G** mostra todos, **N** mostra as notas de fala):
 
-1. **Capa:** nome do produto, equipe, Grupo Interjato.
-2. **O problema:** "hoje descobrimos tarde demais" (seção 2).
-3. **O custo:** R$ 11,1 mi/ano perdidos em cancelamentos; o motivo nº 1 evitável é instabilidade (seção 5).
-4. **Nossa ideia:** quem, por quê, o que fazer, quem faz (seção 3).
-5. **Os dados:** 3 sistemas, 8 tabelas, ~258 mil registros, armadilhas tratadas (seção 4).
-6. **O que descobrimos:** tabela de sinais por motivo; um terço é imprevisível; pedido parcial → total (seção 6).
-7. **Como a IA funciona:** snapshots, mapa do scikit-learn, florestas + logística, explicação por família (seções 7 e 8).
-8. **Funciona?** Backtest v4 × v5 × v6, exemplo de 25/05, os 4 pedidos abertos detectados (seção 9).
-9. **Demo ao vivo** (seção 13).
-10. **Integração e arquitetura** (seções 14 e 15).
-11. **LGPD e limites** (seção 16).
-12. **Impacto e próximos passos** (seção 19).
-13. **Referências e benchmarks** (seção 18).
+1. **Capa** · 2. **O problema** · 3. **O custo** (R$ 11,1 mi/ano) · 4. **Nossa ideia** · 5. **Por que Canudo?**
+6. **Os dados** · 7. **Sinais por motivo** · 8. **Três achados**
+9. **Como a IA funciona** (fotografias, famílias, florestas + logística, por que florestas)
+10. **Como escolhemos o algoritmo** (mapa do scikit-learn, etapa por etapa; seção 8)
+11. **Do risco à ação** · 12. **Resultados** (v4 → v5 → v6, +15 com IC, lift e receita) · 13. **Exemplo 25/05**
+14. **Hoje** (ao vivo da API) · 15. **Demonstração** · 16. **Arquitetura e integração** · 17. **LGPD, ética e limites**
+18. **Processo criativo** · 19. **Impacto e próximos passos** · 20. **Benchmarks e referências** · 21. **Obrigado**
+22. *Apêndice:* o que mudou no modelo, cada mudança testada sozinha
 
 Pelo regulamento, os slides precisam mostrar **processo criativo, benchmarks e referências**: seções 17 e 18.
 

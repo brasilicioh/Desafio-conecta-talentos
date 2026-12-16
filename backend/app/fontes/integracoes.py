@@ -1,7 +1,7 @@
 """Fonte "integracoes": dados direto do Bitrix24, Omie e Zabbix. AINDA NÃO IMPLEMENTADA.
 
-Este arquivo mostra como a integração se encaixa (critério de sucesso do desafio). O plano está em
-PROXIMOS_PASSOS.md, item "Integrações". Os endpoints abaixo são os das APIs públicas desses sistemas;
+Este arquivo mostra como a integração se encaixa (critério de sucesso do desafio). Os clientes HTTP paginados
+já existem em app/integracoes/ (testados com fixtures em tests/); falta ligá-los a esta fonte. Os endpoints abaixo são os das APIs públicas desses sistemas;
 confira na documentação oficial antes de implementar.
 
 Bitrix24 (REST via webhook de entrada, BITRIX_WEBHOOK_URL; paginação de 50 em 50 com o parâmetro `start`)

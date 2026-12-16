@@ -14,7 +14,7 @@ def test_modelo_times_mapa_e_csv():
     assert modelo.status_code == 200
     data = modelo.json()
     assert data["horizonte_dias"] == 90
-    assert [linha["versao"] for linha in data["comparacao"]] == ["v4", "v5"]
+    assert [linha["versao"] for linha in data["comparacao"]] == ["v4", "v5", "v6"]
     assert data["importancia_por_familia"] and data["exemplo_backtest"]
 
     filas = client.get("/api/times", params={"limite_por_time": 2}).json()

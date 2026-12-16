@@ -7,8 +7,9 @@
 > **v6 (15/12/2026):** ensemble por média de rankings de **Random Forest + Extra Trees + regressão logística**,
 > escolhido numa bancada de mais de 70 configurações. Captura **62% dos pedidos no top 10%** (v5: 49%; v4: 40%).
 
-Versões anteriores, para comparação: v5 em `saidas/treino_v5/` (as decisões dele continuam valendo, seção 6) e
-v4 em `_arquivo_v4/`.
+Versões anteriores: do v5 fica só a lista de variáveis (`saidas/treino_v5/metricas.json`), que o backtest usa para
+retreiná-lo; as decisões dele continuam valendo (seção 6). O código do v4 e das tentativas v1–v3 foi removido na
+organização final e está no histórico do git; os números de todas as versões seguem em `saidas/treino_v6/backtest_*.csv`.
 
 ---
 
@@ -175,8 +176,8 @@ python ia/scripts/avaliar_backtest.py                # ~10 min -> backtest v4 ×
 python ia/scripts/rodar_experimentos.py A B C C2 D   # ~1 h    -> bancada completa (opcional; usa cache)
 ```
 
-Depois, para levar ao site: `cd backend && python scripts/importar_dados.py` (e, no front, seguir
-`frontend/APRESENTACAO_NO_SITE.md`, seção 7). Passo a passo em `ATUALIZACAO_V6.md`, na raiz.
+Depois, para levar ao site: `cd backend && python scripts/importar_dados.py`, e, no front, `npm run mocks` e os
+números de `frontend/src/apresentacao/dados.js` (ver "Atualizar os dados" em `DEPLOY.md`, na raiz).
 
 Só mudou um texto ou uma ação em `explicacoes.py`? Rode `treinar_e_gerar_previsoes.py --so-prever`. Se o
 `--so-prever` der erro ao carregar `modelos.joblib`, é diferença de versão das bibliotecas: treine de novo.
@@ -347,7 +348,7 @@ Cada decisão foi uma mudança pequena sobre o v4, testada isoladamente no backt
 
 Feitos no v6 (eram os itens 1, 2, 4, 6 e 7 da lista do v5): logística no ensemble ✓, sem cadastro ✓, variáveis por
 ponto e de tendência ✓ (testadas, sem ganho), sensibilidade da tolerância ✓ (insensível), experimentos antigos
-arquivados ✓ (`_arquivo_experimentos_antigos/`). O item 3 (priorizar por receita) já existe no backend
+removidos na organização final ✓ (estão no histórico do git). O item 3 (priorizar por receita) já existe no backend
 (`ordenar=perda_esperada`), e agora a probabilidade calibrada torna essa ordenação confiável.
 
 1. **Retreinar todo mês** com os pedidos novos; acompanhar o backtest. Com mais eventos, vale repetir a fase C.
@@ -378,9 +379,10 @@ arquivados ✓ (`_arquivo_experimentos_antigos/`). O item 3 (priorizar por recei
 
 ---
 
-## 10. O que pode ser apagado depois
+## 10. O que foi e o que pode ser apagado
 
-- **`_arquivo_v4/`** e **`_arquivo_experimentos_antigos/`**: guardados só para comparação e consulta. Depois de
-  apagar `_arquivo_v4/`, rode o backtest com `--sem-v4`.
-- **`saidas/treino_v5/`**: precisa ficar enquanto o backtest comparar com o v5 (ele lê a lista de variáveis do v5 de lá).
+- Já apagados na organização final: o código do v4, os experimentos v1–v3 (incluindo PyTorch), o painel Flask e o
+  modelo treinado do v5. Sem o código do v4, o backtest pula as configurações A e B sozinho (os números delas
+  seguem em `saidas/treino_v6/backtest_resumo.csv`).
+- **`saidas/treino_v5/metricas.json`**: precisa ficar enquanto o backtest e a bancada compararem com o v5.
 - **`saidas/experimentos/cache/`**: regenerável (já está no `.gitignore`).

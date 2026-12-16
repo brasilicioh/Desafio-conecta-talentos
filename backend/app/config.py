@@ -4,7 +4,7 @@ from pathlib import Path
 DATA_DIR = Path(os.getenv("DATA_DIR", Path(__file__).resolve().parent / "data"))
 
 # De onde vêm os dados: "local" (arquivos em app/data, gerados por scripts/importar_dados.py) ou
-# "integracoes" (APIs do Bitrix24, Omie e Zabbix; ainda não implementado, ver PROXIMOS_PASSOS.md).
+# "integracoes" (APIs do Bitrix24, Omie e Zabbix; clientes HTTP em app/integracoes/, ainda não ligados às rotas).
 FONTE_DADOS = os.getenv("FONTE_DADOS", "local")
 
 # CORS: quem pode chamar a API pelo navegador.

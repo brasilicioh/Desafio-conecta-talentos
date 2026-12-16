@@ -229,7 +229,7 @@ def treinar():
         versao="v6", alvo=ALVO, horizonte_dias=ps.HORIZONTE_DIAS, modelo="média de rankings: random forest + extra trees + regressão logística",
         hiperparametros=V6.HIPERPARAMETROS, variaveis=V6.VARIAVEIS_ARVORES, variaveis_logistica=V6.variaveis_linear(),
         resumo=resumo.round(4).to_dict("index"), ap_ensemble=ap_ens, auc_ensemble=auc_ens, recall_top10_ensemble=rec_ens,
-        taxa_positivos=float(y.mean()), limiar=limiar, fracao_alerta=FRACAO_ALERTA), indent=2, ensure_ascii=False))
+        taxa_positivos=float(y.mean()), limiar=limiar, fracao_alerta=FRACAO_ALERTA), indent=2, ensure_ascii=False), encoding="utf-8")
     art = dict(ensemble=final, explicador=explicador, calib=calib, features=V6.VARIAVEIS_ARVORES, cats=cats,
                limiar=limiar, base=float(y.mean()), versao="v6")
     joblib.dump(art, SAIDA / "modelos.joblib", compress=3)  # ~1.000 árvores: compactado fica bem menor
@@ -315,7 +315,7 @@ def prever(art):
         "previsao": (score >= CORTES_SCORE[2]).astype(int)}), explicar(art, X, tudo)], axis=1)
     out["pedido_em_andamento"] = tudo["pedido_em_andamento"].to_numpy()
     out["data_referencia"] = ref_txt
-    out = out.sort_values("score", ascending=False)
+    out = out.sort_values(["score", "cliente_id"], ascending=[False, True], kind="mergesort")  # ordem estável em qualquer SO
     out.to_csv(CSV_PREVISOES, index=False, encoding="utf-8")
     print(f"\n{CSV_PREVISOES} gerado: {len(out)} clientes ativos | sinalizados: {out.previsao.sum()}")
     print(out.nivel.value_counts().to_string())

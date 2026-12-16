@@ -31,7 +31,7 @@ REPO = BACKEND.parent
 SAIDA = BACKEND / "app" / "data"
 PADRAO_PREVISOES = REPO / "ia" / "dados" / "processados" / "previsoes_atuais.csv"
 PADRAO_PLANILHAS = REPO / "ia" / "dados" / "brutos" / "datasets_pacote_alunos_v1" / "dados"
-PADRAO_MODELO = REPO / "ia" / "saidas" / "treino_v5"
+PADRAO_MODELO = REPO / "ia" / "saidas" / "treino_v6"
 
 FUSO = "America/Sao_Paulo"
 DATA_CORTE = pd.Timestamp("2026-08-31 23:59:59", tz=FUSO)
@@ -95,13 +95,16 @@ def bloco_risco(caminho):
 
 
 def bloco_modelo(pasta):
-    """Métricas comparativas e exemplo de backtest do treino v5."""
+    """Métricas comparativas (v4, v5, v6) e exemplo de backtest do modelo atual (v6)."""
     resumo = pd.read_csv(pasta / "backtest_resumo.csv")
     resumo = resumo[resumo["verdade"] == "cancelou_90d"]
     comparacao = []
-    for versao, marcador in (("v4", "v4 original"), ("v5", "v5 final")):
+    for versao, marcador in (("v4", "v4 original"), ("v5", "v5 final"), ("v6", "v6 final")):
         linhas = resumo[resumo["config"].str.contains(marcador, case=False, regex=False)]
         if linhas.empty:
+            if versao != "v6":  # versões antigas são só comparação: avisa e segue
+                print(f"Aviso: {marcador!r} não está em backtest_resumo.csv; /api/modelo sai sem o {versao}.")
+                continue
             raise ValueError(f"Não encontrei a configuração {marcador!r} em backtest_resumo.csv.")
         r = linhas.iloc[0]
         comparacao.append({

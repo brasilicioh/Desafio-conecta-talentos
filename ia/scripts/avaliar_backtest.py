@@ -11,7 +11,7 @@ Para cada data de corte C (uma a cada 30 dias, de 2025-08-28 a 2026-05-25):
 Clientes que uma configuração não pontua (o v4 ignora quem já cancelou pontos) ficam no fim da fila.
 
 Configurações (cada linha acrescenta UMA mudança à anterior, para ver o efeito de cada uma):
-  A  v4 original ............ base e código arquivados em ia/_arquivo_v4/ (alvo 30 dias, ~55 variáveis)
+  A  v4 original ............ precisa de ia/_arquivo_v4/ (removido; ver o histórico do git). Sem ela, A e B são pulados
   B  + horizonte 90 dias .... mesmas variáveis do v4, alvo cancelou_90d_qualquer_motivo
   C  + sem "Encerramento" ... alvo cancelou_90d (linhas só com encerramento saem do treino)
   D  v5 ..................... + 5 variáveis novas (chamados repetidos, % títulos atrasados, vigência,
@@ -26,9 +26,10 @@ não a ordem dentro de cada modelo). As métricas olham só a ordem dos clientes
 
 Uso (pela raiz do repositório; leva ~4 min):
     python ia/scripts/avaliar_backtest.py
-    python ia/scripts/avaliar_backtest.py --sem-v4     # se ia/_arquivo_v4/ já tiver sido apagada
+    python ia/scripts/avaliar_backtest.py --sem-v4     # pula A e B (automático se ia/_arquivo_v4/ não existir)
 Saída (ia/saidas/treino_v6/): backtest_por_data.csv, backtest_resumo.csv, backtest_intervalos.csv,
-       backtest_<data>_top30.csv e backtest_<data>_exemplo.csv
+       backtest_<data>_top30.csv e backtest_<data>_exemplo.csv. Sem o código do v4 (removido na organização
+       final; está no histórico do git), a saída vai para ia/saidas/treino_v6/sem_v4/ e os oficiais ficam intactos.
 """
 import importlib.util
 import json
@@ -165,6 +166,12 @@ def config_v6(bruto, corte):
 
 def main():
     sem_v4 = "--sem-v4" in sys.argv or not ARQ_V4.exists()
+    # Sem o v4 a comparação fica incompleta: grava numa subpasta para não sobrescrever os resultados oficiais
+    # (que o backend importa e os slides citam).
+    saida = SAIDA / "sem_v4" if sem_v4 else SAIDA
+    if sem_v4:
+        print(f"Código do v4 ausente ({ARQ_V4}): configs A e B puladas. Resultados em {saida}/ "
+              f"(os arquivos oficiais em {SAIDA}/ não são alterados).")
     bruto = preparar_v5()
     configs = {}
     if not sem_v4:
@@ -203,9 +210,9 @@ def main():
         acertos_top10=("acertos_top10", "sum"), precisao_top10_media=("precisao_top10", "mean"),
         acertos_top50=("acertos_top50", "sum")).reset_index()
     resumo["recall_top10"] = resumo.acertos_top10 / resumo.positivos
-    SAIDA.mkdir(parents=True, exist_ok=True)
-    res.to_csv(SAIDA / "backtest_por_data.csv", index=False)
-    resumo.round(4).to_csv(SAIDA / "backtest_resumo.csv", index=False)
+    saida.mkdir(parents=True, exist_ok=True)
+    res.to_csv(saida / "backtest_por_data.csv", index=False)
+    resumo.round(4).to_csv(saida / "backtest_resumo.csv", index=False)
 
     # Lista para a demo: top 30 do v6 na data de destaque e quem de fato pediu cancelamento depois.
     te = bruto[bruto[v5.DATA] == DATA_DESTAQUE].set_index(bruto.loc[bruto[v5.DATA] == DATA_DESTAQUE, v5.ID].astype(str))
@@ -213,7 +220,7 @@ def main():
     top = pd.DataFrame({"cliente_id": d.index, "posicao": range(1, len(d) + 1),
                         "pediu_cancelamento_90d": te.loc[d.index, "cancelou_90d_qualquer_motivo"].to_numpy(),
                         "motivo_do_pedido": te.loc[d.index, "motivo_pedido_futuro"].to_numpy()})
-    top.to_csv(SAIDA / f"backtest_{DATA_DESTAQUE}_top30.csv", index=False)
+    top.to_csv(saida / f"backtest_{DATA_DESTAQUE}_top30.csv", index=False)
 
     # Exemplo do slide "se tivéssemos rodado em <data>": posição de quem pediu cancelamento em cada versão.
     pos = te[te["cancelou_90d_qualquer_motivo"] == 1]
@@ -222,7 +229,7 @@ def main():
         if nome in destaque:
             r = destaque[nome].reindex(te.index).rank(ascending=False, method="min")
             exemplo[rot] = r.reindex(pos.index).to_numpy()
-    exemplo.sort_values("posicao_v6").to_csv(SAIDA / f"backtest_{DATA_DESTAQUE}_exemplo.csv", index=False)
+    exemplo.sort_values("posicao_v6").to_csv(saida / f"backtest_{DATA_DESTAQUE}_exemplo.csv", index=False)
 
     # Intervalos de confiança (bootstrap por cliente, 2000 sorteios) para os acertos no top 10%.
     from scripts import experimentos as EXP
@@ -232,7 +239,7 @@ def main():
             for verdade in ("cancelou_90d", "cancelou_90d_qualquer_motivo"):
                 b = EXP.bootstrap(notas[base], notas["G  v6 final"], cortes=CORTES, n=2000, coluna=verdade)
                 ics.append(dict(base=base, comparado="G  v6 final", verdade=verdade, **b))
-    pd.DataFrame(ics).round(3).to_csv(SAIDA / "backtest_intervalos.csv", index=False)
+    pd.DataFrame(ics).round(3).to_csv(saida / "backtest_intervalos.csv", index=False)
     print("\nIntervalos de confiança (acertos no top 10%, v6 menos a base):")
     print(pd.DataFrame(ics).round(3).to_string(index=False))
 
@@ -240,7 +247,7 @@ def main():
     for verdade, g in resumo.groupby("verdade"):
         print(f"\n=== Verdade: {verdade} | {len(CORTES)} datas de corte ===")
         print(g.drop(columns="verdade").round(3).to_string(index=False))
-    print(f"\nSalvo em {SAIDA}/backtest_*.csv")
+    print(f"\nSalvo em {saida}/backtest_*.csv")
 
 
 if __name__ == "__main__":
