@@ -748,35 +748,29 @@ importa é que eles concentram o risco. A probabilidade é calibrada: a média p
 
 ## 21. Sugestão de roteiro de slides
 
-A apresentação é do **protótipo** (não é um pitch de investimento): mostrar o problema, como o Canudo resolve, a
-prova de que funciona e o produto rodando. **19 slides, ~10 minutos.** Tempos e falas estão nas notas de cada slide
-(tecla **N**); tecla **G** mostra todos.
+A apresentação é do **protótipo** (não é um pitch): **no máximo 5 minutos, 15 slides.** Falas e tempos nas notas de
+cada slide (tecla **N**); tecla **G** mostra todos.
 
-| # | Slide | Tempo | Ideia central |
+| # | Slide | Tempo | O que dizer |
 |---|---|---|---|
-| 1 | Capa | 20 s | Canudo: cada letra é uma fonte de sinal (Cruzamento de Atendimento, Notas, Uptime, Débitos e Ocorrências) |
-| 2 | O problema | 40 s | O pedido chega quando a decisão já foi tomada; os sinais estão espalhados |
-| 3 | O custo | 30 s | R$ 11,1 mi/ano perdidos; instabilidade é o motivo evitável que mais custa |
-| 4 | Nossa solução | 30 s | Quem, por quê, o que fazer, quem faz; 90 dias à frente |
-| 5 | Os dados | 30 s | Bitrix24, Omie e Zabbix; 8 tabelas; armadilhas tratadas |
-| 6 | Sinais por motivo | 30 s | Cada motivo deixa um rastro diferente antes do pedido |
-| 7 | Três achados | 30 s | 1/3 imprevisível; pedido parcial vira total (8x); B2B cancela 3x mais |
-| 8 | Como a IA funciona | 45 s | Fotografias mensais, 3 modelos votando, motivo por grupo de sinais |
-| 9 | Como escolhemos o algoritmo | 30 s | Mapa do scikit-learn (imagem e link), cada etapa testada; florestas venceram |
-| 10 | Resultados | 45 s | 40% → 49% → 62% dos pedidos no top 10%; +15 com IC; 60% da receita perdida |
-| 11 | Hoje | 30 s | R$ 1 mi/mês, 92 clientes; os 4 pedidos abertos estão em alto/crítico |
-| 12 | Do risco à ação | 20 s | Cada motivo vira ação e time; o time ajusta e registra |
-| 13 | Demonstração | 2–3 min | Ver o roteiro da seção 13 |
-| 14 | Arquitetura e integração | 30 s | Três projetos; pronto para trocar planilhas por APIs reais |
-| 15 | LGPD, ética e limites | 20 s | Dados fictícios, decisão humana |
-| 16 | Processo criativo | 30 s | Primeiro a pergunta certa, depois o algoritmo certo (exigido) |
-| 17 | Impacto e próximos passos | 20 s | Estimativa com premissa explícita; medir retenção |
-| 18 | Benchmarks e referências | 15 s | Health score tradicional × o nosso (exigido) |
-| 19 | Obrigado | — | Site e repositório na tela; abrir para perguntas |
+| 1 | Capa | 10 s | Equipe Canudos; cada letra do Canudo é uma fonte de sinal |
+| 2 | O problema | 20 s | O pedido chega quando a decisão já foi tomada; os sinais estão em três sistemas |
+| 3 | O custo | 15 s | R$ 11,1 mi/ano; instabilidade é o motivo evitável que mais custa |
+| 4 | Nossa solução | 20 s | Quem, por quê, o que fazer, quem faz; 90 dias à frente |
+| 5 | Os dados | 20 s | Bitrix24, Omie e Zabbix; 1.000 clientes, 138 pedidos; 1/3 é encerramento de unidade (fora do treino) |
+| 6 | Como a IA funciona | 30 s | Fotografias mensais, 3 modelos votando, motivo por grupo de sinais |
+| 7 | Como escolhemos o algoritmo | 20 s | Mapa do scikit-learn, cada etapa testada; florestas venceram |
+| 8 | Resultados | 30 s | Simulação em 10 datas do passado: 62% dos pedidos no top 10%; 4 em 10 escapam |
+| 9 | Hoje | 20 s | R$ 1 mi/mês, 92 clientes; os 4 pedidos abertos estão em alto/crítico |
+| 10 | Do risco à ação | 10 s | Cada motivo vira ação e time |
+| 11 | Demonstração | 50 s | Cliente 1282 → Times → Registrar ação → voltar |
+| 12 | Arquitetura e integração | 15 s | Pronto para trocar planilhas pelas APIs reais |
+| 13 | Processo criativo | 15 s | Primeiro a pergunta certa, depois o algoritmo certo (exigido) |
+| 14 | Benchmarks e referências | 10 s | Health score tradicional × o nosso (exigido) |
+| 15 | Obrigado | — | Perguntas |
 
-**Se o tempo apertar (~6 min):** pule 3, 7, 14, 15 e 16 (o processo criativo continua no PDF entregue). Saíram da
-versão anterior: "Por que Canudo?" (a sigla foi para a capa), "Exemplo 25/05" (a prova dos pedidos abertos foi para
-o slide "Hoje"; o exemplo completo segue na seção 9) e o apêndice "o que mudou no modelo" (seção 9).
+Saíram nesta versão (o conteúdo continua neste guia, para perguntas): "Sinais por motivo" e "Três achados"
+(seção 6), "LGPD, ética e limites" (seção 16) e "Impacto e próximos passos" (seção 19).
 
 Pelo regulamento, os slides precisam mostrar **processo criativo, benchmarks e referências**: seções 17 e 18.
 

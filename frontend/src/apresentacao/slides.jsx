@@ -119,33 +119,6 @@ function Dados() {
   )
 }
 
-function Sinais() {
-  return (
-    <Slide sobretitulo="O que descobrimos" titulo="Cada motivo deixa um rastro diferente nos 90 dias antes do pedido">
-      <Tabela tamanho="text-[26px]" colunas={['Motivo do pedido', ...D.SINAIS.colunas]} linhas={D.SINAIS.linhas.map((l) => [
-        <span className={l.referencia ? 'text-slate-400 italic' : ''}>{l.motivo}</span>,
-        ...l.valores.map((v, j) => (
-          <span className={`tabular-nums ${l.destaques.includes(j) ? 'font-semibold text-amber-300' : l.referencia ? 'text-slate-400' : ''}`}>{v}</span>
-        )),
-      ])} />
-      <p className="mt-8 text-[28px]">Quem sai por <b className="text-sky-300">instabilidade</b> avisa pela rede e pelo suporte. Quem sai por <b className="text-yellow-200">preço</b> avisa pelo financeiro.</p>
-    </Slide>
-  )
-}
-
-function Achados() {
-  const A = D.ACHADOS
-  return (
-    <Slide sobretitulo="O que descobrimos" titulo="Três achados que moldaram o sistema">
-      <div className="grid grid-cols-3 items-start gap-8">
-        <Cartao titulo="1/3 é imprevisível"><Numero valor={A.imprevisivel} rotulo='dos pedidos são "encerramento da unidade": perfil igual ao de quem fica. Saem do treino.' tamanho="text-[80px]" /></Cartao>
-        <Cartao titulo="Parcial vira total" destaque><Numero valor={A.parcialVezes} rotulo={`mais chance de novo pedido para quem já cancelou pontos (${A.parcialComPedido} × ${A.parcialSemPedido}). ${A.parcialDepoisTotal} depois cancelaram tudo.`} tamanho="text-[80px]" cor="text-cyan-300" /></Cartao>
-        <Cartao titulo="B2B cancela mais"><Numero valor={A.b2bVezes} rotulo="mais contratos perdidos no B2B, e por motivos evitáveis como instabilidade." tamanho="text-[80px]" /></Cartao>
-      </div>
-    </Slide>
-  )
-}
-
 function ComoFunciona() {
   return (
     <Slide sobretitulo="Como a IA funciona" titulo="Uma fotografia de cada cliente por mês, e um modelo que aprende com o que veio depois">
@@ -308,19 +281,6 @@ function Arquitetura() {
   )
 }
 
-function Etica() {
-  return (
-    <Slide sobretitulo="LGPD, ética e limites" titulo="Feito para ajudar a atender melhor, com os pés no chão">
-      <div className="grid grid-cols-2 items-start gap-8">
-        <Cartao titulo="Dados">Só dados fictícios. A API não expõe CNPJ, contatos, atendentes nem endereços: minimização desde o protótipo.</Cartao>
-        <Cartao titulo="Decisão humana">O motivo é uma hipótese para o time investigar, não um diagnóstico. O objetivo é atender melhor, não pressionar o cliente.</Cartao>
-        <Cartao titulo="Viés">B2B cancela mais, então o perfil pesa no risco. Por isso o motivo é sempre um sinal operacional acionável, nunca o perfil.</Cartao>
-        <Cartao titulo="Limites">Poucos eventos ({D.MODELO.clientesComPedido} clientes com pedido no treino). A probabilidade é baixa por natureza: o que importa é a ordem da lista.</Cartao>
-      </div>
-    </Slide>
-  )
-}
-
 function Processo() {
   return (
     <Slide sobretitulo="Processo criativo" titulo="Primeiro a pergunta certa, depois o algoritmo certo">
@@ -328,25 +288,6 @@ function Processo() {
         {D.PROCESSO.map((p, i) => (
           <Cartao key={p.etapa} titulo={`${i + 1}. ${p.etapa}`} destaque={p.etapa === 'Insight'}>{p.texto}</Cartao>
         ))}
-      </div>
-    </Slide>
-  )
-}
-
-function Impacto() {
-  return (
-    <Slide sobretitulo="Impacto e próximos passos" titulo="Agir antes do pedido, e medir se funcionou">
-      <div className="grid flex-1 grid-cols-[1fr_1.3fr] gap-14">
-        <div className="space-y-8">
-          <Numero valor={D.CANCELAMENTOS.perdaAnual} rotulo={`por ano em receita perdida no histórico; ${D.CANCELAMENTOS.previsiveis} dos pedidos têm sinal antecipável`} cor="text-red-400" tamanho="text-[80px]" />
-          <Cartao destaque titulo="Ordem de grandeza">Se a ação preventiva reverter 1 em cada 5 casos antecipados, a economia chega a centenas de milhares de reais por ano. A premissa deve ser validada com o grupo.</Cartao>
-        </div>
-        <ol className="space-y-5 text-[26px]">
-          {['Registrar a ação tomada e medir a retenção', 'Integração real com Bitrix24, Omie e Zabbix, e tarefas criadas no Bitrix24',
-            'Alertas de "quem piorou este mês"', 'Retreinar todo mês; priorizar por receita', 'Criar no Bitrix24 os campos [Sugerido] de motivo e valor'].map((t, i) => (
-            <li key={t} className="flex gap-4"><span className="text-cyan-400">{i + 1}.</span>{t}</li>
-          ))}
-        </ol>
       </div>
     </Slide>
   )
@@ -387,43 +328,35 @@ function Obrigado() {
   )
 }
 
-// Roteiro para ~10 minutos (tempos nas notas). Versão curta (~6 min): pule 3, 7, 14, 15 e 16.
+// Roteiro para ~5 minutos (tempos nas notas, tecla N).
 export const SLIDES = [
   { id: 'capa', titulo: 'Capa', secao: '1', Conteudo: Capa,
-    notas: '(20 s) Somos a equipe Canudos e este é o Canudo. Cada letra é uma fonte de sinal que cruzamos.' },
+    notas: '(10 s) Somos a equipe Canudos e este é o Canudo: cada letra é uma fonte de sinal que cruzamos.' },
   { id: 'problema', titulo: 'O problema', secao: '2', Conteudo: Problema,
-    notas: '(40 s) Hoje o grupo só descobre que o cliente quer sair quando o pedido chega. Os sinais existem antes, mas estão espalhados em três sistemas e ninguém cruza a tempo.' },
+    notas: '(20 s) O grupo só descobre que o cliente quer sair quando o pedido chega. Os sinais existem antes, mas estão em três sistemas e ninguém cruza a tempo.' },
   { id: 'custo', titulo: 'O custo', secao: '5 (Cancelamentos)', Conteudo: Custo,
-    notas: '(30 s) R$ 11,1 mi por ano em receita perdida nos pedidos. Instabilidade é o motivo evitável que mais custa.' },
+    notas: '(15 s) R$ 11,1 milhões por ano em pedidos de cancelamento. Instabilidade é o motivo evitável que mais custa.' },
   { id: 'ideia', titulo: 'Nossa solução', secao: '3', Conteudo: Ideia,
-    notas: '(30 s) Todo mês, para cada cliente: quem está em risco nos próximos 90 dias, por quê, o que fazer e qual time faz.' },
+    notas: '(20 s) Todo mês, para cada cliente: quem está em risco nos próximos 90 dias, por quê, o que fazer e qual time faz.' },
   { id: 'dados', titulo: 'Os dados', secao: '4', Conteudo: Dados,
-    notas: '(30 s) Bitrix24 (CRM: clientes, pontos, chamados, faturamento, pedidos), Omie (financeiro: títulos) e Zabbix (monitoramento: quedas). Tratamos as armadilhas: datas em 3 formatos, pares do Zabbix, ligação pelo CNPJ.' },
-  { id: 'sinais', titulo: 'Sinais por motivo', secao: '6.1', Conteudo: Sinais,
-    notas: '(30 s) Cada motivo deixa um rastro diferente. Instabilidade: quedas e chamados fora do SLA. Preço: atraso no pagamento.' },
-  { id: 'achados', titulo: 'Três achados', secao: '6.2 a 6.4', Conteudo: Achados,
-    notas: '(30 s) Um terço dos pedidos é encerramento de unidade, sem sinal: dizemos isso abertamente. Quem já cancelou um ponto tem 8x mais chance de pedir de novo.' },
+    notas: '(20 s) Bitrix24, Omie e Zabbix: 1.000 clientes, 138 pedidos de cancelamento em 2 anos. Um terço é encerramento de unidade, sem sinal: tiramos do treino e dizemos isso abertamente.' },
   { id: 'como-funciona', titulo: 'Como a IA funciona', secao: '7 e 8', Conteudo: ComoFunciona,
-    notas: '(45 s) Uma fotografia de cada cliente por mês, só com o que se sabia naquele dia. O modelo aprende com o que aconteceu depois. Três modelos votam juntos. Para cada cliente, medimos quanto cada grupo de sinais pesou: isso vira o motivo.' },
+    notas: '(30 s) Uma fotografia de cada cliente por mês, só com o que se sabia naquele dia. Três modelos votam juntos. Para cada cliente, medimos quanto cada grupo de sinais pesou: isso vira o motivo.' },
   { id: 'mapa', titulo: 'Como escolhemos o algoritmo', secao: '8', Conteudo: Mapa,
-    notas: '(30 s) Não escolhemos por moda: seguimos o mapa oficial do scikit-learn e testamos cada etapa no mesmo teste. As florestas venceram. E a escolha foi confirmada num período que ficou guardado.' },
+    notas: '(20 s) Não escolhemos por moda: seguimos o mapa oficial do scikit-learn e testamos cada etapa. As florestas venceram.' },
   { id: 'resultados', titulo: 'Resultados', secao: '9', Conteudo: Resultados,
-    notas: '(45 s) Testamos no passado: dos pedidos que aconteceram, 62% estavam nos 10% do topo da nossa lista (a primeira versão pegava 40%). +15 pedidos sobre a versão anterior, com intervalo de confiança. 60% da receita perdida estava no topo. E 4 em 10 ainda escapam: parte não deixa sinal.' },
+    notas: '(30 s) Simulamos 10 datas do passado: em cada uma a IA só via o que se sabia, e conferimos com o que aconteceu. 62% dos pedidos estavam nos 10% do topo da lista. 4 em 10 ainda escapam.' },
   { id: 'hoje', titulo: 'Hoje (31/08/2026)', secao: '10', Conteudo: Hoje,
-    notas: '(30 s) Números ao vivo da API. R$ 1 mi por mês em 92 clientes. Suporte e NOC têm dois terços da receita em risco. Os 4 clientes que já pediram cancelamento estão em alto ou crítico, e o motivo bate.' },
+    notas: '(20 s) R$ 1 milhão por mês em 92 clientes. Os 4 que já pediram cancelamento estão em alto ou crítico, e o motivo bate.' },
   { id: 'acoes', titulo: 'Do risco à ação', secao: '12', Conteudo: Acoes,
-    notas: '(20 s) Cada motivo vira uma ação e um time. A ação é um ponto de partida; o time decide e registra o que fez.' },
+    notas: '(10 s) Cada motivo vira uma ação e um time. O time ajusta e registra o que fez.' },
   { id: 'demo', titulo: 'Demonstração', secao: '11 e 13', Conteudo: Demo,
-    notas: '(2–3 min) Painel → filtrar por rede → cliente 1282 (gráfico, pedido de cancelamento de um ponto em maio) → Registrar tratativa → Times (fila por receita). Voltar pelo botão "Voltar à apresentação".' },
+    notas: '(50 s) Cliente 1282 (gráfico, linha do pedido de cancelamento, ação para o NOC) → Times (pendentes primeiro) → Registrar ação → Voltar à apresentação.' },
   { id: 'arquitetura', titulo: 'Arquitetura e integração', secao: '14 e 15', Conteudo: Arquitetura,
-    notas: '(30 s) Três projetos independentes. Hoje lê as planilhas; a API já tem a camada para trocar pelas APIs reais do Bitrix24, Omie e Zabbix sem mudar as telas.' },
-  { id: 'etica', titulo: 'LGPD, ética e limites', secao: '16', Conteudo: Etica,
-    notas: '(20 s) Dados fictícios, sem CNPJ nem contatos na API. O sistema sugere; quem decide é a pessoa do time.' },
+    notas: '(15 s) Hoje lemos as planilhas; a API já tem a camada para trocar pelas APIs reais do Bitrix24, Omie e Zabbix sem mudar as telas.' },
   { id: 'processo', titulo: 'Processo criativo', secao: '17', Conteudo: Processo,
-    notas: '(30 s) Exigido no regulamento. Duas viradas: primeiro a pergunta certa (90 dias, rótulo limpo), depois o algoritmo escolhido com método.' },
-  { id: 'impacto', titulo: 'Impacto e próximos passos', secao: '19', Conteudo: Impacto,
-    notas: '(20 s) Estimativa, não promessa. Próximo passo: medir a retenção de quem recebeu ação.' },
+    notas: '(15 s) Exigido no regulamento. Primeiro a pergunta certa, depois o algoritmo certo.' },
   { id: 'referencias', titulo: 'Benchmarks e referências', secao: '18', Conteudo: Referencias,
-    notas: '(15 s) Exigido no regulamento. Diferença para o health score tradicional: aprendido dos dados e com motivo e ação.' },
-  { id: 'obrigado', titulo: 'Obrigado', secao: '—', Conteudo: Obrigado, notas: 'Abrir para perguntas. Respostas prontas no APRESENTACAO.md, seção 20.' },
+    notas: '(10 s) Exigido no regulamento. O health score tradicional usa pesos à mão; o nosso aprende dos dados e vem com motivo e ação.' },
+  { id: 'obrigado', titulo: 'Obrigado', secao: '—', Conteudo: Obrigado, notas: 'Abrir para perguntas.' },
 ]
